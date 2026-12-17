@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.5
+# Soy Leyenda · 0.6
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -6,9 +6,15 @@ Simulador de estrategia de motociclismo en español para navegador, independient
 
 [Jugar en GitHub Pages](https://frmoisesfr.github.io/SoyLeyenda/). La rama `main` sirve el juego desde la raíz con rutas relativas. También puedes abrir [index.html](index.html) o ejecutar `node server.js` y abrir [la edición local](http://127.0.0.1:4187/). Los invitados guardan el progreso por navegador y origen.
 
-El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está abierto a cualquier jugador. Las clasificaciones diaria e histórica se pueden consultar sin sesión. Para registrar el alias, acceder a la partida privada o publicar resultados hay que identificarse con ChatGPT. Cada jugador solo puede cargar y actualizar su propia partida. La base D1 guarda el identificador de la cuenta en este sitio, el alias, la revisión, el momento de guardado y el progreso. El alias es público, único sin distinguir mayúsculas y de 3 a 18 caracteres alfanuméricos ASCII o guiones bajos. La aplicación no solicita contraseñas ni almacena el correo del visitante.
+El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está abierto a cualquier jugador. Las clasificaciones diaria e histórica se pueden consultar sin sesión. Puedes [crear una cuenta con correo y contraseña](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/#registro) o entrar con ChatGPT. Cada jugador solo puede cargar y actualizar su propia partida. La base D1 guarda el identificador de la cuenta en este sitio, el alias, la revisión, el momento de guardado y el progreso. El alias es público, único sin distinguir mayúsculas y de 3 a 18 caracteres alfanuméricos ASCII o guiones bajos. La clasificación no muestra correos, credenciales ni datos de la partida privada.
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
+
+### Acceso con correo
+
+La contraseña debe tener entre 12 y 128 caracteres. Al crear la cuenta o vincular el correo, se emite un código privado de recuperación. El correo se usa como identificador sin verificar la titularidad del buzón. No se envían mensajes. Si el jugador olvida la contraseña, necesita su correo y el código de recuperación. Restablecerla invalida el código anterior y las sesiones por correo, y entrega otro código. Si se pierden tanto la contraseña como el código, una cuenta exclusivamente de correo no puede recuperarse.
+
+El acceso de ChatGPT es opcional. Para conservar una cuenta anterior, se debe acceder con ChatGPT y elegir **Añadir acceso con correo** en el panel del alias. La asociación se hace desde la sesión autenticada. El registro independiente crea un perfil nuevo. Ninguna dirección de correo da acceso automático a un perfil existente.
 
 ### Sincronización
 
@@ -106,3 +112,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 17/12/2026 | 0.4 | Mapa en directo, ocho trazados, doce pilotos, tiempos por sector, adelantamientos, narración, controles y publicación en GitHub Pages. | 25 pruebas aprobadas, 5.000 trayectorias simuladas, carrera completa en Chrome, recarga en pausa, dos escalas y vistas de 320 a 1.440 px. |
 | 17/12/2026 | 0.5 | Registro con alias, guardado privado, transferencia desde invitado, conflictos entre dispositivos, tablas diaria e histórica y servidor con D1. | 29 pruebas aprobadas. Chrome con dos identidades simuladas, recarga, dos dispositivos, alias duplicado, comparación y resultados verificados. Despliegue privado y tablas profiles y scores comprobadas. |
 | 17/12/2026 | 0.5 · Apertura pública | Servidor de competición abierto, clasificaciones públicas y partidas privadas. Retirada del aviso de acceso restringido en GitHub Pages. | 30 pruebas aprobadas. En producción, ambas clasificaciones devuelven 200 y las rutas de perfil, registro, guardado y envío de puntos devuelven 401 sin sesión. |
+| 17/12/2026 | 0.6 | Registro e inicio con correo y contraseña, recuperación con código de un uso, cierre de sesión y vinculación opcional de cuentas anteriores. | 34 pruebas aprobadas. Chrome local con dos jugadores, conflictos, recuperación y vinculación. Registro sin ChatGPT, guardado, cierre de sesión, carga de la partida en otro navegador y clasificación verificados en producción con un perfil ficticio. |

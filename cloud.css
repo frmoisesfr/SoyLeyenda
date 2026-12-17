@@ -53,3 +53,45 @@ footer [data-cloud-status]{font-weight:550}
   .cloud-bar svg{width:14px}
   .cloud-pill b{max-width:38vw}
 }
+.cloud-gate:has(.auth-panel){margin:clamp(10px,4vh,50px) auto}
+.cloud-content:has(.auth-panel) .logo{margin-bottom:20px}
+.auth-panel label{margin-top:12px;font-size:14px}
+.auth-panel input{font-size:16px;min-height:44px}
+.auth-panel small{display:block;line-height:1.55}
+.auth-panel .auth-note{margin-top:13px}
+.auth-panel .cloud-check input{min-height:18px}
+.password-field{position:relative;display:block}
+.password-field input{padding-right:88px}
+.password-field button{position:absolute;top:0;right:4px;height:100%;padding:0 10px;color:#ffab75;font-size:13px}
+.auth-panel .forgotten{margin:4px 0 0;min-height:28px;font-size:14px}
+.auth-divider{display:flex;gap:12px;align-items:center;color:#acb5c5;margin-top:12px}
+.auth-divider:before,.auth-divider:after{content:'';flex:1;background:#ffffff20;height:1px}
+#form-error{font-size:14px;color:#ffb08d;margin:9px 0 0}
+#form-error:empty{display:none}
+.rescue{background:#0b1019;padding:16px;border:1px solid #ffffff27;border-radius:12px}
+.rescue code{user-select:all;display:block;font:600 16px/1.6 monospace;color:#ffc096;overflow-wrap:anywhere;letter-spacing:1px}
+@media(max-width:700px){
+  .cloud-gate:has(.auth-panel) .cloud-art{height:clamp(88px,17vh,140px)}
+  .cloud-gate:has(.auth-panel){margin:0 auto}
+  .cloud-content:has(.auth-panel){padding:17px}
+  .cloud-content:has(.auth-panel) .logo{margin-bottom:11px}
+}
+@media(min-width:701px){
+  .cloud-gate:has(.auth-panel){margin:0 auto}
+  .cloud-gate .cloud-art{background-position:81% center}
+  .cloud-content:has(.auth-panel){padding-block:26px}
+  .cloud-content:has(.auth-panel) .logo{margin-bottom:14px}
+  .cloud-content:has(.auth-panel) h1{font-size:36px}
+  .auth-panel .cloud-tabs{margin:12px 0}
+  .auth-panel input{padding:10px 12px;margin:5px 0}
+  .auth-panel .password-field input{padding-right:82px}
+  .auth-panel .full{min-height:44px;margin-top:8px}
+  .auth-panel label,.auth-panel .auth-note{margin-top:9px}
+  .auth-divider{margin-top:6px}
+}
+@media(max-width:700px){
+  .cloud-gate:has(input[name=alias]) .cloud-art{height:94px}
+  .auth-panel input{margin:5px 0;padding-block:10px}
+  .auth-panel label{margin-top:10px}
+  .cloud-content .auth-panel .cloud-tabs{margin:10px 0}
+}

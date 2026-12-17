@@ -10,7 +10,8 @@ for(const file of ['index.html','app.js','engine.js','icons.js','atmosphere.js',
   files[file]=await read(file)
 }
 files['index.html']=files['index.html'].replace('<html lang="es">','<html lang="es" data-online="true">')
-const source=[files['engine.js'],await read('online/service.mjs'),
+const service=(await read('online/service.mjs')).replace("import {identity,authenticate} from './auth.mjs'",'')
+const source=[files['engine.js'],await read('online/auth.mjs'),service,
   'export default {fetch:service(Game,'+JSON.stringify(files)+')}'].join('\n')
 await mkdir(resolve(out,'server'),{recursive:true})
 await writeFile(resolve(out,'server/index.js'),source)

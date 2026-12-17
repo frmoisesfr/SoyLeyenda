@@ -8,6 +8,13 @@ const Cloud=(()=>{
   const current=()=>({career,challenge})
   const link=(href,label,kind='primary')=>`<a class="${kind} full cloud-link" href="${href}" target="_top">${label}</a>`
   const info={
+    invalid:'El correo o la contraseña no son correctos.',
+    unavailable:'No se pudo completar el registro. Comprueba el correo y el alias o inicia sesión si ya tienes cuenta.',
+    password:'Usa una contraseña de 12 a 128 caracteres.',
+    email:'Introduce un correo electrónico válido.',
+    badCode:'El correo o el código de recuperación no son correctos.',
+    signedIn:'Ya hay una sesión activa. Recarga para continuar.',
+    limitLogin:'Demasiados intentos. Espera diez minutos y vuelve a intentarlo.',
     signin:'Tu sesión ha caducado. Vuelve a entrar para sincronizar.',
     account:'La cuenta ha cambiado. Vuelve a entrar con tu perfil.',
     save:'No se reconoce la partida. Se conserva la copia anterior.',
@@ -22,8 +29,7 @@ const Cloud=(()=>{
       credentials:hosted?'same-origin':'omit',signal:AbortSignal.timeout(15000),
       ...(body?{method:'POST',headers:{'Content-Type':'application/json','X-Soy-Leyenda':'1'},body:JSON.stringify(body)}:{})
     })
-    if(res.status===401)throw Error('signin')
-    const data=await res.json()
+    const data=await res.json().catch(()=>({error:res.status===401?'signin':'server'}))
     if(!res.ok)throw Error(data.error)
     return data
   }
@@ -75,7 +81,7 @@ const Cloud=(()=>{
     s=career;daily=false;page='home'
   }
   function connect(data){
-    user={alias:data.alias,version:data.version,saved:data.saved}
+    user={alias:data.alias,version:data.version,saved:data.saved,via:data.via,emailEnabled:!!data.emailEnabled}
     apply(data.progress)
     let cached
     try{cached=JSON.parse(sessionStorage.getItem(key()))}catch{}
@@ -112,10 +118,11 @@ const Cloud=(()=>{
   }
   function account(){
     if(!user){
-      modal('Tu cuenta de piloto',`<p>Registra un alias con tu cuenta de ChatGPT para continuar desde cualquier dispositivo y competir en la clasificación online.</p>
+      modal('Tu cuenta de piloto',`<p>Crea una cuenta con correo y contraseña para continuar desde cualquier dispositivo y competir en la clasificación online.</p>
         <div class="cloud-card">Partida de invitado<br>${details(current())}</div>
         ${btn('transfer','Llevar mi partida al modo online','primary full')}
-        ${link(site+'/','Entrar sin llevar mi partida','secondary')}
+        ${link(site+'/#registro','Crear cuenta sin llevar mi partida','secondary')}
+        ${link(site+'/','Iniciar sesión','secondary')}
         <p class="note">Se abrirá el servidor de Soy Leyenda. La copia de invitado se queda en este navegador. Solo se publican tu alias y los resultados que envíes.</p><p id="online-error" role="alert"></p>`,'Soy Leyenda · Online')
       return
     }
@@ -125,6 +132,7 @@ const Cloud=(()=>{
         btn('sync','Sincronizar ahora','primary full')}
       ${btn('world','Clasificación online','secondary full')}
       ${imported?btn('replace','Revisar partida de invitado','secondary full'):''}
+      ${!user.emailEnabled&&user.via==='sites'?btn('link-email','Añadir acceso con correo','secondary full'):''}
       ${btn('logout','Cerrar sesión','secondary full')}
       <p class="note">Solo el alias y los resultados publicados son visibles para otros jugadores. El cierre de sesión vuelve al acceso del juego.</p>
       <p id="online-error" role="alert"></p>`,'Cuenta online')
@@ -167,12 +175,98 @@ const Cloud=(()=>{
       <h1>${title}</h1>${body}<p id="online-error" role="alert"></p>
       <a class="subtle" href="${guest}">Volver al modo invitado</a></div></section>`
   }
-  const signIn=()=>link('/signin-with-chatgpt?return_to=%2F','Continuar con ChatGPT')
+  const nativeLogin=()=>link('/signin-with-chatgpt?return_to=%2F','Continuar con ChatGPT','secondary')
+  const aliasInput='<label>Alias público<input name="alias" maxlength="18" minlength="3" pattern="[A-Za-z0-9_]{3,18}" autocomplete="nickname" placeholder="Ej. Curva27" required></label><small>3 a 18 letras sin tildes, números o guiones bajos.</small>'
+  const bringInput=()=>imported?'<label class="cloud-check"><input name="bring" type="checkbox" checked> Usar la partida de invitado que he traído</label>':''
+  function showCode(code,linked){
+    if(dialog.open)dialog.close()
+    gate('Guarda tu código',`<p>Lo necesitarás para cambiar la contraseña si la olvidas. Solo se muestra una vez. Guárdalo en un lugar privado.</p>
+      <div class="rescue"><code id="rescue-code"></code>
+      <button type="button" class="secondary full" id="copy-code">Copiar código</button></div>
+      <p class="note">No lo compartas. Quien tenga tu correo y el código podrá acceder a tu partida.</p>
+      <button type="button" id="saved-code" class="primary full">Ya lo he guardado</button>`)
+    $('rescue-code').textContent=code
+    $('copy-code').onclick=async()=>{
+      try{await navigator.clipboard.writeText(code);$('copy-code').textContent='Copiado'}
+      catch{$('online-error').textContent='Selecciona el código para copiarlo manualmente.'}
+    }
+    $('saved-code').onclick=()=>{
+      if(linked){user.emailEnabled=true;render();update();toast('Acceso con correo activado')}
+      else init()
+    }
+  }
+  function emailForm(mode='login'){
+    const create=mode==='signup',recover=mode==='recover',linking=mode==='link',login=mode==='login'
+    const title=linking?'Añadir correo':recover?'Recupera tu cuenta':'Acceso al paddock'
+    const intro=linking?'Añade una contraseña para entrar en esta misma carrera con tu correo. Mantendrás tu alias y todos tus resultados.':
+      recover?'Introduce el correo de tu cuenta y el código que guardaste. Se cerrarán las sesiones de correo anteriores.':''
+    const tabs=`<div class="cloud-tabs">
+      <button type="button" data-form="login" class="${login?'chosen':''}" aria-pressed="${login}">Iniciar sesión</button>
+      <button type="button" data-form="signup" class="${create?'chosen':''}" aria-pressed="${create}">Crear cuenta</button></div>`
+    const form=`<div class="auth-panel">
+      ${intro?'<p>'+intro+'</p>':tabs}
+      ${imported&&login?'<div class="cloud-card">Partida de invitado lista para importar.</div>':''}
+      <form id="email-form" method="post">
+        ${create?aliasInput:''}
+        <label>Correo electrónico<input name="email" type="email" autocomplete="username" autocapitalize="none" inputmode="email" spellcheck="false" maxlength="254" placeholder="tu@correo.com" required></label>
+        ${recover?'<label>Código de recuperación<input name="code" autocomplete="off" maxlength="64" required spellcheck="false"></label>':''}
+        <label>${recover?'Nueva contraseña':'Contraseña'}
+          <span class="password-field"><input name="password" type="password" minlength="12" maxlength="128" autocomplete="${login?'current-password':'new-password'}" placeholder="${login?'Tu contraseña':'Mínimo 12 caracteres'}" required>
+          <button type="button" id="reveal">Mostrar</button></span>
+        </label>
+        ${login?'<button type="button" class="subtle forgotten" data-form="recover">He olvidado mi contraseña</button>':
+          '<label>Repetir contraseña<input name="repeat" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>'}
+        ${create?bringInput():''}
+        ${create||linking?'<small class="auth-note">Usa un correo propio. No enviamos mensajes de verificación. Solo tu alias y los resultados que publiques serán visibles.</small>':''}
+        <p id="form-error" role="alert"></p>
+        <button type="submit" class="primary full">${create?'Crear cuenta':linking?'Vincular correo':recover?'Cambiar contraseña':'Entrar'}</button>
+      </form>
+      ${linking?'':recover?'<button class="secondary full" data-form="login">Volver a iniciar sesión</button>':
+        '<div class="auth-divider">o</div>'+nativeLogin()}
+      </div>`
+    if(linking)modal(title,form,'Cuenta · '+html(user.alias))
+    else gate(title,form)
+    const el=$('email-form')
+    document.querySelectorAll('[data-form]').forEach(button=>button.onclick=()=>{
+      const email=el.elements.email.value
+      emailForm(button.dataset.form)
+      $('email-form').elements.email.value=email
+    })
+    $('reveal').onclick=()=>{
+      const visible=el.elements.password.type==='password'
+      el.querySelectorAll('[name=password],[name=repeat]').forEach(field=>field.type=visible?'text':'password')
+      $('reveal').textContent=visible?'Ocultar':'Mostrar'
+    }
+    el.onsubmit=async event=>{
+      event.preventDefault()
+      const fields=new FormData(el)
+      const warning=$('form-error')
+      const data={email:fields.get('email'),password:fields.get('password')}
+      if(!login&&data.password!==fields.get('repeat')){
+        warning.textContent='Las contraseñas no coinciden.'
+        return
+      }
+      if(create)Object.assign(data,{alias:fields.get('alias'),progress:fields.get('bring')?imported:current()})
+      if(linking)data.alias=user.alias
+      if(recover)data.code=fields.get('code')
+      const buttons=el.closest('.auth-panel').querySelectorAll('button')
+      buttons.forEach(b=>b.disabled=true)
+      warning.textContent='Un momento…'
+      try{
+        const result=await api(mode,data)
+        el.reset()
+        if(create)discardTransfer()
+        if(result.recovery)showCode(result.recovery,linking)
+        else connect(await api('me'))
+      }catch(e){
+        buttons.forEach(b=>b.disabled=false)
+        warning.textContent=problem(e)
+      }
+    }
+  }
   function register(){
-    gate('Elige tu alias',`<p>Los demás pilotos verán este nombre en la clasificación. Tu partida es privada.</p>
-      <form id="signup"><label>Alias público<input name="alias" maxlength="18" minlength="3" pattern="[A-Za-z0-9_]{3,18}" autocomplete="nickname" placeholder="Ej. Curva27" required></label>
-      <small>3 a 18 letras sin tildes, números o guiones bajos.</small>
-      ${imported?'<label class="cloud-check"><input name="bring" type="checkbox" checked> Usar la partida de invitado que he traído</label>':''}
+    gate('Elige tu alias',`<p>Has entrado con ChatGPT. Los demás pilotos verán este nombre en la clasificación. Tu partida es privada.</p>
+      <form id="signup">${aliasInput}${bringInput()}
       <button class="primary full" type="submit">Registrar piloto</button></form>
       ${link('/signout-with-chatgpt?return_to=%2F','Cambiar de cuenta','secondary')}`)
     $('signup').onsubmit=async e=>{
@@ -198,8 +292,11 @@ const Cloud=(()=>{
       else register()
     }catch(e){
       if(e.message==='save'||e.message==='limit')discardTransfer()
-      if(e.message==='signin')gate('Acceso al paddock',`<p>Entra para recuperar tu carrera o registrar un nuevo piloto. Juega desde cualquier dispositivo y compite en el reto diario.</p>
-        ${imported?'<div class="cloud-card">Partida de invitado lista para importar.</div>':''}${signIn()}`)
+      if(e.message==='signin'){
+        const signup=location.hash==='#registro'||!!imported
+        if(location.hash)history.replaceState(null,'','/')
+        emailForm(signup?'signup':'login')
+      }
       else gate('Conexión pendiente',`<p>${problem(e)}</p>${link('/','Reintentar')}`)
     }
   }
@@ -233,16 +330,18 @@ const Cloud=(()=>{
     waiting=true
     try{
       if(a==='account')account()
+      if(a==='link-email')emailForm('link')
       if(a==='transfer')await transfer()
       if(a==='keep'){discardTransfer();dialog.close()}
       if(a==='sync'||a==='logout'){
         await flush()
         if(conflict||issue||dirty){
-          if(issue===info.signin||issue===info.account)modal('Sesión finalizada','<p>Entra de nuevo con tu cuenta para recuperar los cambios de esta pestaña.</p>'+signIn())
+          if(issue===info.signin||issue===info.account)modal('Sesión finalizada','<p>Entra de nuevo con tu cuenta para recuperar los cambios de esta pestaña.</p>'+link('/','Volver a entrar'))
           else account()
         }else if(a==='logout'){
           discardTransfer()
-          location.assign('/signout-with-chatgpt?return_to=%2F')
+          await api('logout',{})
+          location.replace(user.via==='sites'?'/signout-with-chatgpt?return_to=%2F':'/')
         }else{
           const remote=await api('me')
           if(remote.alias!==user.alias)throw Error('account')
@@ -281,7 +380,7 @@ const Cloud=(()=>{
   }
   function handle(a){
     if(['world','overall','submit-score'].includes(a)){ranking(a==='overall',a==='submit-score');return true}
-    if(['account','transfer','sync','logout','compare','keep','replace'].includes(a)){action(a);return true}
+    if(['account','transfer','sync','link-email','logout','compare','keep','replace'].includes(a)){action(a);return true}
     return false
   }
   addEventListener('online',flush)

@@ -295,7 +295,7 @@ function render(){
     <nav>${nav.filter(([id])=>!daily||id!=='paddock').map(([id,i,t])=>btn(id,icon(i,18)+t,page===id?'active':'')).join('')}</nav>
     <div class="tools">${audioButton()}${tool('news','bell','Notificaciones',s.read<=s.actions.length?'unread':'')}${tool('options','settings','Ajustes')}<span></span>${btn('pilot','<span aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
   $('main').innerHTML=Cloud.header()+(daily?`<div class="daily">Reto diario · ${s.daily}${btn('switch','Volver a mi carrera '+icon('arrow-right',16),'subtle')}</div>`:'')+({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.5</span>${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
+  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.6</span>${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
   Cloud.update()
 }
 const dialog=$('dialog')

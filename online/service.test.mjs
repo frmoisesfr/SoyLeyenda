@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {DatabaseSync} from 'node:sqlite'
-import {readFileSync,readdirSync} from 'node:fs'
+import {testDatabase} from './testing.mjs'
 import {service} from './service.mjs'
 import Game from '../engine.js'
 import {plan} from '../balance.js'
@@ -9,20 +8,20 @@ import {plan} from '../balance.js'
 const base='https://test.invalid'
 const day=new Date().toISOString().slice(0,10)
 function sandbox(){
-  const db=new DatabaseSync(':memory:')
-  for(const name of readdirSync(new URL('./drizzle/',import.meta.url)).sort())
-    db.exec(readFileSync(new URL('./drizzle/'+name,import.meta.url),'utf8'))
-  const DB={prepare(sql){
-    const stmt=db.prepare(sql)
-    return {bind(...values){return {first:()=>stmt.get(...values),all:()=>({results:stmt.all(...values)})}}}
-  }}
+  const DB=testDatabase()
   const handle=service(Game,{})
-  return async(owner,path,body,origin=base)=>{
+  const send=async(owner,path,body,origin=base,cookie='')=>{
     const headers={'content-type':'application/json','x-soy-leyenda':'1',origin}
+    if(cookie)headers.cookie=cookie
     if(owner)headers['oai-authenticated-user-id']=owner
     const response=await handle(new Request(base+'/api/'+path,{method:body?'POST':'GET',headers,body:JSON.stringify(body)}),{DB})
-    return {status:response.status,...await response.json()}
+    const result={status:response.status,...await response.json()}
+    const session=response.headers.get('set-cookie')
+    if(session)result.cookie=session
+    return result
   }
+  send.DB=DB
+  return send
 }
 const pilot=(alias='Rayo')=>({alias,progress:{career:Game.create(40),challenge:null}})
 test('El visitante solo ve la clasificación pública y no puede consultar ni modificar partidas',async()=>{
@@ -104,4 +103,84 @@ test('La carrera completa se guarda y puede restaurarse en cada fase',async()=>{
     version=result.version
   }
   assert.equal((await send('player','me')).progress.career.history.length,52)
+})
+
+const sample={email:'rider@example.invalid',password:'Carretera de pruebas 61'}
+const session=result=>result.cookie.split(';')[0]
+test('Registro por correo, sesión personal, guardado, clasificación y cierre',async()=>{
+  const send=sandbox()
+  const data={...pilot(),...sample}
+  const registered=await send(null,'signup',data)
+  assert.equal(registered.status,201)
+  assert.match(registered.cookie,/Secure; HttpOnly; SameSite=Lax/)
+  const cookie=session(registered)
+  const me=await send(null,'me',undefined,base,cookie)
+  assert.equal(me.alias,data.alias)
+  assert.equal(me.via,'email')
+  assert.deepEqual(me.progress,data.progress)
+  assert(!JSON.stringify(me).includes(sample.email))
+  const storage=JSON.stringify(['player_sessions','credentials'].map(t=>send.DB.prepare('SELECT * FROM '+t).bind().all()))
+  for(const value of [sample.email,sample.password,cookie.split('=')[1],registered.recovery.replaceAll('-','')])
+    assert(!storage.includes(value))
+  Game.advance(data.progress.career,1)
+  assert.equal((await send(null,'save',{...pilot(),progress:data.progress,version:1},base,cookie)).status,200)
+  assert.equal((await send(null,'score',{alias:me.alias,day,actions:'010010010010'},base,cookie)).posted,true)
+  const board=await send(null,'board')
+  assert.equal(board.rows[0].alias,me.alias)
+  assert(!JSON.stringify(board).includes(sample.email))
+  assert.equal((await send(null,'logout',{},base,cookie)).status,200)
+  assert.equal((await send(null,'me',undefined,base,cookie)).status,401)
+  const login=await send(null,'login',{...sample,email:sample.email.toUpperCase()})
+  assert.equal(login.status,200)
+  assert.deepEqual((await send(null,'me',undefined,base,session(login))).progress,data.progress)
+  send.DB.prepare('UPDATE player_sessions SET expires=0').bind().run()
+  assert.equal((await send(null,'me',undefined,base,session(login))).status,401)
+})
+test('Alta atómica, alias y correo únicos, origen y límites de intentos',async()=>{
+  const send=sandbox()
+  const data={...pilot(),...sample}
+  assert.equal((await send(null,'signup',data,'https://different.invalid')).status,403)
+  assert.equal((await send(null,'signup',{...data,email:'abc'})).error,'email')
+  assert.equal((await send(null,'signup',{...data,password:'corta'})).error,'password')
+  assert.equal((await send(null,'signup',data)).status,201)
+  assert.equal((await send(null,'signup',{...data,email:sample.email.toUpperCase(),alias:'Libre'})).status,409)
+  const other={...data,email:'otra@example.invalid'}
+  assert.equal((await send(null,'signup',other)).status,409)
+  assert.equal((await send(null,'signup',{...other,alias:'Libre'})).status,201)
+  const wrong=await send(null,'login',{...sample,password:'Contraseña equivocada'})
+  assert.deepEqual(wrong,{status:401,error:'invalid'})
+  assert.deepEqual(await send(null,'login',{...sample,email:'missing@example.invalid'}),wrong)
+  for(let n=0;n<12;n++)await send(null,'login',{...sample,password:'corta'})
+  assert.equal((await send(null,'login',sample)).status,429)
+})
+test('El código de recuperación es de un solo uso y anula las sesiones antiguas',async()=>{
+  const send=sandbox()
+  const signup=await send(null,'signup',{...sample,...pilot()})
+  const reset={...sample,password:'Nueva clave de prueba 98',code:signup.recovery}
+  assert.equal((await send(null,'recover',{...reset,code:'incorrecto'})).status,400)
+  const result=await send(null,'recover',reset)
+  assert.equal(result.status,200)
+  assert.notEqual(result.recovery,signup.recovery)
+  assert.equal((await send(null,'recover',reset)).status,400)
+  assert.equal((await send(null,'me',undefined,base,session(signup))).status,401)
+  assert.equal((await send(null,'me',undefined,base,session(result))).alias,'Rayo')
+  assert.equal((await send(null,'login',sample)).status,401)
+  assert.equal((await send(null,'login',reset)).status,200)
+})
+test('Vincular correo requiere el perfil de Sites y conserva alias y partida',async()=>{
+  const send=sandbox()
+  const original=pilot('Veterana')
+  Game.advance(original.progress.career,1)
+  await send('hosted','register',original)
+  const link={...sample,alias:original.alias}
+  assert.equal((await send(null,'link',link)).status,401)
+  assert.equal((await send('another','link',link)).status,403)
+  assert.equal((await send('hosted','link',link)).status,200)
+  assert.equal((await send('hosted','link',{...link,email:'other@example.invalid'})).status,409)
+  const old=await send('hosted','me')
+  const login=await send(null,'login',sample)
+  const me=await send(null,'me',undefined,base,session(login))
+  assert.equal(me.alias,old.alias)
+  assert.deepEqual(me.progress,old.progress)
+  assert.equal(old.emailEnabled,1)
 })

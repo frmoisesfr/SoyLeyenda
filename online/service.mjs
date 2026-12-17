@@ -1,4 +1,5 @@
-// Service for the hosted game. The platform authenticates the visitor.
+import {identity,authenticate} from './auth.mjs'
+// Existing hosted identities and email accounts share the same profiles.
 // Never accept an owner, a score or a date of publication from the client.
 const home='https://frmoisesfr.github.io/SoyLeyenda/'
 const publicOrigin=new URL(home).origin
@@ -82,7 +83,6 @@ export function service(game,files){
     try{
       const url=new URL(request.url),path=url.pathname,method=request.method
       const origin=request.headers.get('origin')
-      const owner=request.headers.get('oai-authenticated-user-id')
       const db=env.DB,now=Date.now(),day=new Date(now).toISOString().slice(0,10)
       if(!path.startsWith('/api/')){
         if(method!=='GET'&&method!=='HEAD')fail(405,'method')
@@ -96,19 +96,25 @@ export function service(game,files){
           'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' "+publicOrigin+"; font-src 'self' "+publicOrigin+"; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
         }})
       }
+      const who=await identity(request,db,now)
+      const {owner}=who
       if(method==='GET'&&path==='/api/board'){
         const external=origin&&origin!==url.origin
         const data=await board(db,day,url.searchParams.get('scope')==='all',external?'':owner||'')
         return json(data,200,{'Access-Control-Allow-Origin':publicOrigin,Vary:'Origin'})
       }
+      if(method==='POST'&&(origin!==url.origin||request.headers.get('x-soy-leyenda')!=='1'))fail(403,'origin')
+      if(method==='POST'&&/^\/api\/(signup|login|logout|recover|link)$/.test(path)){
+        return await authenticate({op:path.slice(5),who,db,now,data:await bodyOf(request),
+          ip:request.headers.get('cf-connecting-ip'),save:value=>validateSave(value,game),respond:json})
+      }
       if(!owner)fail(401,'signin')
       if(method==='GET'&&path==='/api/me'){
-        const profile=await db.prepare('SELECT alias,version,saved,progress FROM profiles WHERE owner=?').bind(owner).first()
+        const profile=await db.prepare('SELECT alias,version,saved,progress,EXISTS(SELECT 1 FROM credentials WHERE credentials.owner=profiles.owner) AS emailEnabled FROM profiles WHERE owner=?').bind(owner).first()
         if(!profile)return json({registered:false})
-        return json({...profile,registered:true,progress:JSON.parse(profile.progress)})
+        return json({...profile,via:who.via,registered:true,progress:JSON.parse(profile.progress)})
       }
       if(method!=='POST')fail(405,'method')
-      if(origin!==url.origin||request.headers.get('x-soy-leyenda')!=='1')fail(403,'origin')
       const data=await bodyOf(request)
       if(path==='/api/register'){
         if(!validAlias.test(data?.alias)||typeof data.alias!=='string')fail(400,'alias')
@@ -116,7 +122,7 @@ export function service(game,files){
         const created=await db.prepare('INSERT INTO profiles(owner,alias,saved,progress) VALUES (?,?,?,?) ON CONFLICT DO NOTHING RETURNING alias,version,saved')
           .bind(owner,data.alias,now,JSON.stringify(progress)).first()
         if(!created)fail(409,'taken')
-        return json({...created,progress,registered:true},201)
+        return json({...created,progress,registered:true,via:who.via,emailEnabled:false},201)
       }
       const user=await db.prepare('SELECT alias,version FROM profiles WHERE owner=?').bind(owner).first()
       if(!user||data?.alias!==user.alias)fail(403,'account')

@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.5
+# Soy Leyenda · 0.6
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
@@ -6,13 +6,17 @@ Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equi
 
 ## Cuenta de piloto y clasificación
 
-El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está abierto a todos. Puedes consultar la clasificación sin identificarte. Inicia sesión con ChatGPT para registrar tu alias, guardar tu partida privada y publicar tus resultados.
+[Crear cuenta con correo y contraseña](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/#registro) · [Iniciar sesión](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/)
 
-Usa **Entrar o registrarse** para elegir entre llevar una copia de tu partida o entrar directamente. El acceso online usa la identidad de ChatGPT. En tu primer inicio elige un alias público de 3 a 18 caracteres. En otro dispositivo, inicia sesión con la misma cuenta para recuperar la partida. Espera al indicador **En la nube** antes de cambiar de dispositivo.
+Elige un alias público de 3 a 18 caracteres y una contraseña de 12 a 128 caracteres. Cualquier jugador puede registrarse sin cuenta de ChatGPT. Tu correo y tu partida son privados.
+
+**Guarda el código de recuperación** que aparece al registrarte. Solo se muestra una vez. Para restablecer la contraseña, selecciona **He olvidado mi contraseña** e introduce tu correo y el código. El juego no envía mensajes de verificación ni de recuperación.
+
+Si ya jugabas con ChatGPT, entra como siempre y pulsa tu alias y **Añadir acceso con correo**. Conservarás la carrera y los resultados de esa cuenta. Si juegas como invitado, pulsa **Entrar o registrarse** y **Llevar mi partida al modo online** para conservar el progreso. Espera al indicador **En la nube** antes de cambiar de dispositivo.
 
 El reto diario propone cuatro rondas iguales para todos. Al completarlo, pulsa **Verificar y publicar resultado**. El servidor reproduce tus decisiones y admite un resultado por cuenta y día UTC. Puedes consultar la tabla del día o la histórica. Las carreras de campaña se disputan contra once rivales simulados.
 
-[Registro](registro-0.5.jpg) · [Clasificación con perfiles de prueba](clasificacion-0.5.jpg)
+[Registro](registro-0.6.jpg) · [Clasificación con perfiles de prueba](clasificacion-0.5.jpg)
 
 ## Domingo de carreras
 
