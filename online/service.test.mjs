@@ -184,3 +184,34 @@ test('Vincular correo requiere el perfil de Sites y conserva alias y partida',as
   assert.deepEqual(me.progress,old.progress)
   assert.equal(old.emailEnabled,1)
 })
+
+test('Las conversaciones y el final se guardan en privado y la API rechaza opciones imposibles',async()=>{
+  const send=sandbox(),a=pilot(),c=a.progress.career
+  await send('story','register',a)
+  let version=1
+  const save=()=>send('story','save',{...a,version})
+  while(c.phase!=='talk')Game.advance(c,0)
+  const pending=await save()
+  assert.equal(pending.status,200)
+  version=pending.version
+  const copy=(await send('story','me')).progress.career
+  assert.equal(copy.phase,'talk')
+  Game.advance(c,1)
+  c.history[0].reply=7
+  assert.equal((await save()).status,400)
+  c.history[0].reply=1
+  c.ending='club'
+  assert.equal((await save()).status,400)
+  delete c.ending
+  while(c.phase!=='end')Game.advance(c,0)
+  c.ending='no-existe'
+  assert.equal((await save()).status,400)
+  delete c.ending
+  Game.seal(c,'road')
+  assert.equal((await save()).status,200)
+  const restored=(await send('story','me')).progress.career
+  assert.equal(restored.history[0].reply,1)
+  assert.equal(restored.ending,'road')
+  const board=await send(null,'board')
+  assert(!JSON.stringify(board).includes('reply'))
+})

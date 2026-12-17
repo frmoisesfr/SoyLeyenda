@@ -51,13 +51,13 @@ function trackArt(){
 }
 function nextCard(){
   const [name,where]=G.track(s)
-  const done=['end','contract','result'].includes(s.phase)
+  const done=['end','contract','talk','result'].includes(s.phase)
   return `<section class="panel next">${title('checkered',done?'Última carrera':'Próxima carrera',`<b class="tag">R0${s.round+1}</b>`)}
    ${trackArt()}<h3>${name}</h3><div class="line">${icon('map-pin',16)}${where}</div>
    <div class="line">${icon('calendar-days',16)}${G.dates[s.round]}<i></i>${icon(weather(),17)}${G.track(s)[3]}</div>
    ${btn('calendar','Ver calendario '+icon('arrow-right',17),'link')}</section>`
 }
-const actions={practice:'Ir a libres',qualifying:'Clasificar',chase:'Volver a pista',finale:'Última vuelta',life:'Vida personal',event:'Tomar decisión',race:'Elegir estrategia',result:'Ver resultado',contract:'Ver ofertas',end:'Ver resumen'}
+const actions={talk:'Responder',practice:'Ir a libres',qualifying:'Clasificar',chase:'Volver a pista',finale:'Última vuelta',life:'Vida personal',event:'Tomar decisión',race:'Elegir estrategia',result:'Ver resultado',contract:'Ver ofertas',end:'Ver resumen'}
 // El capítulo enlaza la última carrera con la decisión que espera en el box.
 function chapter(desc){
   if(daily)return desc
@@ -77,6 +77,7 @@ function storyCard(){
   const [name,desc]=G.story(s)
   const r=s.history.at(-1)
   const copy=!daily&&weekendLabels[s.phase]?[weekendLabels[s.phase],sessionTitle(),s.week?.pos?'Vas en P'+s.week.pos+' · Neumático '+s.week.grip+' %':s.phase==='practice'?'Prepara la moto y elige qué quieres probar en la pista.':'Marca tu tiempo para la parrilla de salida.']:{
+    talk:['Después de la meta',Story.fork(s)?.title,Story.fork(s)?.lines[0]],
     life:['Vida personal',...(s.phase==='life'?G.relationship(s).slice(0,2):[])],
     event:['Capítulo '+(s.history.length+1),name,chapter(desc)],
     race:['Estrategia pendiente',s.message,s.health<65?'Sin alta médica. Deja pasar esta ronda para recuperarte.':'Tu equipo espera la estrategia para la salida.'],
@@ -84,6 +85,7 @@ function storyCard(){
     contract:['Fin de temporada','Tu próximo equipo','Revisa tus ofertas para la próxima temporada.'],
     end:[daily?'Reto completado':'Retirada',daily?'Tu resultado':G.legacy(s).verdict,'Repasa los momentos decisivos de tu trayectoria.']
   }[s.phase]
+  if(s.phase==='end'&&!daily)copy.splice(0,3,'Retirada',s.ending?G.endings(s).find(e=>e.id===s.ending)?.title:'El lunes siguiente',s.ending?'Tu epílogo está guardado en Legado.':'Elige qué hacer después de la última carrera.')
   if(s.live)copy.splice(0,3,'Carrera en curso','Volver al directo','Tu estrategia está guardada. Sigue la carrera desde el punto en que la dejaste.')
   return `<section class="panel story">${title('split',copy[0],'<span class="dot"></span>')}
     ${picture(shot(),'','story-scene')}
@@ -98,7 +100,7 @@ function hero(){
     <div class="eyebrow"><span class="dash"></span>${daily?'Reto diario':'Temporada '+s.season} <b>/</b> <span>Ronda ${s.round+1} de 4</span></div>
     <h1 class="${s.name.length>15?'long':''}">${html(s.name)} <em>#${s.number}</em></h1>
     <div class="identity"><span class="country">${countries[s.country]}</span>${s.country}<i></i>${G.age(s)} años<i></i>${icon('motorbike',21)}${category()}</div>
-    <div class="buttons">${btn('continue',(s.phase==='end'?'Ver resumen':daily?'Continuar reto':'Continuar carrera')+icon('chevrons-right',21),'primary')}
+    <div class="buttons">${btn('continue',(s.phase==='end'&&!daily?(s.ending?'Releer epílogo':'Elegir mi futuro'):daily?'Continuar reto':'Continuar carrera')+icon('chevrons-right',21),'primary')}
     ${!daily&&!s.actions.length&&s.upgrade===null?btn('edit',icon('pencil',16)+'Personalizar','secondary'):btn(daily?'switch':'pilot',icon(daily?'arrow-left':'user-round',17)+(daily?'Mi carrera':'Ver perfil'),'secondary')}</div>
     </div>${daily?'':trail()}</section>`
 }
@@ -298,7 +300,7 @@ function legacy(){
   return heading('Legado',btn('download',icon('download',18)+'Historial','secondary'))+`
     <section class="panel">${title('trophy',l.verdict)}${summary()}
     <p>Para ser Leyenda, termina con dos títulos de MotoGP o más, 100.000 seguidores, salud de 65 y al menos 60 en familia y ánimo.</p></section>
-    ${daily?dailyCard():road()+tributes()}
+    ${daily?dailyCard():Narrator.diary()+road()+tributes()}
     <section class="panel">${title('history','Historial')}
     ${s.history.length?s.history.slice().reverse().map(r=>`<div class="record"><b>T${r.season} · R${r.round+1}</b><div>${G.classes[r.level]} · ${r.track}<br><small>${G.teams[r.team][0]} · ${r.decision} · ${r.strategy}</small>${raceLog(r)}</div><strong>${position(r)} · ${r.points} pts</strong></div>`).join(''):'<p>Tu historia empieza en Valencia. Aquí se guardará el resultado de cada carrera.</p>'}
     </section>`
@@ -312,7 +314,7 @@ function render(){
     <nav>${nav.filter(([id])=>!daily||id!=='paddock').map(([id,i,t])=>btn(id,icon(i,18)+t,page===id?'active':'')).join('')}</nav>
     <div class="tools">${audioButton()}${tool('news','bell','Notificaciones',s.read<=s.actions.length?'unread':'')}${tool('options','settings','Ajustes')}<span></span>${btn('pilot','<span aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
   $('main').innerHTML=Cloud.header()+(daily?`<div class="daily">Reto diario · ${s.daily}${btn('switch','Volver a mi carrera '+icon('arrow-right',16),'subtle')}</div>`:'')+({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.7</span>${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
+  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.8</span>${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
   Cloud.update()
 }
 const dialog=$('dialog')
@@ -334,18 +336,20 @@ const choice=(i,name,desc)=>btn('pick'+i,`<div><strong>${name}</strong><div clas
 const go=(text)=>btn('pick0',text+icon('chevrons-right'),'primary full')
 function play(){
   if(s.live)return Live.start()
+  if(s.phase==='talk')return Narrator.conversation()
   if(!daily&&weekendLabels[s.phase])return session()
   const [name,desc,...choices]=G.story(s)
   const [circuit,,skill,w]=G.track(s)
   const r=s.history.at(-1)
   if(s.phase==='life'){
     const [label,detail,...options]=G.relationship(s)
-    return modal(label,`<p>${detail}</p>${s.partner?stat('love','heart','#ff718b'):''}
+    return modal(label,`<p>${detail}</p>${Narrator.exchange(Dialogue.life(s))}${s.partner?stat('love','heart','#ff718b'):''}
       ${options.map(([caption,d,move],i)=>choice(i,caption,effects(G.changes(s,d))+(move==='home'?' · Convivencia +5 de energía entre rondas':move==='end'?' · Fin de la relación':s.partner&&s.love+(d.love||0)<20?' · Ruptura y −12 de ánimo':''))).join('')}`,'Vida personal · '+G.age(s)+' años','couple')
   }
-  if(s.phase==='event')return modal(name,`<p>${chapter(desc)}</p>
+  if(s.phase==='event')return modal(name,`${Narrator.chapterText(desc)}
    ${!daily&&!s.round&&s.sponsor===null?btn('during-sponsors',icon('handshake',18)+'Elegir patrocinador antes de salir '+icon('chevron-right',16),'notice'):''}
    ${s.round===1&&s.lifeLog.at(-1)?.season===s.season?'<p class="note">'+s.lifeLog.at(-1).label+(s.lifeLog.at(-1).ended?' · Fin de la relación':'')+'</p>':''}
+   ${daily?'':'<div class="turn-label">Tu decisión</div>'}
    ${choices.map(([label,delta],i)=>choice(i,label,effects(G.changes(s,delta)))).join('')}
    <p class="note">${s.health<65?'Necesitas 65 de salud para competir. Tienes '+s.health+'.':'El ritmo solo afecta a esta ronda. Los demás cambios se mantienen.'}</p>`,(daily?'Decisión':'Capítulo '+(s.history.length+1))+' · '+circuit,shot())
   if(s.phase==='race')return modal(circuit,`
@@ -361,11 +365,10 @@ function play(){
     ${r.sponsorMet===undefined?'':'<br>Objetivo de patrocinio '+(r.sponsorMet?'cumplido':'incumplido')}</p>`:''}
     ${objectives()}${raceLog(r)}${Live.report(r)}${reportCard(r.report)}
     ${r.order.slice(0,3).map((id,i)=>`<div class="record"><b>${i+1}º</b>${html(G.standings(s).find(t=>t.id===id).name)}</div>`).join('')}
-    ${go(s.round<3?'Siguiente ronda':daily||G.age(s)>=36?'Terminar':'Revisar contratos')}`,'Resultado · Ronda '+(s.round+1),shot())
+    ${go(!daily&&Story.fork(s)?'Hablar con '+Story.fork(s).who.split(' · ')[0]:s.round<3?'Siguiente ronda':daily||G.age(s)>=36?'Terminar':'Revisar contratos')}`,'Resultado · Ronda '+(s.round+1),shot())
   if(s.phase==='contract')return contracts()
   if(daily)return showDaily()
-  modal(G.legacy(s).verdict,`${summary()}<p>En el taller, papá ha dejado un hueco en la pared. Cuelgas el dorsal ${s.number} junto a la primera foto de Valencia. «Mira hasta dónde llegamos, ${html(s.name)}».</p><p>Te retiras con ${num(s.fans)} seguidores, ${s.health} de salud, ${s.family} de familia y ${s.mood} de ánimo. ${G.legacy(s).verdict==='Leyenda'?'Has construido una vida a la altura de tu palmarés.':'Consulta los objetivos en Legado.'}</p>
-  ${btn('download','Descargar historial '+icon('download',17),'primary full')}${btn('legacy','Ver legado','secondary full')}`,'Retirada · '+G.age(s)+' años','sunset')
+  Narrator.finale()
 }
 function edit(){
   const started=!!s.actions.length||s.upgrade!==null
@@ -392,6 +395,7 @@ function help(){
     <h3>Carrera en directo</h3><p>El mapa indica los puestos de los doce pilotos. Tu marcador es naranja. Grupo ampliado separa las etiquetas para leer los puestos. Púlsalo para ver las distancias a escala real. Toca un nombre para seguirlo. La tabla muestra los segundos respecto al líder y las flechas señalan cambios de posición. Puedes pausar, cambiar la velocidad o saltar hasta el final del tramo. Abre la crónica para repasar los adelantamientos. Cerrar el mapa guarda el directo.</p>
     <h3>2 · Elige el ritmo</h3><p>La especialidad de cada pista pesa el triple. La forma física, el ánimo y la moto afectan al ritmo. Con lluvia o fatiga es más fácil caer. Por debajo de 65 de salud debes recuperarte antes de correr.</p>
     <h3>3 · Gánate el ascenso</h3><p>Las cuatro rondas representan dos años. Consulta el objetivo en Clasificación. Los objetivos deben cumplirse a la vez. Desde Moto2 debes ser campeón con 85 puntos, 3 podios, 2 victorias y 3 duelos ganados. Negocia el contrato del año siguiente al terminar la cuarta ronda. A los 36 años se mide tu legado.</p>
+    <h3>4 · Escribe tu historia</h3><p>Después de algunas carreras se abrirá una conversación. En Legado puedes consultar lo que prometiste y las cartas recibidas. Tus decisiones, vínculos y resultados abren nuevas opciones de vida al retirarte. Elige un camino y confirma para guardar tu epílogo.</p>
     <p class="note">Simulación independiente. Pilotos, equipos, calendarios, trazados y reglas de ascenso ficticios. Como invitado, el progreso se guarda en este navegador. En modo online, la cuenta guarda tus partidas en la nube.</p>`,'Soy Leyenda')
 }
 function audioButton(){
@@ -427,6 +431,7 @@ function news(){
 function download(){
   const content=['SOY LEYENDA',s.name+' #'+s.number+' · '+s.country,G.legacy(s).verdict,
     num(s.fans)+' seguidores · Salud '+s.health+' · Familia '+s.family+' · Ánimo '+s.mood,
+    ...(daily?[]:Narrator.transcript()),
     ...s.lifeLog.map(l=>'T'+l.season+' · '+l.label+(l.ended?' · Ruptura':'')),
     ...s.history.map(r=>['T'+r.season,'R'+(r.round+1),G.classes[r.level],G.teams[r.team][0],r.track,r.decision,r.strategy,position(r),r.points+' puntos',...(r.week?['Parrilla P'+r.week.start,...r.week.log.map(e=>'V'+e.lap+' '+e.name+' '+(e.crash?'NC':'P'+e.pos))]:[]),...(r.duel?[G.packages[r.deal][0],G.sponsors[r.sponsor]?.name||'Sin patrocinio',r.duel.name+(r.duel.won?' · Duelo ganado':' · Duelo perdido'),signed(r.net),'Saldo '+money(r.cash)]:[])].join(' · '))]
   const a=document.createElement('a')
@@ -472,6 +477,15 @@ document.addEventListener('click',e=>{
     if(returnToPlay)play()
     else{dialog.close();toast({sponsor:'Patrocinio firmado',upgrade:'Inversión realizada',stance:'Postura actualizada'}[cmd])}
     return
+  }
+  if(cmd==='future')return Narrator.confirm(id)
+  if(cmd==='seal'){
+    G.seal(s,id)
+    save()
+    if(Cloud.hosted)Cloud.flush()
+    render()
+    Atmosphere.cue('end')
+    return Narrator.finale()
   }
   if(cmd==='talk')return negotiate(+id)
   if(cmd==='ask'){

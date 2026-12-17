@@ -19,6 +19,7 @@ const timestamps={practice:'Viernes · 10:00',qualifying:'Sábado · 14:15',race
 function shot(){
   const last=s.history.at(-1),rain=G.track(s)[3]==='Lluvia'
   switch(s.phase){
+    case 'talk':return Story.fork(s).art
     case 'life':return 'couple'
     case 'event':return s.health<65?'recovery':chapters[(s.season-1)*4+s.round]
     case 'practice':return s.health<65?'recovery':'pit'
@@ -39,7 +40,7 @@ function picture(key,tag='',cls=''){
 }
 function trail(){
   const track=['event','practice','qualifying','race','result']
-  const step=Math.max(0,track.indexOf(['chase','finale'].includes(s.phase)?'race':['contract','end'].includes(s.phase)?'result':s.phase))
+  const step=Math.max(0,track.indexOf(['chase','finale'].includes(s.phase)?'race':['talk','contract','end'].includes(s.phase)?'result':s.phase))
   return `<div class="trail" aria-label="Fases del fin de semana">${['Previa','Libres','Clasificación','Carrera','Meta'].map((name,i)=>
     `<span class="${step===i?'now':step>i?'done':''}">${name}</span>`).join('')}</div>`
 }
@@ -114,7 +115,7 @@ function session(){
       `<p>${weather==='Lluvia'?'La primera tanda será en mojado. En el box han montado neumáticos de lluvia.':'Tu jefe técnico deja el cronómetro sobre el depósito.'} «${['Nos quedan seis vueltas. ¿Preparamos el sábado o pensamos ya en la carrera?','La goma tarda en entrar en temperatura. Elige qué quieres probar antes de volver al box.','Hoy nos interesa cómo responde la moto al frenar. ¿Qué probamos primero?','Hay una ventana sin tráfico. Dime en qué nos centramos esta tanda.'][s.round]}»</p>
       ${G.practice.map(([label,detail],i)=>choice(i,label,detail)).join('')}`
     body=`<div class="session-facts">${icon(weather==='Lluvia'?'cloud-rain':'sun',17)} ${weather} · ${temp} °C <span>${G.labels[skill]} ${s[skill]}</span><span>Energía ${s.energy}</span></div>
-      <div class="recap">${s.message} · ${effects(s.effect)}</div>${firstPractice()}${note}${preRaceTools()}`
+      <div class="recap">${s.message} · ${effects(s.effect)}</div>${Narrator.reaction()}${firstPractice()}${note}${preRaceTools()}`
   }else if(phase==='qualifying'){
     body=`<div class="session-facts">Libres · P${w.fpPos} <span>${chrono(w.fpTime)}</span><span>Energía ${s.energy}</span></div>
       <p>${['El ensayo de ayer te da tres puntos extra para esta vuelta.','Ayer preparaste la carrera. Hoy toca encontrar velocidad a una vuelta.','Con la suspensión ajustada, la moto se siente más estable.'][w.practice]} ${w.fpPos<=3?'Tu tiempo está entre los mejores.':'El equipo te señala un hueco en el tráfico.'} Si fallas, cuenta tu vuelta de reserva.</p>

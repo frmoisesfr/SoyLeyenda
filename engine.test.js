@@ -4,15 +4,23 @@ const G=require('./engine.js')
 const makeServer=require('./server.js')
 
 function runRound(s,choice=0){
-  for(let n=0;n<6&&s.phase!=='result';n++)G.advance(s,G.segments.includes(s.phase)?choice:0)
+  for(let n=0;n<7&&s.phase!=='result';n++)G.advance(s,G.segments.includes(s.phase)?choice:0)
   assert.equal(s.phase,'result')
+}
+
+function afterDebut(s,reply=0){
+  assert.equal(s.phase,'result')
+  G.advance(s,0)
+  assert.equal(s.phase,'talk')
+  G.advance(s,reply)
+  assert.equal(s.phase,'event')
 }
 
 function finish(s,plan){
   while(s.phase!=='end'){
     const a=plan(s)
     G.advance(s,a)
-    assert.ok(s.actions.length<=386)
+    assert.ok(s.actions.length<=392)
     for(const k of ['energy','mood','family','health','rapport',...G.stats]){
       assert.ok(s[k]>=0&&s[k]<=100)
     }
@@ -37,7 +45,7 @@ test('Efectos persistentes, ritmo temporal y continuación tras recargar',()=>{
   assert.equal(s.family,100)
   assert.equal(s.setup,2)
   const copy=JSON.parse(JSON.stringify(s))
-  for(const game of [s,copy]){runRound(game);G.advance(game,0)}
+  for(const game of [s,copy]){runRound(game);afterDebut(game)}
   assert.equal(s.setup,0)
   assert.deepEqual(s,copy)
   assert.match(G.story({...s,health:100,season:13,round:1})[1],/Valencia/)
@@ -50,7 +58,7 @@ test('Una caída puede impedir la salida. El reposo permite volver',()=>{
     if(s.history[0].crash)break
   }
   assert.equal(s.health,38)
-  G.advance(s,0);G.advance(s,1)
+  afterDebut(s);G.advance(s,1)
   assert.equal(s.health,62)
   assert.throws(()=>G.advance(s,2))
   G.advance(s,0)
@@ -175,7 +183,7 @@ test('La rivalidad conserva el marcador, influye en el ritmo y conlleva riesgo',
   assert.equal(s.tension,40)
   const {wins,losses}=G.duelRecord(s)
   assert.equal(wins+losses,1)
-  G.advance(s,0)
+  afterDebut(s)
   assert.equal(s.stance,0)
   G.manage(s,'stance',1)
   runRound(s)
@@ -306,7 +314,7 @@ test('Las tres decisiones sobreviven a la recarga y solo se cobra una vez',()=>{
   assert.equal(s.history.length,1)
   assert.equal(s.payments.filter(p=>p.label==='Sueldo').length,1)
   assert.equal(s.history[0].week.log.length,3)
-  G.advance(s,0)
+  afterDebut(s)
   assert.equal(s.week,null)
 })
 test('Una caída cierra el domingo sin vueltas extra y sin puntos',()=>{
@@ -466,4 +474,132 @@ test('El reproductor puede solicitar el MP4 completo o por intervalos',async t=>
   assert.equal(await clip.text(),'ftyp')
   assert.equal((await (await read('bytes=-10')).arrayBuffer()).byteLength,10)
   assert.equal((await read('bytes='+size+'-')).status,416)
+})
+
+test('Cada capítulo ofrece diálogo, réplica y tres reacciones, también en recuperación',()=>{
+  const dialogue=require('./dialogues.js')
+  const s=G.create()
+  for(let i=0;i<52;i++){
+    s.season=1+Math.floor(i/4)
+    s.round=i%4
+    for(const health of [100,42]){
+      s.health=health
+      const lines=dialogue.scene(s)
+      assert.equal(lines.length,7)
+      assert(lines.every(line=>typeof line==='string'&&line.trim()))
+      assert.equal(new Set(lines.slice(4)).size,3)
+    }
+  }
+})
+test('Las seis conversaciones se guardan y las doce cartas cambian las opciones una sola vez',()=>{
+  const reached=new Set()
+  for(const reply of [0,1]){
+    let s=G.create(27)
+    while(s.phase!=='end'){
+      const n=G.script.number(s)
+      if(s.phase==='talk'){
+        const t=G.script.fork(s)
+        assert.equal(n,t.from)
+        const old=structuredClone(s)
+        assert.throws(()=>G.advance(s,2))
+        assert.deepEqual(s,old)
+        const copy=G.restore(JSON.parse(JSON.stringify(s)))
+        G.advance(s,reply)
+        G.advance(copy,reply)
+        assert.deepEqual(copy,s)
+        assert.equal(s.history[n-1].reply,reply)
+        assert.equal(G.script.journal(s).at(-1).receipt,undefined)
+        continue
+      }
+      const echo=G.script.echo(s)
+      if(s.phase==='event'&&echo){
+        const {thread,route}=echo
+        const r=s.history[thread.from-1]
+        assert.ok(r.receipt)
+        assert.equal(thread.to,n)
+        const snapshot=JSON.stringify(s)
+        G.story(s);G.script.journal(s);G.story(s)
+        assert.deepEqual(s,JSON.parse(snapshot))
+        s=G.restore(JSON.parse(snapshot))
+        assert.deepEqual(s,JSON.parse(snapshot))
+        assert.match(G.story({...s,health:25})[0],/regreso/)
+        const healthy={...s,health:100}
+        const [title,,first]=G.story(healthy)
+        assert.equal(title,route.later)
+        assert.equal(first[0],route.offer[0])
+        G.advance(healthy,0)
+        assert.equal(healthy.scene.offer,true)
+        assert.equal(G.script.journal(healthy).find(x=>x.thread.from===thread.from).fulfilled,true)
+        reached.add(title)
+      }
+      G.advance(s,0)
+    }
+    assert.equal(G.script.journal(s).length,6)
+  }
+  assert.equal(reached.size,12)
+})
+test('Una carrera de 0.7 no recibe respuestas inventadas y permite seguir desde el siguiente encuentro',()=>{
+  const s=G.create(17)
+  while(G.script.number(s)!==9)G.advance(s,0)
+  for(const r of s.history){
+    for(const key of ['reply','replyEffect','scene','receipt'])delete r[key]
+  }
+  const old=G.restore(s)
+  assert.deepEqual(G.script.journal(old),[])
+  assert.equal(G.script.echo(old),undefined)
+  assert.equal(G.story({...old,health:100})[0],'El patrocinador local')
+  while(old.phase!=='talk')G.advance(old,0)
+  assert.equal(G.script.number(old),18)
+  G.advance(old,1)
+  assert.equal(G.script.journal(old).length,1)
+})
+test('Nueve finales alcanzables jugando, sin reescribir el palmarés ni cambiar un epílogo confirmado',()=>{
+  const found=new Set()
+  const a=G.create()
+  assert.throws(()=>G.seal(a,'road'))
+  assert.throws(()=>G.seal(finish(G.challenge('2026-12-17'),()=>0),'road'))
+  for(let seed=1;seed<=100&&found.size<9;seed++){
+    for(const decide of [standard,()=>0,s=>s.phase==='talk'?1:s.phase==='event'?0:standard(s)]){
+      const s=finish(G.create(seed),decide)
+      const l=G.legacy(s)
+      const options=G.endings(s)
+      assert(options.length>=2)
+      assert.throws(()=>G.seal(s,'missing'))
+      assert.equal(options.some(e=>e.id==='champion'),l.gp>0)
+      for(const e of options){
+        if(found.has(e.id))continue
+        found.add(e.id)
+        const copy=structuredClone(s)
+        G.seal(copy,e.id)
+        const restored=G.restore(JSON.parse(JSON.stringify(copy)))
+        assert.equal(restored.ending,e.id)
+        assert.deepEqual(G.legacy(restored),l)
+        assert.throws(()=>G.seal(restored,e.id==='road'?'club':'road'))
+      }
+    }
+  }
+  assert.deepEqual([...found].sort(),['broadcast','champion','club','factory','home','rebuild','road','school','team'])
+})
+
+test('Una promesa rota cierra el regreso al taller hasta reconciliarse. La baja médica no penaliza el vínculo',()=>{
+  const base=G.create(10)
+  while(G.script.number(base)<47)G.advance(base,0)
+  base.family=100
+  base.health=100
+  const injury=structuredClone(base)
+  injury.health=30
+  const finishUntil=(s,n)=>{while(G.script.number(s)<n)G.advance(s,0)}
+  G.advance(base,2)
+  assert.equal(base.family,86)
+  finishUntil(base,49)
+  assert(G.script.missedShow(base))
+  assert(!G.endings(base).some(e=>e.id==='home'))
+  assert.match(require('./dialogues.js').scene(base)[1],/tele/)
+  G.advance(base,0)
+  finishUntil(base,50)
+  assert(G.endings(base).some(e=>e.id==='home'))
+  G.advance(injury,0)
+  finishUntil(injury,49)
+  assert(!G.script.missedShow(injury))
+  assert(G.endings(injury).some(e=>e.id==='home'))
 })

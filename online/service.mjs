@@ -15,8 +15,8 @@ function validateSave(value,game){
     !Number.isInteger(c.number)||c.number<1||c.number>99||
     !Number.isInteger(c.season)||c.season<1||c.season>13||
     ![0,1,2,3].includes(c.round)||!Number.isInteger(c.level)||!game.classes[c.level]||
-    !['event','life','practice','qualifying','race','chase','finale','result','contract','end'].includes(c.phase)||
-    !Array.isArray(c.history)||c.history.length>52||!Array.isArray(c.actions)||c.actions.length>386||
+    !['event','life','practice','qualifying','race','chase','finale','result','talk','contract','end'].includes(c.phase)||
+    !Array.isArray(c.history)||c.history.length>52||!Array.isArray(c.actions)||c.actions.length>392||
     c.actions.some(x=>!Number.isInteger(x)||x<0||x>4))fail(400,'save')
   if(c.live&&(!game.segments.includes(c.phase)||![0,1,2].includes(c.live.choice)||
     !Number.isFinite(c.live.at)||c.live.at<0||c.live.at>game.laps(c)))fail(400,'save')
@@ -37,6 +37,11 @@ function validateSave(value,game){
     if(!Array.isArray(c[key]))fail(400,'save')
   }
   try{
+    if(c.phase==='talk'&&(!game.script.fork(c)||c.history.length!==game.script.number(c)||c.history.at(-1).reply!==undefined))fail(400,'save')
+    for(const [i,record] of c.history.entries()){
+      if(record.reply!==undefined&&(![0,1].includes(record.reply)||!game.script.threads.some(t=>t.from===i+1)))fail(400,'save')
+    }
+    if(c.ending!==undefined&&(c.phase!=='end'||!game.endings(c).some(e=>e.id===c.ending)))fail(400,'save')
     game.story(c)
     game.standings(c)
     game.promotion(c)

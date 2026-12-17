@@ -1,8 +1,16 @@
-# Soy Leyenda · 0.7
+# Soy Leyenda · 0.8
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
 Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equipos y compite por una plaza en MotoGP. La familia, el presupuesto, la salud y los resultados condicionan tu próxima temporada.
+
+## Las promesas del box
+
+Tras tu primera carrera, papá te explica qué tendría que vender para pagar los viajes. Lo que le respondas a los doce años cambiará una oferta que recibirás a los dieciséis. En **Legado → Diario del piloto** puedes releer lo que os dijisteis.
+
+La campaña tiene 52 capítulos con diálogos, seis conversaciones que vuelven años después y nueve epílogos posibles. Cuando te retires, revisa los caminos que has abierto y confirma tu futuro. Las carreras empezadas conservan su progreso y las decisiones que ya tomaste.
+
+[Primera conversación](promesa-0.8.jpg) · [Especificaciones del juego](ESPECIFICACIONES.md)
 
 ## El primer dorsal
 

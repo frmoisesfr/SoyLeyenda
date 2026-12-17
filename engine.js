@@ -1,5 +1,6 @@
 // Motor compartido por el navegador y la verificación de retos.
 const Game = (() => {
+  const script=typeof module==='undefined'?Story:require('./story.js')
   const classes = ['MotoMini 160', 'Moto4', 'MotoJunior', 'Moto3', 'Moto2', 'MotoGP']
   const ages = [12,14,16,18,20,22]
   const labels = {
@@ -155,15 +156,17 @@ const Game = (() => {
   function story(s){
     if(s.health<65)return recovery
     const event=events[(s.season-1)*4+s.round]
+    if(s.season===10&&s.round===3&&!s.history.some(r=>r.pos&&r.pos<=3))
+      return [event[0],'Un museo pide la moto de tu debut. Tu padre la guarda en su taller.',...event.slice(2)]
     if(s.season===13&&s.round===1&&s.history[0]?.decision==='Aprender con papá'){
       return [event[0],'Tu padre ha encontrado los primeros reglajes que anotasteis juntos, antes del debut en Valencia.',
         ['Repetir aquel ritual',{family:12,mood:9,setup:4}],...event.slice(3)]
     }
-    if(s.season===11&&s.round===1&&s.history.some(r=>r.decision==='Ser su mentor')){
+    if(s.season===11&&s.round===1&&!script.echo(s)&&s.history.some(r=>r.decision==='Ser su mentor')){
       return [event[0],'La piloto a la que ayudaste en MotoMini quiere enseñar en tu escuela.',
         ['Fundar la escuela juntos',{fans:1000,rapport:8,mood:9}],...event.slice(3)]
     }
-    return event
+    return s.daily?event:script.rewrite(s,event)
   }
   const seasonRaces=s=>s.history.filter(r=>r.season===s.season)
   const clamp=(n,lo=0,hi=100)=>Math.min(hi,Math.max(lo,n))
@@ -593,6 +596,7 @@ const Game = (() => {
     const record={season:s.season,level:s.level,round:s.round,track:track(s)[0],
       team:s.team,pos,order,skip,crash,points:points[pos-1]||0,decision:s.message,change,
       strategy:skip?'Baja médica':week?week.log.at(-1).name:tactics[i][0]}
+    if(s.scene&&!s.daily)record.scene=s.scene
     if(week)record.week=week
     if(report&&pos)record.report=report
     s.history.push(record)
@@ -601,13 +605,24 @@ const Game = (() => {
     s.phase='result'
   }
   function advance(s,i){
-    const limit=s.phase==='contract'?teams.length:s.phase==='life'?relationship(s).length-2:3
+    const limit=s.phase==='talk'?2:s.phase==='contract'?teams.length:s.phase==='life'?relationship(s).length-2:3
     if(!Number.isInteger(i)||i<0||i>=limit)throw Error('Elección incorrecta')
-    if(s.phase==='life'){
+    if(s.phase==='talk'){
+      const thread=script.fork(s),record=s.history.at(-1)
+      if(s.daily||!thread||s.history.length!==thread.from||record.reply!==undefined)throw Error('Conversación no disponible')
+      record.reply=i
+      record.replyEffect=apply(s,thread.paths[i].now)
+      s.round++
+      prepare(s)
+    }else if(s.phase==='life'){
       personalChoice(s,i)
       s.phase='event'
     }else if(s.phase==='event'){
       const [choice,delta]=story(s)[2+i]
+      if(!s.daily){
+        const echo=script.echo(s)
+        s.scene={choice:i,recovery:s.health<65,offer:!!echo&&s.health>=65&&i===0}
+      }
       s.message=choice
       s.effect=apply(s,delta)
       s.phase=s.daily?'race':'practice'
@@ -622,7 +637,9 @@ const Game = (() => {
       race(s,i)
     }else if(s.phase==='result'){
       if(i!==0)throw Error('Acción incorrecta')
-      if(s.round===3){
+      if(!s.daily&&script.fork(s)){
+        s.phase='talk'
+      }else if(s.round===3){
         s.phase=(s.daily||age(s)>=36)?'end':'contract'
       }else{
         s.round++
@@ -638,11 +655,17 @@ const Game = (() => {
     apply(s,{energy:12+(s.team===0?6:0)+(s.family>=75?6:0),mood:s.family<45?-9:s.family>=75?4:0,
       health:s.health<65?0:4})
     s.message=''
+    delete s.scene
     s.setup=0
     s.upgrade=null
     s.stance=0
     if(s.partner){
       apply(s,{love:-3,mood:s.love>=65?5:s.love<40?-5:0,energy:s.cohabit?5:0})
+    }
+    const echo=!s.daily&&script.echo(s)
+    if(echo){
+      const record=s.history[echo.thread.from-1]
+      if(!record.receipt)record.receipt=apply(s,echo.route.gift)
     }
     s.phase=!s.daily&&age(s)>=18&&s.round===1?'life':'event'
   }
@@ -655,6 +678,11 @@ const Game = (() => {
     const verdict=legend?'Leyenda':gp?'Campeón de MotoGP':s.level===5?'Piloto de élite':s.level>=3?'Mundialista':titles.length?'Campeón de cantera':'Promesa'
     return {titles,gp,wins,podiums,verdict}
   }
+  const endings=s=>s.daily?[]:script.endings(s,legacy(s))
+  function seal(s,id){
+    if(s.phase!=='end'||s.ending||!endings(s).some(e=>e.id===id))throw Error('Final no disponible')
+    s.ending=id
+  }
   function challenge(day){
     return create(Number(day.replaceAll('-','')),day)
   }
@@ -664,7 +692,7 @@ const Game = (() => {
     for(const a of actions)advance(s,Number(a))
     return {points:standings(s).find(p=>!p.id).points, wins:legacy(s).wins, balance:s.health+s.family+s.mood}
   }
-  return {needsProfile,practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,tactics,track,dates,changes,advance,
+  return {script,endings,seal,needsProfile,practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,tactics,track,dates,changes,advance,
     restore,manage,relationship,proposal,bargain,teamLock,terms,nextLevel,packages,stances,rival,duelRecord,sponsors,sponsorProgress,upgrades,factor,promotion,openMarket,performance,
     standings,seasonRaces,rank,targets,qualifies,premium,risk,legacy,challenge,replay}
 })()

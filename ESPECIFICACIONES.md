@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.7
+# Soy Leyenda · 0.8
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -16,7 +16,7 @@ Al empezar una campaña nueva se reproduce [El primer dorsal](assets/intro.mp4),
 
 La ficha pide nombre o apodo de hasta 24 caracteres, dorsal del 1 al 99, país y uno de cuatro estilos. La vista previa muestra las tres habilidades iniciales. Al confirmar se guarda el piloto y se abre la primera decisión. El alias de la clasificación sigue siendo independiente. Las fichas de ejemplo intactas de las versiones anteriores pasan por la bienvenida. Las partidas personalizadas, con decisiones o inversiones, y el reto diario mantienen su estado.
 
-La historia enlaza hasta 52 capítulos. El primer entrenamiento y la primera llegada a meta recuerdan la tarde elegida en el taller. La narración recoge ascensos, lesiones, energía y vínculos familiares. Al completar la ronda, la siguiente escena se abre directamente. Cerrar el diálogo da acceso a los paneles sin tomar una decisión. La despedida recupera el dorsal de la carrera.
+La historia enlaza hasta 52 capítulos. El primer entrenamiento y la primera llegada a meta recuerdan la tarde elegida en el taller. La narración recoge ascensos, lesiones, energía y vínculos familiares. Al completar la ronda, la siguiente escena se abre directamente. Cerrar el diálogo da acceso a los paneles sin tomar una decisión. La despedida refleja el camino elegido al retirarse.
 
 [Bienvenida en escritorio](bienvenida-0.7.jpg) · [Bienvenida en móvil](bienvenida-movil-0.7.jpg)
 
@@ -35,6 +35,85 @@ El guardado online se agrupa durante 550 ms tras una acción y hasta siete segun
 ### Competición entre jugadores
 
 El reto diario tiene cuatro carreras rápidas y una semilla común según la fecha UTC. El jugador decide si publica. La API calcula puntos, victorias y equilibrio personal al reproducir las doce acciones con el mismo motor. Cada cuenta puede publicar una vez por día UTC. En la pestaña histórica se suman los resultados publicados. Desempatan las victorias, luego el equilibrio y, por último, el alias. Se muestran los 50 primeros y el puesto propio. Las campañas privadas no aportan puntos a estas clasificaciones. La competición es asíncrona.
+
+## Las promesas del box · Versión 0.8
+
+El hilo central es la relación del piloto con quienes hicieron posible su debut. La pregunta de papá sobre el pulso del piloto en el taller vuelve antes de la última salida. El palmarés mide lo conseguido en competición. Al retirarse, el jugador también elige qué hará con lo aprendido.
+
+### Cómo se juega una escena
+
+1. **Previa.** Cada una de las 52 rondas tiene un diálogo escrito. Las intervenciones muestran el nombre de quien habla. La voz del jugador lleva el nombre personalizado y una marca turquesa. En caso de lesión, la conversación de recuperación tiene prioridad.
+2. **Decisión.** Las tres opciones muestran el cambio neto de atributos tras aplicar límites y escala de seguidores. En libres se lee la reacción correspondiente. La decisión queda guardada aunque el jugador cierre la escena.
+3. **Resultado y conversación.** Después de seis resultados concretos, incluso tras caída o baja, el botón de avance abre una conversación adicional con dos respuestas. Puedes cerrar la ventana y retomarla desde Inicio. Confirmar una respuesta aplica el efecto inmediato y avanza a la ronda siguiente. Se conserva la contestación del interlocutor.
+4. **Carta.** Años después, al preparar la ronda indicada, se aplica una sola vez el efecto diferido. La carta muestra la frase original, el mensaje actual y el cambio neto. Si hay alta médica, la primera de las tres opciones pasa a ser una propuesta específica de ese camino. Puede aceptarse o rechazarse. Con salud inferior a 65 se mantiene la carta, pero la decisión se dedica a la recuperación.
+5. **Diario.** En **Legado → Diario del piloto** se pueden desplegar las conversaciones desde la más reciente. Cada entrada muestra el interlocutor, la respuesta, la edad de reaparición y, cuando llega, la carta con la decisión tomada. El historial descargable incluye las conversaciones, los resultados y el epílogo confirmado. El reto diario conserva su formato y su clasificación originales.
+
+[Diálogo inicial](dialogo-0.8.jpg) · [Primera conversación tras la meta](promesa-0.8.jpg)
+
+### Personajes y continuidad
+
+Papá guarda los recuerdos del taller. Inés, la hermana del piloto, quiere decidir cómo se cuenta la historia familiar. Nico Weber recuerda el conflicto por una maniobra que circuló en redes. Lía pasa de debutante en MotoMini a instructora o ingeniera según el apoyo recibido. Berto representa al equipo y se enfrenta a su propia jubilación. Cruz, Mara, Ari, Alma, Leo y mamá intervienen en el entrenamiento, los reglajes, la convivencia en el box, la prensa y las decisiones de casa.
+
+Los diálogos también reaccionan a elecciones fuera de las seis conversaciones. Por ejemplo, la asistencia a la función escolar de Inés modifica su invitación de cumpleaños. Las decisiones sentimentales de la etapa adulta tienen conversaciones propias. La pareja, el vínculo, las rupturas y la relación familiar influyen en las últimas líneas de la despedida.
+
+<details>
+<summary>Contenido de diseño con revelaciones sobre las doce ramas y los nueve finales</summary>
+
+### Calendario de las cartas
+
+Cada fila incluye dos rutas excluyentes. Las edades corresponden al calendario de campaña. Cada equipo puede cambiar entre ambos momentos. Los efectos inmediatos y diferidos completos se definen en [story.js](story.js). Los atributos se limitan como en el resto del motor.
+
+| Conversación | Carta | Primera respuesta | Segunda respuesta |
+|---|---|---|---|
+| 1 · 12 años · Papá | 9 · 16 años | Trabajar los sábados permite lucir el nombre del taller en la moto. | Vender el banco permite recuperarlo renunciando a un anuncio. |
+| 6 · 14 años · Nico | 20 · 20 años | Acordar hablar en privado permite compartir dos vueltas con el box. | Defender versiones enfrentadas permite exigir la publicación de ambas vueltas. |
+| 18 · 20 años · Inés | 31 · 26 años | Cederle el montaje permite estrenar el corto en el barrio. | Rodar por cuenta propia abre una entrevista sin guion. |
+| 27 · 24 años · Lía | 42 · 32 años | Organizar una beca permite abrir una escuela gratuita. | Presentarla a la fábrica permite abrir un laboratorio de pruebas. |
+| 35 · 28 años · Inés | 47 · 34 años | Reservar una butaca permite asistir al estreno. | Colaborar en la grabación permite narrar la obra por teléfono. |
+| 46 · 34 años · Berto | 51 · 36 años | Ceder los informes a las escuelas permite invitar al alumnado al test. | Pactar un puesto para su aprendiz permite validar su primer prototipo. |
+
+En el capítulo 47, entrenar sin avisar cuesta 14 de familia y 7 de ánimo a cambio de 4 de ritmo y 1 de trazada. También cierra el regreso al taller hasta reconciliarse anunciando la retirada en familia en el capítulo 49. Avisar y pedir otra fecha cuesta 3 de familia y 4 de ánimo y recupera 10 de energía. Perderse la obra por recuperación médica tiene su propio diálogo y no se considera una promesa rota.
+
+### Despedidas
+
+Al terminar la ronda 52, **El lunes siguiente** presenta los caminos disponibles con su motivo. Revisar una propuesta permite volver a la lista. **Confirmar mi futuro** fija un único epílogo para la partida. Se ambienta un año después y se puede releer desde Inicio o Legado. El veredicto deportivo se conserva con independencia del final personal.
+
+En esta tabla, completar una ruta significa dar la respuesta indicada y aceptar su propuesta años después.
+
+| Epílogo | Condiciones para que aparezca |
+|---|---|
+| La segunda tanda | Completar la ruta de becas de Lía, haber fundado la escuela en una partida anterior o combinar una clase o mentoría con diseñar la escuela o invitar al alumnado al test. |
+| Dos motos iguales | Completar el pacto privado de Nico y brindar juntos, escuchar al box o enseñar los secretos del piloto. También se puede completar la ruta de las versiones enfrentadas y brindar juntos. |
+| El otro lado del muro | Completar la ruta de fábrica de Lía o del aprendiz de Berto. Otra posibilidad es tener 75 de confianza y haber formado al aprendiz, probado la horquilla o ayudado al próximo piloto. |
+| A micrófono abierto | Hacer la prueba de televisión y alcanzar 10.000 seguidores o completar la entrevista sin guion tras hacer la prueba. También vale combinar la entrevista y la narración de la obra. |
+| Los domingos de vuelta | Alcanzar 60 de familia y completar una ruta de papá o del teatro, cumplir la promesa de verano o volver a leer la libreta con papá. La ausencia deliberada en el estreno requiere reconciliación. |
+| La curva de tu nombre | Ganar al menos un campeonato de MotoGP. |
+| El día que volví | Acumular dos caídas o una baja médica como mínimo. |
+| Kilómetro cero | Siempre disponible. Viajar sin calendario. |
+| La llave del circuito | Siempre disponible. Reabrir el karting del barrio. |
+
+</details>
+
+### Estado, guardado y compatibilidad
+
+[engine.js](engine.js) resuelve las decisiones y [story.js](story.js) determina las rutas, las cartas y los finales. [dialogues.js](dialogues.js) contiene las conversaciones y [narrator.js](narrator.js) las vistas de campaña. El servidor empaqueta el mismo motor y valida el estado de las conversaciones y los finales. Los datos se guardan en la partida privada. No se requieren tablas nuevas.
+
+- La fase `talk` mantiene el resultado actual hasta que el jugador responde. El historial de acciones de campaña admite 392 entradas como máximo. Las seis nuevas respuestas no forman parte del reto diario.
+- `scene` conserva la opción concreta y si correspondió a una recuperación o a la oferta de una carta. El registro de carrera guarda `reply`, el cambio inicial `replyEffect` y el cambio posterior `receipt` cuando procede. Leer una carta o recargar no vuelve a aplicar sus efectos.
+- `ending` identifica la despedida confirmada. La partida conserva el veredicto, los títulos y los resultados. Para jugar otro final hay que iniciar otra campaña.
+- Las partidas antiguas continúan desde la fase guardada. No se asignan respuestas retroactivas. Una carrera ya retirada sin epílogo puede elegir entre las opciones que justifiquen sus resultados y decisiones anteriores.
+
+### Equilibrio verificado
+
+Simulación reproducible con `node balance.js`, semillas 1 a 1.000 por estrategia. Cada estrategia automatizada toma la primera respuesta en las conversaciones posteriores a la meta. Las cifras son resultados de estas políticas concretas y no predicciones sobre los jugadores.
+
+| Estrategia | Llegan a MotoGP | Ganan MotoGP | Alcanzan Leyenda |
+|---|---:|---:|---:|
+| Conservar | 0 | 0 | 0 |
+| Constante | 0 | 0 | 0 |
+| Al límite | 0 | 0 | 0 |
+| Gestión | 36 | 3 | 0 |
+| Adaptativa | 352 | 139 | 36 |
 
 ## Reglas
 
@@ -124,3 +203,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 17/12/2026 | 0.5 · Apertura pública | Servidor de competición abierto, clasificaciones públicas y partidas privadas. Retirada del aviso de acceso restringido en GitHub Pages. | 30 pruebas aprobadas. En producción, ambas clasificaciones devuelven 200 y las rutas de perfil, registro, guardado y envío de puntos devuelven 401 sin sesión. |
 | 17/12/2026 | 0.6 | Registro e inicio con correo y contraseña, recuperación con código de un uso, cierre de sesión y vinculación opcional de cuentas anteriores. | 34 pruebas aprobadas. Chrome local con dos jugadores, conflictos, recuperación y vinculación. Registro sin ChatGPT, guardado, cierre de sesión, carga de la partida en otro navegador y clasificación verificados en producción con un perfil ficticio. |
 | 17/12/2026 | 0.7 | Introducción audiovisual, ficha obligatoria, guardado inmediato, continuidad entre capítulos y recuerdos del debut. | 36 pruebas aprobadas. Chrome de 320 a 1440 px, reproducción y salto, audio, fallo de vídeo, movimiento reducido, validación, reinicio, importación, sincronización entre navegadores y clasificación de dos perfiles de prueba. |
+| 17/12/2026 | 0.8 | Diálogos para 52 capítulos y vida personal, seis conversaciones con doce cartas posibles, diario y nueve epílogos. | 42 pruebas aprobadas, nueve finales alcanzados por simulación y 5.000 campañas de equilibrio. Chrome en escritorio y móvil con recarga, diario, guardado online de una carrera completa, epílogo, transferencia y clasificación. |
