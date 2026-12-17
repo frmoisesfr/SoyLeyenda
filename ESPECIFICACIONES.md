@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.8
+# Soy Leyenda · 0.9
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -35,6 +35,54 @@ El guardado online se agrupa durante 550 ms tras una acción y hasta siete segun
 ### Competición entre jugadores
 
 El reto diario tiene cuatro carreras rápidas y una semilla común según la fecha UTC. El jugador decide si publica. La API calcula puntos, victorias y equilibrio personal al reproducir las doce acciones con el mismo motor. Cada cuenta puede publicar una vez por día UTC. En la pestaña histórica se suman los resultados publicados. Desempatan las victorias, luego el equilibrio y, por último, el alias. Se muestran los 50 primeros y el puesto propio. Las campañas privadas no aportan puntos a estas clasificaciones. La competición es asíncrona.
+
+## El móvil del piloto · Versión 0.9
+
+El móvil forma parte de la campaña individual desde que se confirma la ficha del piloto. Se abre desde el icono del teléfono en la cabecera, los accesos **Mi móvil**, **Redes** y **Noticias** de Inicio y el icono de las escenas de decisión. Cerrar con la cruz o Escape devuelve al jugador al punto de partida. El resumen de notificaciones anterior sigue accesible al pie de página.
+
+[Conversaciones](movil-0.9.jpg) · [Respuesta a papá](chat-0.9.jpg) · [Red social](redes-0.9.jpg) · [Prensa](noticias-0.9.jpg)
+
+### Uso y tiempo narrativo
+
+- La barra superior indica temporada y ronda. El rayo representa la energía del piloto. El contenido avanza con las decisiones y las sesiones de la carrera. No depende del reloj del dispositivo.
+- Por ronda se puede elegir una respuesta privada y una publicación propia. Son opcionales y tienen límites independientes. Cambiar de aplicación, cerrar una escena o recargar conserva las elecciones. Al pasar a la siguiente ronda se renuevan las dos oportunidades.
+- Se puede responder y publicar durante la previa, la vida personal, los libres, la preparación de la clasificación, el resultado, la conversación posterior y la negociación de contratos. Al confirmar la clasificación se bloquean las acciones que alteran atributos hasta que termina la carrera. El directo conserva sus controles propios. Una vez retirada la persona, el contenido sigue disponible para lectura.
+- El contador suma los mensajes recibidos y los elementos nuevos de Redes y Noticias de la ronda actual. Abrir una conversación marca esa conversación como leída. **Marcar como leídas** limpia los avisos de todos los chats. Abrir Redes o Noticias marca la sección correspondiente. Lo anterior se conserva en el historial sin acumular avisos de temporadas pasadas.
+- La interfaz se adapta al escritorio y a la pantalla táctil. Los sonidos respetan el volumen y silencio del juego, y las transiciones respetan el movimiento reducido.
+
+### Mensajes y memoria
+
+| Interlocutor | Qué cambia en el teléfono |
+|---|---|
+| Papá e Inés | Reaccionan al taller, las visitas, el festival, la privacidad, la salud, el estreno y el anuncio de retirada. La decisión de acudir al estreno o entrenar sin avisar cambia el mensaje recibido. |
+| La curva dos | La pandilla comenta el debut, la referencia de frenada, las remontadas, los podios y los retos que el piloto lanza a la grada. |
+| Cruz, Berto, Lía y Nico | Reaccionan a lesiones, trato al equipo, mentoría y rivalidad. Publicar la cámara a bordo genera una respuesta distinta de hablar con Nico en privado. |
+| Escuderías | Hay un hilo por equipo. Se notifican el fichaje o la renovación, la siguiente pista, los tiempos de libres, la posición de salida y el uso de la vuelta de reserva. Al cambiar de equipo se conserva el historial del anterior. |
+| Patrocinadores | Brújula presenta la primera propuesta. La marca firmada informa de su objetivo, el avance después de cada prueba y el resultado final. Las primas se liquidan en el motor deportivo. Abrir un mensaje nunca paga una segunda prima. |
+
+Los seis intercambios posteriores a la meta y sus cartas se reflejan en el móvil. Las elecciones principales siguen realizándose en la escena narrativa. Responder en el teléfono no sustituye una decisión del Diario. En conversaciones activas se muestran dos respuestas y sus efectos netos. El interlocutor puede contestar al instante y retomar el asunto en otra ronda. La aplicación conserva el texto que correspondía al momento de responder.
+
+### Redes, afición y prensa
+
+La red simulada reúne publicaciones de la grada, amigos, medios, equipos y marcas. Cada entrada contiene autor, ronda, ilustración, reacciones y un comentario. Los «me gusta» del jugador se pueden retirar y no conceden atributos ni puntos. Los textos propios se eligen entre tres propuestas adaptadas a la siguiente cita o al resultado obtenido. Se previsualizan el texto y sus efectos antes de publicar.
+
+| Publicación | Efectos base |
+|---|---|
+| Dar las gracias | +30 seguidores, +2 de ánimo y −2 de energía. |
+| Compartir el trabajo del box | +22 seguidores, +3 de confianza del equipo y −3 de energía. |
+| Lanzar un reto | +80 seguidores, −3 de confianza del equipo y −4 de energía. El equipo reacciona en privado y la prensa contrasta el reto con el resultado. |
+
+Los seguidores se multiplican por el factor de la categoría. El resto de los indicadores respeta los límites del motor. El texto y las reacciones de las entradas ya publicadas se conservan al avanzar de categoría. Las decisiones públicas, como emitir un documental o pedir disculpas al mecánico, generan cobertura propia. Las conversaciones privadas se mantienen en el chat.
+
+**Noticias** reúne artículos desplegables sobre debut, fichajes, ascensos, acuerdos comerciales, clasificación, resultado, título, accidente, baja médica, repercusión de las publicaciones y retirada. Los puntos, puestos y vueltas provienen de la simulación. El archivo presenta primero lo reciente y permite recuperar entradas anteriores por bloques.
+
+### Persistencia y alcance
+
+[El modelo del móvil](mobile.js) reconstruye la cronología a partir de las rondas, la sesión en curso, las decisiones, el historial personal y el epílogo. [La interfaz](phone.js) y [sus estilos](phone.css) comparten estos datos en GitHub Pages y en el servidor online.
+
+La partida guarda `mobile.rounds` con las respuestas, publicaciones y sus efectos, `mobile.seen` con los últimos elementos leídos y `mobile.likes` con las reacciones activas. La API valida los contactos, opciones, tipos y límites al recibir la partida. No hay migraciones de base de datos. En una partida anterior el archivo se genera con los datos disponibles, sin inventar respuestas del jugador ni aplicar efectos retroactivos.
+
+Los chats, las noticias y las redes son ficción privada. No se conectan con redes externas, no contactan con terceros y no se envían a la clasificación. El reto diario sigue utilizando las mismas doce acciones verificables y carece de móvil.
 
 ## Las promesas del box · Versión 0.8
 
@@ -204,3 +252,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 17/12/2026 | 0.6 | Registro e inicio con correo y contraseña, recuperación con código de un uso, cierre de sesión y vinculación opcional de cuentas anteriores. | 34 pruebas aprobadas. Chrome local con dos jugadores, conflictos, recuperación y vinculación. Registro sin ChatGPT, guardado, cierre de sesión, carga de la partida en otro navegador y clasificación verificados en producción con un perfil ficticio. |
 | 17/12/2026 | 0.7 | Introducción audiovisual, ficha obligatoria, guardado inmediato, continuidad entre capítulos y recuerdos del debut. | 36 pruebas aprobadas. Chrome de 320 a 1440 px, reproducción y salto, audio, fallo de vídeo, movimiento reducido, validación, reinicio, importación, sincronización entre navegadores y clasificación de dos perfiles de prueba. |
 | 17/12/2026 | 0.8 | Diálogos para 52 capítulos y vida personal, seis conversaciones con doce cartas posibles, diario y nueve epílogos. | 42 pruebas aprobadas, nueve finales alcanzados por simulación y 5.000 campañas de equilibrio. Chrome en escritorio y móvil con recarga, diario, guardado online de una carrera completa, epílogo, transferencia y clasificación. |
+| 17/12/2026 | 0.9 | Móvil de campaña, chats de familia, amigos, rivales, equipos y marcas, red social, prensa dinámica y guardado privado. | 49 pruebas aprobadas. Chrome de 320 a 1366 px, conversación dentro de una escena, publicación, reacción, archivos, patrocinio, campaña de 52 rondas, recuperación online, aislamiento entre perfiles y reto diario. |

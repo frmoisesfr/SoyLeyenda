@@ -1,0 +1,160 @@
+icons.phone='<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/>'
+const Phone=(()=>{
+  let device,tab,chat,compose,limit,items,changed
+  const sections=[['messages','Mensajes','message-circle'],['social','Redes','heart'],['news','Noticias','notebook-text']]
+  const button=(key,text,cls='',attrs='')=>`<button type="button" class="${cls}" data-phone="${key}" ${attrs}>${text}</button>`
+  const badge=n=>n?`<span class="phone-count">${n}</span>`:''
+  const stamp=at=>Mobile.day(Math.floor(at/100))
+  const status=()=>s.phase==='end'?'La campaña ha terminado. Puedes releer tu historia.':'En pista solo puedes leer. Podrás responder después de la carrera.'
+  function shortcut(){
+    if(daily)return ''
+    const total=Mobile.unread(s).all
+    return `<button class="tool phone-launch" data-do="phone" aria-label="Móvil del piloto · ${total} novedades" title="Móvil del piloto">${icon('phone',21)}${badge(total)}</button>`
+  }
+  function preview(){
+    if(daily)return ''
+    const timeline=Mobile.timeline(s),u=Mobile.unread(s,timeline)
+    const m=timeline.messages.find(x=>u.count[x.contact])||timeline.messages[0]
+    const latest=m&&Mobile.people[m.contact]
+    return `<div class="phone-dock">
+      ${btn('phone',icon('phone',23)+'<strong>Mi móvil</strong>'+badge(u.messages)+'<span>'+(latest?html(latest[0]+' · '+m.text):'Mensajes')+'</span>')}
+      ${btn('phone-social',icon('heart',17)+'Redes'+badge(u.social))}
+      ${btn('phone-news',icon('notebook-text',17)+'Noticias'+badge(u.news))}</div>`
+  }
+  function portrait(id){
+    const [,,key,color]=Mobile.people[id]
+    return `<span class="portrait" style="--ink:${color}">${icon(key,21)}</span>`
+  }
+  function inbox(u){
+    const rows=[...new Map(items.messages.slice().reverse().map(x=>[x.contact,x])).values()].sort((a,b)=>b.at-a.at)
+    return `<div class="inbox-title"><b>Conversaciones</b>${u.messages?button('read','Marcar como leídas'):''}</div>`+
+      rows.map(m=>{
+        const id=m.contact,[name,role]=Mobile.people[id]
+        return button('chat-'+id,`${portrait(id)}<span><b>${html(name)}</b><small>${role}</small><span class="snippet">${html(m.text)}</span></span>
+          <span class="chat-side"><small>${stamp(m.at)}</small>${badge(u.count[id])||icon('chevron-right',15)}</span>`,'inbox-row')
+      }).join('')+'<p class="phone-note">Conversaciones simuladas. Solo se guardan en tu campaña.</p>'
+  }
+  function option(key,label,delta,body=''){
+    return button(key,`<b>${html(label)}</b>${body?`<span>${html(body)}</span>`:''}<span class="effects">${effects(G.changes(s,delta))}</span>`,'phone-option')
+  }
+  function messages(){
+    let prev=0
+    const thread=items.messages.filter(m=>m.contact===chat).reverse()
+    const lines=thread.map(m=>{
+      const n=Math.floor(m.at/100)
+      const date=prev===n?'':`<div class="chat-day">${stamp(m.at)} · ${G.dates[(n-1)%4]}</div>`
+      prev=n
+      return date+`<div class="bubble${m.mine?' sent':''}">${html(m.text)}${m.mine?icon('check-check',14):''}
+        ${m.delta?`<div class="effects">${effects(m.delta)}</div>`:''}</div>`
+    }).join('')
+    const used=Mobile.current(s).reply
+    const note=!Mobile.canUse(s)?status():!Mobile.active(s,chat)?'Conversación archivada.':used?'Esta ronda ya has respondido a '+Mobile.people[used.id][0]+'.':''
+    return `<div class="chat-screen">${lines}</div>`+(note?`<p class="phone-note">${html(note)}</p>`:
+      `<div class="phone-options"><small>Responder · Una conversación por ronda</small>${Mobile.replySet(s,chat).map(([text,delta],i)=>option('reply-'+i,text,delta)).join('')}</div>`)
+  }
+  function more(list){
+    return list.length>limit?button('more','Ver anteriores '+icon('chevron-down',16),'older'):''
+  }
+  function photo(key){
+    const [file,q]=plates[key]||[key,0]
+    return `<div class="frame mobile-art" aria-hidden="true"><div class="still ${plates[key]?'tile quadrant'+q:'full-image'}" style="background-image:url(assets/${file}.png)"></div></div>`
+  }
+  function social(){
+    const post=Mobile.current(s).post
+    const composer=post?`<div class="posted">${icon('check-check',16)} Publicado esta ronda<div class="effects">${effects(post.delta)}</div></div>`:
+      !Mobile.canUse(s)?`<p class="phone-note">${status()}</p>`:compose?
+        `<div class="phone-options"><small>Elige una publicación para esta ronda</small>
+        ${Mobile.pitches(s).map(({label,text,delta},i)=>option('post-'+i,label,delta,text)).join('')}
+        ${button('compose','Cancelar','older')}</div>`:button('compose',icon('plus',18)+'Crear publicación','primary')
+    return `<div class="network-intro"><div><strong>${num(s.fans)}</strong> seguidores</div>${composer}</div>
+      <p class="phone-note">Red social simulada. Nada sale del juego.</p>`+
+      items.social.slice(0,limit).map(x=>{
+        const liked=!!s.mobile?.likes?.[x.at]
+        return `<article class="phone-post"><div class="byline"><b>${html(x.author)}</b><small>${stamp(x.at)}</small></div>
+          <p>${html(x.text)}</p>${photo(x.art)}<div class="social-controls">
+          ${button('like-'+x.at,icon('heart',18)+num(x.likes+Number(liked)),'like',`aria-label="Me gusta" aria-pressed="${liked}"`)}
+          <span>${icon('message-circle',16)} 1</span></div>
+          <div class="fan-comment"><b>@VueltaFinal</b> ${html(x.comment)}</div></article>`
+      }).join('')+more(items.social)
+  }
+  function news(){
+    return `<div class="paper"><div class="eyebrow">Prensa del campeonato</div>`+
+      items.news.slice(0,limit).map((article,i)=>`<details class="article" ${i?'':'open'}>
+        <summary><span class="byline"><b>${html(article.source)}</b><small>${stamp(article.at)}</small></span>
+        <span class="paper-title">${html(article.title)}${icon('chevron-down',16)}</span></summary>
+        ${photo(article.art)}<p>${html(article.text)}</p></details>`).join('')+more(items.news)+'</div>'
+  }
+  function paint(keep=false){
+    const scroll=device.querySelector('.phone-scroll')?.scrollTop||0
+    const active=document.activeElement?.dataset.phone
+    items=Mobile.timeline(s)
+    if((chat||tab!=='messages')&&Mobile.mark(s,chat||tab,items))save()
+    const u=Mobile.unread(s,items)
+    const label=chat?Mobile.people[chat][0]:sections.find(x=>x[0]===tab)[1]
+    const inside=chat?messages():tab==='messages'?inbox(u):tab==='social'?social():news()
+    device.innerHTML=`<div class="phone-status"><span>${Mobile.day(Story.number(s))}</span><i></i>
+      <span>${icon('zap',13)} ${s.energy}%</span></div>
+      <div class="phone-top">${chat?button('back',icon('arrow-left'),'phone-circle','aria-label="Conversaciones"')+portrait(chat):''}
+        <div><small>${chat?Mobile.people[chat][1]:'Móvil · #'+s.number}</small><h2 id="phone-title">${html(label)}</h2></div>
+        ${button('close',icon('x'),'phone-circle','aria-label="Cerrar móvil"')}</div>
+      <div class="phone-scroll" tabindex="0">${inside}</div>
+      <div class="phone-tabs">${sections.map(([key,text,ic])=>button(key,icon(ic,19)+text+badge(u[key]),'',`aria-pressed="${tab===key}"`)).join('')}</div>`
+    const pane=device.querySelector('.phone-scroll')
+    pane.scrollTop=keep?scroll:chat?pane.scrollHeight:0
+    const focus=[...device.querySelectorAll('button')].find(x=>x.dataset.phone===active)
+    ;(focus||device.querySelector('[data-phone=close]')).focus({preventScroll:true})
+  }
+  function handle(event){
+    const key=event.target.closest('[data-phone]')?.dataset.phone
+    if(!key)return
+    const [action,value]=key.split('-')
+    if(action==='close')return device.close()
+    if(action==='chat'||action==='back')chat=value
+    else if(action==='read'){
+      for(const id of Object.keys(Mobile.people))Mobile.mark(s,id,items)
+      save()
+    }else if(action==='more')limit+=10
+    else if(action==='compose')compose=!compose
+    else if(action==='like'){
+      Mobile.like(s,+value);save()
+    }else if(action==='reply'||action==='post'){
+      Mobile.send(s,action,+value,chat)
+      changed=true
+      compose=false
+      save()
+      Atmosphere.cue('phone')
+    }else{
+      tab=action;chat=null;compose=false;limit=8
+    }
+    paint(action==='like'||action==='more')
+  }
+  function open(section='messages'){
+    if(daily||device?.open)return
+    device=document.createElement('dialog')
+    device.id='mobile'
+    device.setAttribute('aria-labelledby','phone-title')
+    tab=section;chat=null;compose=changed=false;limit=8
+    device.addEventListener('click',handle)
+    const parent=dialog.open
+    device.onclose=()=>{
+      device.remove()
+      render()
+      if(parent&&dialog.open){
+        if(changed){
+          const top=dialog.scrollTop
+          play()
+          dialog.scrollTop=top
+        }else{
+          const launcher=dialog.querySelector('.phone-launch')
+          if(launcher)launcher.outerHTML=shortcut()
+        }
+      }
+      ;(parent?dialog:$('head')).querySelector('.phone-launch')?.focus({preventScroll:true})
+    }
+    document.body.append(device)
+    device.showModal()
+    paint()
+    Atmosphere.cue('phone')
+  }
+  return {shortcut,preview,open}
+})()

@@ -247,7 +247,7 @@ function negotiate(id){
 }
 
 function home(){
-  return hero()+managementBar()+`<div class="grid">${status()}${nextCard()}${storyCard()}</div>`+(daily?dailyCard():road())
+  return hero()+Phone.preview()+managementBar()+`<div class="grid">${status()}${nextCard()}${storyCard()}</div>`+(daily?dailyCard():road())
 }
 const heading=(label,extra='')=>`<div class="heading"><div><div class="eyebrow">${daily?'Reto diario':'Temporada '+s.season} · ${category()}</div><h1>${label}</h1></div>${extra}</div>`
 const position=r=>!r?'':r.crash?'Caída':r.skip?'Baja médica':r.pos+'.º puesto'
@@ -311,10 +311,10 @@ function dailyCard(){
 function render(){
   if(G.needsProfile(s))return Prologue.welcome()
   $('head').innerHTML=`<div class="wrap">${btn('home','<img src="marca.svg" alt=""> <span>Soy <em>Leyenda</em></span>','logo')}
-    <nav>${nav.filter(([id])=>!daily||id!=='paddock').map(([id,i,t])=>btn(id,icon(i,18)+t,page===id?'active':'')).join('')}</nav>
-    <div class="tools">${audioButton()}${tool('news','bell','Notificaciones',s.read<=s.actions.length?'unread':'')}${tool('options','settings','Ajustes')}<span></span>${btn('pilot','<span aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
+    <nav>${nav.filter(([id])=>!daily||id!=='paddock').map(([id,i,t])=>btn(id,icon(i,18)+(['table','calendar'].includes(id)?`<span class="nav-long">${t}</span><span class="nav-short">${id==='table'?'Tabla':'Fechas'}</span>`:t),page===id?'active':'')).join('')}</nav>
+    <div class="tools">${audioButton()}${daily?tool('news','bell','Notificaciones',s.read<=s.actions.length?'unread':''):Phone.shortcut()}${tool('options','settings','Ajustes')}<span></span>${btn('pilot','<span aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
   $('main').innerHTML=Cloud.header()+(daily?`<div class="daily">Reto diario · ${s.daily}${btn('switch','Volver a mi carrera '+icon('arrow-right',16),'subtle')}</div>`:'')+({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.8</span>${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
+  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.9</span>${daily?'':btn('news',icon('bell',16)+'Resumen')}${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
   Cloud.update()
 }
 const dialog=$('dialog')
@@ -324,7 +324,7 @@ function modal(name,body,sub=category()+' · Ronda '+(s.round+1),art=null){
   if(art){
     const image=art===true?sessionArt():picture(art,'','cover')
     dialog.innerHTML=`<article class="chapter">${image}
-      <div class="modal-head"><div class="eyebrow">${sub}</div>${audioButton()}${tool('close','x','Cerrar')}</div>
+      <div class="modal-head"><div class="eyebrow">${sub}</div>${!daily&&(body.includes('data-do="pick')||s.phase==='end')?Phone.shortcut():''}${audioButton()}${tool('close','x','Cerrar')}</div>
       <div class="chapter-body"><h2 id="modal-title">${name}</h2>${body}</div></article>`
   }else dialog.innerHTML=`<div class="modal-head"><div class="eyebrow">${sub}</div>${tool('close','x','Cerrar')}</div><h2 id="modal-title">${name}</h2>${body}`
   if(!dialog.open)dialog.showModal()
@@ -395,7 +395,8 @@ function help(){
     <h3>Carrera en directo</h3><p>El mapa indica los puestos de los doce pilotos. Tu marcador es naranja. Grupo ampliado separa las etiquetas para leer los puestos. Púlsalo para ver las distancias a escala real. Toca un nombre para seguirlo. La tabla muestra los segundos respecto al líder y las flechas señalan cambios de posición. Puedes pausar, cambiar la velocidad o saltar hasta el final del tramo. Abre la crónica para repasar los adelantamientos. Cerrar el mapa guarda el directo.</p>
     <h3>2 · Elige el ritmo</h3><p>La especialidad de cada pista pesa el triple. La forma física, el ánimo y la moto afectan al ritmo. Con lluvia o fatiga es más fácil caer. Por debajo de 65 de salud debes recuperarte antes de correr.</p>
     <h3>3 · Gánate el ascenso</h3><p>Las cuatro rondas representan dos años. Consulta el objetivo en Clasificación. Los objetivos deben cumplirse a la vez. Desde Moto2 debes ser campeón con 85 puntos, 3 podios, 2 victorias y 3 duelos ganados. Negocia el contrato del año siguiente al terminar la cuarta ronda. A los 36 años se mide tu legado.</p>
-    <h3>4 · Escribe tu historia</h3><p>Después de algunas carreras se abrirá una conversación. En Legado puedes consultar lo que prometiste y las cartas recibidas. Tus decisiones, vínculos y resultados abren nuevas opciones de vida al retirarte. Elige un camino y confirma para guardar tu epílogo.</p>
+    <h3>4 · El móvil del piloto</h3><p>Abre el móvil en la cabecera o en una escena. Cada ronda puedes responder a una conversación y publicar en tu red simulada. Cada opción muestra sus efectos. Mientras compites solo puedes leer. Las noticias y las reacciones cambian con tus decisiones. Todo queda dentro de tu partida.</p>
+    <h3>5 · Escribe tu historia</h3><p>Después de algunas carreras se abrirá una conversación. En Legado puedes consultar lo que prometiste y las cartas recibidas. Tus decisiones, vínculos y resultados abren nuevas opciones de vida al retirarte. Elige un camino y confirma para guardar tu epílogo.</p>
     <p class="note">Simulación independiente. Pilotos, equipos, calendarios, trazados y reglas de ascenso ficticios. Como invitado, el progreso se guarda en este navegador. En modo online, la cuenta guarda tus partidas en la nube.</p>`,'Soy Leyenda')
 }
 function audioButton(){
@@ -478,6 +479,7 @@ document.addEventListener('click',e=>{
     else{dialog.close();toast({sponsor:'Patrocinio firmado',upgrade:'Inversión realizada',stance:'Postura actualizada'}[cmd])}
     return
   }
+  if(cmd==='phone')return Phone.open(id)
   if(cmd==='future')return Narrator.confirm(id)
   if(cmd==='seal'){
     G.seal(s,id)

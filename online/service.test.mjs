@@ -215,3 +215,28 @@ test('Las conversaciones y el final se guardan en privado y la API rechaza opcio
   const board=await send(null,'board')
   assert(!JSON.stringify(board).includes('reply'))
 })
+
+test('El móvil se sincroniza con el perfil privado y rechaza mensajes o reacciones inválidos',async()=>{
+  const {default:Mobile}=await import('../mobile.js')
+  const send=sandbox(),a=pilot(),s=a.progress.career
+  const created=await send('private','register',a)
+  const other=pilot()
+  other.alias='Otro_30'
+  await send('different','register',other)
+  Mobile.send(s,'reply',0,'dad')
+  const post=Mobile.send(s,'post',1)
+  Mobile.like(s,post.at);Mobile.mark(s,'news')
+  const result=await send('private','save',{...a,version:created.version})
+  assert.equal(result.status,200)
+  const copy=(await send('private','me')).progress.career
+  assert.deepEqual(copy.mobile,s.mobile)
+  assert.deepEqual(Mobile.timeline(copy),Mobile.timeline(s))
+  assert.equal((await send('different','me')).progress.career.mobile,undefined)
+  assert(!JSON.stringify(await send(null,'board')).includes(post.text))
+  for(const bad of [{id:'missing'},{topic:'bad'},{choice:2},{at:6000},{delta:{bad:8}}]){
+    const modified=structuredClone(a)
+    Object.assign(modified.progress.career.mobile.rounds[1].reply,bad)
+    assert.equal((await send('private','save',{...modified,version:result.version})).status,400)
+  }
+  assert.deepEqual((await send('private','me')).progress.career.mobile,s.mobile)
+})

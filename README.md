@@ -1,8 +1,18 @@
-# Soy Leyenda · 0.8
+# Soy Leyenda · 0.9
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
 Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equipos y compite por una plaza en MotoGP. La familia, el presupuesto, la salud y los resultados condicionan tu próxima temporada.
+
+## El móvil del piloto
+
+Abre **Mi móvil** desde Inicio o toca el teléfono de la escena. Papá ya te ha escrito. También puedes leer el grupo de amigos, seguir las indicaciones del equipo y recibir noticias del patrocinador.
+
+Cada ronda puedes responder a una conversación y publicar una vez. Antes de decidir, verás qué cambia en tu energía, familia, ánimo, equipo o seguidores. Si prometes un podio en Redes, consulta Noticias después de la carrera para saber qué ha contado la prensa.
+
+Todo ocurre dentro de tu partida. Los mensajes y las publicaciones son ficticios y privados. El móvil sigue disponible al retomar una campaña anterior.
+
+[Mensajes](movil-0.9.jpg) · [Redes](redes-0.9.jpg) · [Noticias](noticias-0.9.jpg) · [Especificaciones](ESPECIFICACIONES.md)
 
 ## Las promesas del box
 

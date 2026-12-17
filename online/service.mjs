@@ -1,3 +1,4 @@
+import Mobile from '../mobile.js'
 import {identity,authenticate} from './auth.mjs'
 // Existing hosted identities and email accounts share the same profiles.
 // Never accept an owner, a score or a date of publication from the client.
@@ -42,6 +43,7 @@ function validateSave(value,game){
       if(record.reply!==undefined&&(![0,1].includes(record.reply)||!game.script.threads.some(t=>t.from===i+1)))fail(400,'save')
     }
     if(c.ending!==undefined&&(c.phase!=='end'||!game.endings(c).some(e=>e.id===c.ending)))fail(400,'save')
+    if(!Mobile.valid(c))fail(400,'save')
     game.story(c)
     game.standings(c)
     game.promotion(c)

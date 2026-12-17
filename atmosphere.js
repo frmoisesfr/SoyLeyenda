@@ -65,7 +65,8 @@ const Atmosphere=(()=>{
     wake()
     if(!ctx)return
     const note=(f,t=0,l=.44)=>voice('sine',f,f,t,l,.19)
-    if(key==='grid'){
+    if(key==='phone'){note(660,0,.17);note(988,.085,.24)}
+    else if(key==='grid'){
       for(let i=0;i<5;i++)note(470,i*.16,.135)
       note(940,.85,.32)
     }else if(key==='pass'){voice('air',380,2400,0,.49,.11,.14);voice('triangle',155,370,0,.32,.08)}
