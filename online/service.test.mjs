@@ -275,3 +275,13 @@ test('La nube guarda ofertas, respuestas y objetivos privados en 52 rondas y des
   assert.deepEqual(restored.history,s.history.map(r=>JSON.parse(JSON.stringify(r))))
   assert(!JSON.stringify(await send(null,'board')).includes('brandOffers'))
 })
+
+test('La nube conserva la variante narrativa y descarta versiones con una ronda inicial imposible',async()=>{
+  const send=sandbox(),data=pilot('Curva_11')
+  data.progress.career=Game.create(3)
+  const {version}=await send('episodes','register',data)
+  const restored=(await send('episodes','me')).progress.career
+  assert.deepEqual(Game.story(restored),Game.story(data.progress.career))
+  data.progress.career.narrativeFrom=54
+  assert.equal((await send('episodes','save',{...data,version})).status,400)
+})

@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.10
+# Soy Leyenda · 0.11
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -16,7 +16,7 @@ Al empezar una campaña nueva se reproduce [El primer dorsal](assets/intro.mp4),
 
 La ficha pide nombre o apodo de hasta 24 caracteres, dorsal del 1 al 99, país y uno de cuatro estilos. La vista previa muestra las tres habilidades iniciales. Al confirmar se guarda el piloto y se abre la primera decisión. El alias de la clasificación sigue siendo independiente. Las fichas de ejemplo intactas de las versiones anteriores pasan por la bienvenida. Las partidas personalizadas, con decisiones o inversiones, y el reto diario mantienen su estado.
 
-La historia enlaza hasta 52 capítulos. El primer entrenamiento y la primera llegada a meta recuerdan la tarde elegida en el taller. La narración recoge ascensos, lesiones, energía y vínculos familiares. Al completar la ronda, la siguiente escena se abre directamente. Cerrar el diálogo da acceso a los paneles sin tomar una decisión. La despedida refleja el camino elegido al retirarse.
+La historia enlaza hasta 52 capítulos. El primer entrenamiento y la primera llegada a meta recuerdan la tarde previa al debut. La narración recoge ascensos, lesiones, energía y vínculos familiares. Al completar la ronda, la siguiente escena se abre directamente. Cerrar el diálogo da acceso a los paneles sin tomar una decisión. La despedida refleja el camino elegido al retirarse.
 
 [Bienvenida en escritorio](bienvenida-0.7.jpg) · [Bienvenida en móvil](bienvenida-movil-0.7.jpg)
 
@@ -35,6 +35,36 @@ El guardado online se agrupa durante 550 ms tras una acción y hasta siete segun
 ### Competición entre jugadores
 
 El reto diario tiene cuatro carreras rápidas y una semilla común según la fecha UTC. El jugador decide si publica. La API calcula puntos, victorias y equilibrio personal al reproducir las doce acciones con el mismo motor. Cada cuenta puede publicar una vez por día UTC. En la pestaña histórica se suman los resultados publicados. Desempatan las victorias, luego el equilibrio y, por último, el alias. Se muestran los 50 primeros y el puesto propio. Las campañas privadas no aportan puntos a estas clasificaciones. La competición es asíncrona.
+
+## Música, narrativa variable y pantallas · Versión 0.11
+
+[Escena en escritorio](historia-0.11.jpg) · [Escena en móvil](historia-movil-0.11.jpg) · [Carrera en horizontal](carrera-horizontal-0.11.jpg)
+
+### Banda sonora
+
+| Pista proporcionada | Duración aproximada | Escenas |
+|---|---:|---|
+| [Batman](assets/batman.m4a) | 4 min 06 s | Bienvenida, vida privada, previa, resultado, conversaciones, negociación y retirada |
+| [Rush](assets/rush.m4a) | 6 min 17 s | Libres, clasificación, parrilla y tramos de carrera |
+
+Los dos archivos se conservan completos, en AAC dentro de M4A. El servidor local admite peticiones parciales de audio. La edición online obtiene los archivos desde GitHub Pages. Se carga cada pista al necesitarla. La fase del piloto determina la música, incluso al consultar el móvil durante una sesión deportiva.
+
+La reproducción se activa con la primera interacción compatible del jugador en el juego. La introducción conserva su propio sonido. Ver el vídeo, ocultar la pestaña o silenciar el juego pausa la música. Cada pista se repite y conserva su posición durante la sesión. Al cambiar de fase se atenúa una pista y entra la otra mediante Web Audio. En **Ajustes**, el volumen general controla música y efectos. **Música** empieza al 65 % del nivel general y se puede bajar a cero manteniendo los efectos. Las preferencias se guardan por navegador.
+
+### Cómo se eligen las historias
+
+- Hay cuatro debuts posibles y dos versiones de la segunda previa. Al borrar una campaña desde Ajustes, el nuevo debut se elige entre los tres restantes. Cada inicio conserva la conexión con papá y los amigos. La respuesta concreta permanece en el historial.
+- Para cada carrera profesional se eligen 13 de 18 situaciones nuevas y se reparten sin repetir en 13 de las 25 rondas que admiten sustitución. Cada situación incluye imagen, diálogo, tres decisiones, consecuencias y tres réplicas. Las otras rondas conservan los acontecimientos del guion. Se mantienen los seis compromisos posteriores a la carrera, sus cartas y los requisitos de los nueve finales.
+- La recuperación tiene prioridad cuando la salud está por debajo de 65. Hay tres escenas posibles y la réplica corresponde a la elección tomada aunque se recupere el alta. Una baja puede desplazar una situación prevista.
+- La vida sentimental adulta incorpora otro encuentro y dos dilemas de pareja. Nueve temas del móvil incorporan una segunda pareja de respuestas con sus réplicas. Los mensajes enviados conservan la variante elegida.
+- La selección depende de la semilla de la campaña y la ronda. Se calcula por separado de las tiradas deportivas. Cambiar de pantalla, abrir el móvil o recargar conserva la propuesta. Las elecciones sí alteran los atributos y los resultados posteriores. El reto diario mantiene el mismo guion y condiciones para todos.
+- La propiedad `narrativeFrom` indica el primer capítulo que admite variantes. Las campañas anteriores a 0.11 conservan la decisión en curso y reciben variaciones desde la siguiente ronda. La nube admite los valores del 1 al 53. Las dos primeras escenas guardan también la intención de la decisión cuando cambia su redacción.
+
+### Adaptación de pantalla
+
+Los diálogos con decisiones ocupan dos columnas a partir de 780 píxeles de ancho y en pantallas bajas de al menos 620 píxeles de ancho. En vertical se conserva el orden de lectura, con las opciones bajo el diálogo. El móvil aprovecha la altura visible del navegador y amplía los controles táctiles. En horizontal, desde 600 píxeles de ancho y hasta 540 de alto, la clasificación se desplaza por separado del circuito y de los controles del directo.
+
+La verificación en Chrome incluyó 13 tamaños entre 320 × 568 y 1920 × 1080, nombres largos, presupuestos de ocho cifras, giro del circuito, pausa de música, reproducción del vídeo, continuidad de la escena, partida local y recuperación con el servidor de pruebas. Se usaron ventanas emuladas en un ordenador.
 
 ## Contratos en el móvil · Versión 0.10
 
@@ -196,7 +226,7 @@ En esta tabla, completar una ruta significa dar la respuesta indicada y aceptar 
 - `ending` identifica la despedida confirmada. La partida conserva el veredicto, los títulos y los resultados. Para jugar otro final hay que iniciar otra campaña.
 - Las partidas antiguas continúan desde la fase guardada. No se asignan respuestas retroactivas. Una carrera ya retirada sin epílogo puede elegir entre las opciones que justifiquen sus resultados y decisiones anteriores.
 
-### Equilibrio verificado
+### Equilibrio verificado en 0.11
 
 Simulación reproducible con `node balance.js`, semillas 1 a 1.000 por estrategia. Cada estrategia automatizada toma la primera respuesta en las conversaciones posteriores a la meta. Las cifras son resultados de estas políticas concretas y no predicciones sobre los jugadores.
 
@@ -205,8 +235,8 @@ Simulación reproducible con `node balance.js`, semillas 1 a 1.000 por estrategi
 | Conservar | 0 | 0 | 0 |
 | Constante | 0 | 0 | 0 |
 | Al límite | 0 | 0 | 0 |
-| Gestión | 36 | 3 | 0 |
-| Adaptativa | 352 | 139 | 36 |
+| Gestión | 20 | 1 | 0 |
+| Adaptativa | 238 | 89 | 25 |
 
 ## Reglas
 
@@ -299,3 +329,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 17/12/2026 | 0.8 | Diálogos para 52 capítulos y vida personal, seis conversaciones con doce cartas posibles, diario y nueve epílogos. | 42 pruebas aprobadas, nueve finales alcanzados por simulación y 5.000 campañas de equilibrio. Chrome en escritorio y móvil con recarga, diario, guardado online de una carrera completa, epílogo, transferencia y clasificación. |
 | 17/12/2026 | 0.9 | Móvil de campaña, chats de familia, amigos, rivales, equipos y marcas, red social, prensa dinámica y guardado privado. | 49 pruebas aprobadas. Chrome de 320 a 1366 px, conversación dentro de una escena, publicación, reacción, archivos, patrocinio, campaña de 52 rondas, recuperación online, aislamiento entre perfiles y reto diario. |
 | 17/12/2026 | 0.10 | Contratos en el móvil, contraofertas a marcas y equipos, objetivos por escudería, seguimiento y liquidación. | 55 pruebas aprobadas, negociación y guardado privado en Chrome, comprobaciones de 320 a 1366 px, 52 rondas con ofertas y 5000 campañas de equilibrio. |
+| 17/12/2026 | 0.11 | Dos canciones por fase, cuatro debuts, sucesos aleatorios, diálogos y respuestas variables, interfaz adaptable y controles en horizontal. | 61 pruebas aprobadas, 5000 campañas, reproducción AAC por intervalos, recarga y guardado privado, Chrome de 320 a 1920 px. |

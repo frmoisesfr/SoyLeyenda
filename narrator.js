@@ -27,7 +27,7 @@ const Narrator=(()=>{
   function chapterText(desc){
     if(daily)return `<p>${desc}</p>`
     const n=Story.number(s)
-    const text=n===1?`Papá escribe «${html(s.name)}» bajo el dorsal ${s.number}. Mañana debutas en Valencia. Fuera, tus amigos arrancan las motos.`:chapter(desc)
+    const text=n===1&&!Episodes.pick(s)?`Papá escribe «${html(s.name)}» bajo el dorsal ${s.number}. Mañana debutas en Valencia. Fuera, tus amigos arrancan las motos.`:chapter(desc)
     return lastAnswer()+letter()+`<p>${text}</p>`+exchange(Dialogue.scene(s))
   }
   function reaction(){

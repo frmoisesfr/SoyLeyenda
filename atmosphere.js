@@ -1,11 +1,74 @@
 // Señales originales sintetizadas en el navegador. Solo suenan tras un gesto.
 const Atmosphere=(()=>{
   let ctx,bus,buffer,frame=0,x=0,y=0
-  const settings={sound:true,motion:true,volume:32}
+  const settings={sound:true,motion:true,volume:32,music:65}
   try{Object.assign(settings,JSON.parse(localStorage.getItem('leyenda-av')))}catch{}
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const silent=()=>!settings.sound||!settings.volume
   const still=()=>reduce.matches||!settings.motion
+  // Se conservan las dos posiciones durante la sesión. El bus de efectos es independiente.
+  const songs=new Map()
+  let track=null,unlocked=false
+  function channel(key){
+    if(songs.has(key))return songs.get(key)
+    const audio=new Audio()
+    audio.preload='none'
+    audio.loop=true
+    const song={audio,gain:null,timer:0}
+    if(ctx&&location.protocol!=='file:'){
+      audio.crossOrigin='anonymous'
+      const gain=ctx.createGain()
+      gain.gain.value=0
+      ctx.createMediaElementSource(audio).connect(gain).connect(bus)
+      song.gain=gain.gain
+    }
+    audio.src='assets/'+key+'.m4a'
+    songs.set(key,song)
+    return song
+  }
+  function mix(song,level,fade){
+    const {audio,gain}=song
+    clearTimeout(song.timer)
+    if(gain){
+      const now=ctx.currentTime
+      gain.cancelScheduledValues(now)
+      gain.setValueAtTime(gain.value,now)
+      gain.linearRampToValueAtTime(level,now+fade)
+    }else audio.volume=level*settings.volume/100
+    if(!level){
+      if(fade)song.timer=setTimeout(()=>audio.pause(),fade*1000)
+      else audio.pause()
+    }
+  }
+  function soundtrack(){
+    const active=track&&unlocked&&!silent()&&settings.music&&!document.hidden&&!document.getElementById('film')
+    if(!active){
+      for(const song of songs.values())mix(song,0,0)
+      return
+    }
+    const song=channel(track)
+    for(const entry of songs.values()){
+      if(entry!==song&&!entry.audio.paused)mix(entry,0,.65)
+    }
+    mix(song,settings.music/100,song.audio.paused ? .85 : .06)
+    if(song.audio.paused)song.audio.play().catch(()=>{}) // Otro gesto puede desbloquear el audio.
+  }
+  function score(phase){
+    const next=['practice','qualifying','race','chase','finale'].includes(phase)?'rush':'batman'
+    if(track===next)return
+    track=next
+    soundtrack()
+  }
+  function unlock(){
+    if(!track||document.getElementById('film'))return
+    unlocked=true
+    wake()
+    if(songs.get(track)?.audio.paused!==false)soundtrack()
+  }
+  document.addEventListener('click',unlock,true)
+  document.addEventListener('keydown',unlock,true)
+  window.addEventListener('pagehide',()=>songs.forEach(song=>mix(song,0,0)))
+  window.addEventListener('pageshow',soundtrack)
   function sync(){
     document.documentElement.classList.toggle('still-mode',still())
     if(still())document.querySelectorAll('.drift,.still').forEach(el=>el.style.removeProperty('translate'))
@@ -15,6 +78,8 @@ const Atmosphere=(()=>{
     settings[key]=value
     try{localStorage.setItem('leyenda-av',JSON.stringify(settings))}catch{}
     sync()
+    if(!silent()&&unlocked)wake()
+    soundtrack()
   }
   function wake(){
     if(silent())return
@@ -107,10 +172,11 @@ const Atmosphere=(()=>{
   window.addEventListener('scroll',queue,{passive:true,capture:true})
   reduce.addEventListener('change',sync)
   document.addEventListener('visibilitychange',()=>{
+    soundtrack()
     if(!ctx)return
     if(document.hidden)ctx.suspend().catch(()=>{})
     else if(!silent())wake()
   })
   sync()
-  return {settings,cue,sparks,change,silent,reduce}
+  return {settings,score,soundtrack,cue,sparks,change,silent,reduce}
 })()

@@ -1,8 +1,16 @@
-# Soy Leyenda · 0.10
+# Soy Leyenda · 0.11
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
 Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equipos y compite por una plaza en MotoGP. La familia, el presupuesto, la salud y los resultados condicionan tu próxima temporada.
+
+## Una historia distinta en cada campaña
+
+Puedes debutar con la vieja furgoneta de papá o descubrir su cuaderno de reglajes. Hay cuatro comienzos posibles y una selección de 13 situaciones entre 18 nuevas. Cada propuesta incluye sus propias decisiones y reacciones. La escena pendiente se conserva cuando vuelves a la partida.
+
+**Batman** acompaña la historia y **Rush** suena desde los libres hasta la carrera. Pulsa o toca el juego para activar el sonido. Ajusta la música por separado en **Ajustes → Música**. En el teléfono puedes girar la pantalla para seguir el circuito y consultar los tiempos al lado.
+
+[Escritorio](historia-0.11.jpg) · [Móvil](historia-movil-0.11.jpg) · [Carrera en horizontal](carrera-horizontal-0.11.jpg) · [Especificaciones](ESPECIFICACIONES.md)
 
 ## Negocia desde el móvil
 

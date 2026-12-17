@@ -69,6 +69,7 @@ const Story=(()=>{
           offer:['Validar el prototipo de la nueva generación',{setup:3,rapport:10,energy:-11}],after:'En el informe hay dos firmas. La primera es la de quien hizo la pieza.'}
       ]}
   ]
+  const intent=r=>r?.scene?.intent??r?.decision
   const number=s=>(s.season-1)*4+s.round+1
   const fork=s=>threads.find(x=>x.from===number(s))
   const path=(s,thread)=>thread.paths[s.history[thread.from-1]?.reply]
@@ -177,6 +178,6 @@ const Story=(()=>{
       s.family<40?'En el teléfono hay una llamada de casa. Esta vez devuelves la llamada.':'Al anochecer llega una foto de familia al grupo del taller.'
     return memory+' '+personal
   }
-  return {threads,number,fork,path,echo,rewrite,journal,missedShow,endings,coda}
+  return {intent,threads,number,fork,path,echo,rewrite,journal,missedShow,endings,coda}
 })()
 if(typeof module!=='undefined')module.exports=Story

@@ -19,6 +19,7 @@ function validateSave(value,game){
     !['event','life','practice','qualifying','race','chase','finale','result','talk','contract','end'].includes(c.phase)||
     !Array.isArray(c.history)||c.history.length>52||!Array.isArray(c.actions)||c.actions.length>392||
     c.actions.some(x=>!Number.isInteger(x)||x<0||x>4))fail(400,'save')
+  if(c.narrativeFrom!==undefined&&(!Number.isInteger(c.narrativeFrom)||c.narrativeFrom<1||c.narrativeFrom>53))fail(400,'save')
   if(c.live&&(!game.segments.includes(c.phase)||![0,1,2].includes(c.live.choice)||
     !Number.isFinite(c.live.at)||c.live.at<0||c.live.at>game.laps(c)))fail(400,'save')
   // Only game data is imported. Reject markup, unsafe keys and nested structures

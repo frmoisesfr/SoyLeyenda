@@ -112,7 +112,11 @@ const Dialogue=(()=>{
   const recovery=['Cruz · Entrenadora','Tienes el casco puesto y ni siquiera has pasado por la revisión.', 'Si me lo quito, siento que ya he perdido.', 'Déjalo aquí. Yo te lo guardo hasta que te den el alta.',
     'Empezamos con el equipo de recuperación.','He llamado a casa. Vienen a por ti.','Berto te ha dejado un sitio tranquilo en el box.']
   function scene(s){
-    if(s.phase==='event'?s.health<65:s.scene?.recovery)return recovery
+    const recovering=s.phase==='event'?s.health<65:!!s.scene?.recovery
+    const episodes=typeof module==='undefined'?Episodes:require('./episodes.js')
+    const chapter=episodes.pick(s,recovering)
+    if(chapter)return chapter.lines
+    if(recovering)return recovery
     const n=script.number(s)
     const base=scenes[n-1]
     if(n===36&&s.history[5]?.reply===0)return [nico,'Cuando hicimos el pacto te di el teléfono de mi madre. Aún lo tiene apuntado en la nevera.', '¿Sigue viendo las carreras?', 'Todas. Me retiro este año y quiere que vengas a cenar.',...base.slice(4)]
@@ -131,7 +135,11 @@ const Dialogue=(()=>{
       'Voy a ir. Y después vas a ver la obra entera, aunque tengamos que hacerla en el salón.','Lo veré cuando esté preparada.','Avísame tú cuando acabe.']
     if(n===49&&s.history[46]?.scene?.recovery&&s.history[34]?.reply!==undefined)return [sis,'Papá te grabó la función entera desde la tercera fila.', 'Ojalá me hubieran dejado salir de la clínica.', 'Esta vez voy yo a verte. Dime cómo quieres despedirte.',
       'Nos vemos en primera fila.','Llevaré la cámara de entonces.','Te espero en el muro.']
-    if(n===50&&s.history[0]?.decision==='Aprender con papá')return [dad,'¿Te acuerdas de la llave del diez?', 'Me dejaste dar la primera vuelta de la tuerca.', 'Y en la libreta escribiste que algún día me ibas a enseñar tú a mí.',...base.slice(4)]
+    if(n===50&&s.history[0]?.scene?.intent==='Aprender con papá'){
+      const memory=['','la tiza de la primera curva','el sonido del motor','las manetas que ajustamos'][s.seed%4]
+      return [dad,'Mira lo que apuntaste en Valencia. ¿Te acuerdas de '+memory+'?', 'Me acuerdo de tus manos. Y de que te temblaban un poco.', 'Era la primera vez que te veía salir a pista con un dorsal.',...base.slice(4)]
+    }
+    if(n===50&&script.intent(s.history[0])==='Aprender con papá')return [dad,'¿Te acuerdas de la llave del diez?', 'Me dejaste dar la primera vuelta de la tuerca.', 'Y en la libreta escribiste que algún día me ibas a enseñar tú a mí.',...base.slice(4)]
     if(n===40&&!s.history.some(r=>r.pos&&r.pos<=3))return [dad,'Quieren tu primera moto para el museo.', '¿Incluso sin podios?', 'Dicen que hay que enseñar cuánto cuesta llegar a una parrilla.',...base.slice(4)]
     return base
   }
@@ -140,6 +148,9 @@ const Dialogue=(()=>{
     const [label,,option]=game.relationship(s)
     const p=s.partner||option[2]
     const lines={
+      'La foto que falta':['Tengo trescientas fotos tuyas y ninguna en la que salgamos los dos.','¿Le pedimos a alguien que nos haga una?','¿Y si después guardamos la cámara un rato?'],
+      'Una noche sin cobertura':['He comprobado que allí no hay ni una raya de cobertura.','Berto va a pensar que me he perdido.','¿Podríamos perdernos juntos hasta el lunes?'],
+      'Un dorsal para dos':['He apuntado a dos personas a la carrera del barrio.','¿Te acuerdas de que tengo reunión?','Sí. También me acuerdo de que me prometiste llegar a mi ritmo.'],
       'Después de la carrera':['Has mirado el reloj cuatro veces desde que nos sentamos.','Me suelen dar veinte minutos para cenar.','¿Y si mañana cenas sin cronómetro?'],
       'Una conversación pendiente':['Necesito que me digas si todavía te apetece volver a casa.','Claro que sí. ¿Por qué lo preguntas?','Porque sé cuándo cambias de neumáticos y no cuándo vuelves.'],
       'Dos juegos de llaves':['He visto un piso con garaje para dos motos.','Solo tenemos una.','Ya. Quería preguntarte si me enseñas.'],

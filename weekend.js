@@ -21,7 +21,7 @@ function shot(){
   switch(s.phase){
     case 'talk':return Story.fork(s).art
     case 'life':return 'couple'
-    case 'event':return s.health<65?'recovery':chapters[(s.season-1)*4+s.round]
+    case 'event':return Episodes.pick(s)?.art||(s.health<65?'recovery':chapters[(s.season-1)*4+s.round])
     case 'practice':return s.health<65?'recovery':'pit'
     case 'qualifying':return rain?'rain':'fast'
     case 'race':return 'grid'
@@ -99,6 +99,7 @@ function sessionTitle(){
 }
 function firstPractice(){
   if(s.history.length)return ''
+  if(s.scene?.intent)return '<p>Se oye tu nombre por los altavoces. «'+html(s.name)+', dorsal '+s.number+', a pista». Papá te deja pasar primero.</p>'
   const memory=[
     'Reconoces la marca de tiza que hizo papá en la suspensión. Vas a comprobar si vuestro ajuste funciona.',
     'Ayer tus amigos te enseñaron dónde soltar el freno en la curva dos. Hoy tendrás que encontrar la referencia a solas.',
@@ -155,9 +156,9 @@ function chronicle(r){
   if(!r.week)return r.pos===1?'¡Victoria! Tu equipo sale a recibirte.':'La bandera a cuadros cierra la ronda.'
   const past=s.history.slice(0,-1),last=r.week.log.at(-1)
   if(s.season===13&&s.round===3)return 'Cortas gas al cruzar la meta. Reconoces a tu familia al otro lado de la valla. Esta vez no vuelves al box hasta haber saludado a cada grada.'
-  if(!past.length&&s.message==='Aprender con papá')return 'Papá espera junto a la báscula con la vieja libreta del taller. «Ya tenemos la primera página», te dice mientras apunta tu tiempo.'
-  if(!past.length&&s.message==='Rodar con mis amigos')return 'Tus amigos saltan junto a la valla de la curva dos. Les señalas la marca de frenada con el guante. También es su vuelta.'
-  if(!past.length&&s.message==='Descansar en casa')return 'Al bajar de la moto, papá te acerca una botella de agua. «¿Te quedaban fuerzas?» Sonríes. Por fin sabes cuánto dura una carrera de verdad.'
+  if(!past.length&&(s.scene?.intent||s.message)==='Aprender con papá')return 'Papá espera junto a la báscula con la vieja libreta del taller. «Ya tenemos la primera página», te dice mientras apunta tu tiempo.'
+  if(!past.length&&(s.scene?.intent||s.message)==='Rodar con mis amigos')return 'Tus amigos saltan junto a la valla de la curva dos. Les señalas la marca de frenada con el guante. También es su vuelta.'
+  if(!past.length&&(s.scene?.intent||s.message)==='Descansar en casa')return 'Al bajar de la moto, papá te acerca una botella de agua. «¿Te quedaban fuerzas?» Sonríes. Por fin sabes cuánto dura una carrera de verdad.'
   if(r.round===3&&r.rank===1&&s.level===4&&!G.qualifies(s))return 'El equipo te recibe con la copa de Moto2. Tu representante guarda el teléfono. Esta vez, el título no ha bastado para conseguir la plaza en MotoGP.'
   if(r.round===3&&r.rank===1)return 'Ves al equipo encaramado a la valla. En la pizarra solo han escrito una palabra. «¡CAMPEÓN!»'
   if(r.pos===1&&past.some(p=>p.crash)&&!past.slice(past.findLastIndex(p=>p.crash)).some(p=>p.pos===1))return 'En el parque cerrado buscas a quien te ayudó a recuperar el hombro. Es tu primera victoria desde aquella caída.'

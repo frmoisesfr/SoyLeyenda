@@ -1,5 +1,6 @@
 // Motor compartido por el navegador y la verificación de retos.
 const Game = (() => {
+  const episodes=typeof module==='undefined'?Episodes:require('./episodes.js')
   const script=typeof module==='undefined'?Story:require('./story.js')
   const classes = ['MotoMini 160', 'Moto4', 'MotoJunior', 'Moto3', 'Moto2', 'MotoGP']
   const ages = [12,14,16,18,20,22]
@@ -145,7 +146,7 @@ const Game = (() => {
     ['Al límite','Ataca en cada frenada',5,30,17]
   ]
   function create(seed=1, daily=''){
-    return {...defaults(0),seed, daily, name:'Álex Navarro', number:27, country:'España', style:0, team:0,
+    return {...defaults(0),narrativeFrom:1,seed, daily, name:'Álex Navarro', number:27, country:'España', style:0, team:0,
       season:1, level:0, round:0, phase:'event', energy:85, health:100, mood:78, family:92,
       fans:125, rapport:65, speed:44, corner:44, control:44, setup:0,
       week:null,live:null,history:[], actions:[], message:'', read:0}
@@ -154,11 +155,13 @@ const Game = (() => {
   const trackId=s=>(s.level<2?[0,1,2,3]:s.level===2?[6,1,2,3]:[4,5,7,0])[s.round]
   const track=s=>tracks[trackId(s)]
   function story(s){
+    const chapter=episodes.pick(s)
+    if(chapter)return chapter.event
     if(s.health<65)return recovery
     const event=events[(s.season-1)*4+s.round]
     if(s.season===10&&s.round===3&&!s.history.some(r=>r.pos&&r.pos<=3))
       return [event[0],'Un museo pide la moto de tu debut. Tu padre la guarda en su taller.',...event.slice(2)]
-    if(s.season===13&&s.round===1&&s.history[0]?.decision==='Aprender con papá'){
+    if(s.season===13&&s.round===1&&script.intent(s.history[0])==='Aprender con papá'){
       return [event[0],'Tu padre ha encontrado los primeros reglajes que anotasteis juntos, antes del debut en Valencia.',
         ['Repetir aquel ritual',{family:12,mood:9,setup:4}],...event.slice(3)]
     }
@@ -207,6 +210,7 @@ const Game = (() => {
   }
   function restore(s){
     const restored={week:null,...defaults(s.level),...s}
+    if(!s.daily&&s.narrativeFrom===undefined)restored.narrativeFrom=needsProfile(restored)?1:script.number(s)+1
     if(!s.daily&&s.phase==='race'&&!s.week)restored.phase='practice'
     return restored
   }
@@ -277,7 +281,11 @@ const Game = (() => {
   function relationship(s){
     if(age(s)<18||s.daily)return null
     if(!s.partner){
-      const person=['Dani','Alexis','Vega','Noa'][(s.season-4)%4]
+      const variant=s.narrativeFrom<=script.number(s)?s.seed%4:0
+      const person=['Dani','Alexis','Vega','Noa'][(s.season-4+variant)%4]
+      if(variant&&(s.season+variant)%2)return ['La foto que falta',person+', de '+(age(s)+1)+' años, ha fotografiado todo el fin de semana. Cuando te pide una foto juntos, te quedas sin palabras.',
+        ['Invitar a '+person+' a cenar sin cámaras',{love:55,mood:9,energy:-6},person],
+        ['Presentarle a la pandilla',{mood:6,family:4}],['Posar y volver al hotel',{energy:12,control:1}]]
       return ['Después de la carrera','En una cena conoces a '+person+', de '+(age(s)+1)+' años. Os pasáis la noche hablando y te propone volver a quedar.',
         ['Empezar una relación con '+person,{love:55,mood:9,energy:-6},person],
         ['Quedar como amigos',{mood:6,family:4}],['Seguir por mi cuenta',{energy:12,control:1}]]
@@ -300,7 +308,12 @@ const Game = (() => {
       ['Una oportunidad lejos',p+' ha recibido una oferta de trabajo en otra ciudad.',
         ['Adaptar el calendario',{love:21,energy:-8,family:7}],['Acordar visitas regulares',{love:10,mood:5}],['Priorizar los entrenamientos',{love:-16,corner:2}]]
     ]
-    const scene=scenes[s.season%3]
+    if(s.narrativeFrom<=script.number(s))scenes.push(
+      ['Una noche sin cobertura',p+' ha reservado una cabaña en un valle sin señal. El equipo quiere hablar cada tarde.',
+        ['Desconectar juntos',{love:23,energy:12,rapport:-5}],['Pactar una sola llamada',{love:11,mood:6}],['Dormir cerca del box',{love:-14,setup:2}]],
+      ['Un dorsal para dos',p+' quiere correr una prueba popular contigo. Tu calendario ya incluye una sesión técnica ese día.',
+        ['Entrenar y correr juntos',{love:20,mood:9,energy:-10}],['Esperar en la meta',{love:10,family:6}],['Quedarme en la fábrica',{love:-15,control:2}]])
+    const scene=scenes[(s.season+(scenes.length===3?0:s.seed))%scenes.length]
     // Siempre es posible cerrar la relación sin esperar a una crisis.
     return [...scene,['Seguir caminos distintos',{mood:-4},'end']]
   }
@@ -684,6 +697,8 @@ const Game = (() => {
       if(!s.daily){
         const echo=script.echo(s)
         s.scene={choice:i,recovery:s.health<65,offer:!!echo&&s.health>=65&&i===0}
+        const n=script.number(s)
+        if(n<=2&&s.health>=65&&episodes.pick(s))s.scene.intent=events[n-1][2+i][0]
       }
       s.message=choice
       s.effect=apply(s,delta)

@@ -68,14 +68,29 @@ const Mobile=(()=>{
       ['Hoy solo puedo mandarte mis notas.',{energy:1,mood:-1},'Gracias. Las voy a leer en la furgoneta.']
     ]
   }
+  // Se guarda la clave de la conversación para que al releerla no cambie de texto.
+  const variations={
+    dad:['¿Me mandas una foto del taller?','Busca mi chaqueta al fondo. Aún tiene tu primera acreditación.','Voy a dejar el móvil en la bolsa.','Lo pongo en silencio yo también.'],
+    sis:['¿Me grabas el final de la escena?','Te lo mando sin música, así se oye hasta el suelo crujir.','Guárdame una copia para la vuelta.','Te la dejo en la carpeta de los viajes.'],
+    mates:['¿Me enseñáis por vídeo cómo está la grada?','Ahora levantamos la pancarta. ¡Mira!','Guardadme las fotos para mañana.','Hecho. Hoy ni una notificación más.'],
+    team:['¿Me guardáis sitio para revisar las frenadas?','Trae la libreta. Tenemos dos curvas para ti.','Hoy cierro pronto. ¿Me dejáis el informe?','Está junto a los guantes.'],
+    finish:['¿Qué habéis visto desde el muro?','Ven a ver la repetición. Pausamos en la segunda curva.','Hoy ya he visto bastante asfalto.','Te dejamos el resumen en la mesa.'],
+    coach:['Quiero entender dónde pierdo la referencia.','Trae el casco. Vamos a mirar por la visera.','Voy a dar una vuelta sin pensar en tiempos.','Te llamo cuando esté el informe.'],
+    nico:['¿Por qué abres tanto antes de frenar?','Para enderezarla antes. Te lo enseño luego.','Me guardo una sorpresa para la recta.','Entonces tendré que mirar dos veces.'],
+    lia:['¿Me enseñas dónde empiezas a frenar?','Te mando el plano con una flecha roja.','Te he dejado un dibujo en el box.','Lo tengo aquí al lado de los guantes.'],
+    brand:['¿Os sirve un saludo desde la parrilla?','Lo montamos con las tomas de la grada.','Hoy prefiero que salga solo la moto.','Tenemos un primer plano del carenado.']
+  }
+  for(const [key,lines] of Object.entries(variations)){
+    replies[key+'Alt']=replies[key].map(([,delta],i)=>[lines[2*i],delta,lines[2*i+1]])
+  }
   const group=id=>id==='berto'||id.startsWith('team')?'team':id.startsWith('brand')?'brand':id
   function topic(s,id){
     const n=number(s),r=s.history[n-1]
     if(id==='dad'&&(r?.crash||r?.skip))return 'fall'
     if(id==='dad'&&n===1&&!s.message)return 'first'
     if(id==='mates'&&r?.pos>0&&r.pos<=3)return 'podium'
-    if(group(id)==='team'&&r)return 'finish'
-    return group(id)
+    const key=group(id)==='team'&&r?'finish':group(id)
+    return s.narrativeFrom<=n&&variations[key]&&(n+s.seed+Math.floor(n/4))%2?key+'Alt':key
   }
   const replySet=(s,id)=>replies[topic(s,id)]
   const themes=[
@@ -139,7 +154,7 @@ const Mobile=(()=>{
       const level=r?.level??s.level,category=game.classes[level]
       const sponsor=r?r.sponsor:s.sponsor
       const brand=sponsor==null?null:game.brandTerms(sponsor,r?r.brandDeal:s.brandDeal)
-      const w=r?r.week:s.week,decision=r?r.decision:s.message
+      const w=r?r.week:s.week,decision=r?game.script.intent(r):s.scene?.intent??s.message
       const track=r?.track||game.track(s)[0]
       const state=s.mobile?.rounds?.[n]||{}
       const msg=(step,contact,text,mine=false,delta)=>messages.push({at:b+step,contact,text,mine,delta})

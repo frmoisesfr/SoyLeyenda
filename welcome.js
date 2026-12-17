@@ -8,6 +8,7 @@ const Prologue=(()=>{
       <div class="film-tools"><button id="film-audio"></button><button id="film-toggle">Pausar</button>
       <button id="film-skip">Saltar intro ${icon('chevrons-right',17)}</button></div>`
     document.body.append(cinema)
+    Atmosphere.soundtrack()
     const v=cinema.querySelector('video'),toggle=$('film-toggle'),audio=$('film-audio')
     let timer
     function finish(){
@@ -16,6 +17,7 @@ const Prologue=(()=>{
       cinema.close()
       v.pause()
       cinema.remove()
+      Atmosphere.soundtrack()
       v.removeAttribute('src')
       v.load()
     }

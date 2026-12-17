@@ -313,3 +313,20 @@ input,select{display:block;width:100%;background:#0e131a;border-radius:9px;borde
 .telemetry summary{cursor:pointer;font-weight:650;color:#fff}
 .telemetry div{display:flex;justify-content:space-between;margin-top:8px}
 .telemetry b{color:#fff}
+
+/* Ajustes de lectura y controles táctiles */
+.quick strong,.record>div,.heading h1,.stat>div{overflow-wrap:anywhere}
+.prefs input[type=range]{min-width:0;min-height:40px;flex:0 1 54%}
+@media(max-width:760px){
+  .quick{min-height:44px}
+  .strip{gap:4px 0;padding-block:7px}
+  .wrap nav button,.debut-links a,.debut-links button,footer button{min-height:44px}
+  .tools .tool{min-width:38px;min-height:40px}
+  .buttons button{white-space:normal;line-height:1.25}
+  footer{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+}
+@media(max-width:359px){
+  .tools .tool{min-width:34px}
+  .wrap .logo{font-size:18px}
+  .quick strong{font-size:12px}
+}

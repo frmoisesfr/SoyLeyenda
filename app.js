@@ -62,6 +62,7 @@ const actions={talk:'Responder',practice:'Ir a libres',qualifying:'Clasificar',c
 function chapter(desc){
   if(daily)return desc
   const last=s.history.at(-1),first=html(s.name.split(/\s+/)[0])
+  if(!last&&Episodes.pick(s))return `${first}, dorsal ${s.number}. `+desc
   if(!last)return `«${first}, sujeta este lado». Papá alisa el dorsal ${s.number} con el pulgar. Queda una tarde antes de debutar en Valencia. Puedes quedarte a ajustar la moto con él, ir al circuito con tus amigos o guardar fuerzas para mañana.`
   if(s.health<65)return 'El casco sigue en la bolsa. '+desc
   if(last.level!==s.level)return `Tu padre manda una foto de tu primera moto. «De aquel taller a ${category()}, ${first}. ¿Te lo crees?» `+desc
@@ -283,12 +284,13 @@ function dailyCard(){
   return `<section class="panel">${title('globe','Reto diario')}<p>${s.daily} · Cuatro carreras con el mismo piloto y las mismas condiciones para todos.</p>${btn('daily','Ver reto '+icon('arrow-right',16),'subtle')}</section>`
 }
 function render(){
+  Atmosphere.score(s.phase)
   if(G.needsProfile(s))return Prologue.welcome()
   $('head').innerHTML=`<div class="wrap">${btn('home','<img src="marca.svg" alt=""> <span>Soy <em>Leyenda</em></span>','logo')}
     <nav>${nav.filter(([id])=>!daily||id!=='paddock').map(([id,i,t])=>btn(id,icon(i,18)+(['table','calendar'].includes(id)?`<span class="nav-long">${t}</span><span class="nav-short">${id==='table'?'Tabla':'Fechas'}</span>`:t),page===id?'active':'')).join('')}</nav>
     <div class="tools">${audioButton()}${daily?tool('news','bell','Notificaciones',s.read<=s.actions.length?'unread':''):Phone.shortcut()}${tool('options','settings','Ajustes')}<span></span>${btn('pilot','<span aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
   $('main').innerHTML=Cloud.header()+(daily?`<div class="daily">Reto diario · ${s.daily}${btn('switch','Volver a mi carrera '+icon('arrow-right',16),'subtle')}</div>`:'')+({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.9</span>${daily?'':btn('news',icon('bell',16)+'Resumen')}${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
+  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.11</span>${daily?'':btn('news',icon('bell',16)+'Resumen')}${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
   Cloud.update()
 }
 const dialog=$('dialog')
@@ -301,6 +303,16 @@ function modal(name,body,sub=category()+' · Ronda '+(s.round+1),art=null){
       <div class="modal-head"><div class="eyebrow">${sub}</div>${!daily&&(body.includes('data-do="pick')||s.phase==='end')?Phone.shortcut():''}${audioButton()}${tool('close','x','Cerrar')}</div>
       <div class="chapter-body"><h2 id="modal-title">${name}</h2>${body}</div></article>`
   }else dialog.innerHTML=`<div class="modal-head"><div class="eyebrow">${sub}</div>${tool('close','x','Cerrar')}</div><h2 id="modal-title">${name}</h2>${body}`
+  const chapter=dialog.querySelector('.chapter-body:has(.exchange):has(.choice)')
+  if(chapter){
+    const choices=document.createElement('div')
+    const story=document.createElement('div')
+    const first=chapter.querySelector('.notice,.turn-label,.choice')
+    while(chapter.firstElementChild!==first)story.append(chapter.firstElementChild)
+    choices.append(...chapter.children)
+    chapter.replaceChildren(story,choices)
+    chapter.classList.add('chapter-columns')
+  }
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
   dialog.querySelector('[data-do=close]')?.focus({preventScroll:true})
@@ -380,7 +392,9 @@ function audioButton(){
 function preferences(){
   const av=Atmosphere.settings
   return `<div class="prefs"><div>Sonido ${audioButton()}</div>
-    <label>Volumen <input id="volume" type="range" min="0" max="100" step="1" value="${av.volume}"></label>
+    <label>Volumen general <input id="volume" type="range" min="0" max="100" step="1" value="${av.volume}"></label>
+    <label>Música <input id="music" type="range" min="0" max="100" step="1" value="${av.music}"></label>
+    <small>Batman · Historia y paddock<br>Rush · Entrenamientos y carrera</small>
     <div>Movimiento ${btn('motion',av.motion?'Activado':'Reducido','subtle')}</div>
     ${Atmosphere.reduce.matches?'<small>Tu sistema ha solicitado reducir el movimiento.</small>':''}</div>`
 }
@@ -389,6 +403,7 @@ function showOptions(){
       ${preferences()}${btn('intro','Ver introducción','secondary full')}${btn('account','Cuenta online','secondary full')}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
       ${daily?btn('switch','Volver a mi carrera','secondary full'):btn('reset','Nueva carrera','secondary full')}`,'Soy Leyenda')
 
+  $('music').oninput=e=>Atmosphere.change('music',Number(e.target.value))
   $('volume').oninput=e=>{
     Atmosphere.change('volume',Number(e.target.value))
     Atmosphere.change('sound',Number(e.target.value)>0)
@@ -493,7 +508,11 @@ document.addEventListener('click',e=>{
     case 'options':showOptions();break
     case 'reset':modal('¿Empezar de nuevo?',`<p>Se borrará tu carrera actual${Cloud.hosted?' de la nube':''}, incluido el historial. El reto diario se conserva.</p>${btn('clear','Borrar y empezar','primary full')}${btn('close','Cancelar','secondary full')}`,'Nueva carrera');break
     case 'intro':Prologue.showFilm();break
-    case 'clear':s=career=fresh();save();navigate('home');break
+    case 'clear':{
+      const previous=career.seed%4
+      do{s=career=fresh()}while(s.seed%4===previous)
+      save();navigate('home');break
+    }
   }
 })
 Cloud.init()

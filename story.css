@@ -27,3 +27,37 @@
   .chapter:has(.exchange) .modal-head{inset:9px 10px auto}
   .chapter:has(.exchange) .modal-head .eyebrow{letter-spacing:.55px;font-size:10px}
 }
+
+/* Un solo orden de lectura, con las decisiones al lado en pantallas anchas. */
+.chapter-columns>div,.chapter-columns .choice>div{min-width:0;overflow-wrap:anywhere}
+.chapter-columns .turn-label:first-child{margin-top:5px}
+.chapter-columns .notice:first-child{margin-top:0}
+@media(min-width:780px),(min-width:620px) and (max-height:500px){
+  dialog.cinematic:has(.chapter-columns){width:min(95vw,1050px)}
+  .chapter-columns{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(18px,3vw,42px);padding:0 3.5% 22px;margin-top:-8px}
+  .chapter-columns>div+div{padding-top:10px}
+  .chapter-columns h2{font-size:clamp(28px,3vw,39px)}
+  .chapter-columns .exchange{margin-bottom:0}
+  .chapter:has(.chapter-columns) .cover{height:clamp(118px,24dvh,265px)}
+}
+@media(max-width:600px),(max-height:500px){
+  #dialog.cinematic,#dialog.broadcast{width:100%;max-width:100vw;max-height:100dvh;border:0;border-radius:0;overscroll-behavior:contain}
+  .chapter>.modal-head{inset:10px 10px auto;gap:5px}
+  .chapter .modal-head .tool,.cast-head .tool{width:40px;height:40px}
+  .chapter .modal-head .eyebrow{overflow-wrap:anywhere;letter-spacing:.5px;line-height:1.25}
+  .chapter-body{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .chapter-body .choice,.chapter-body .notice{min-height:46px}
+  .chapter-columns .speech{font-size:14px;line-height:1.4}
+  .chapter-columns .choice strong{font-size:15px}
+  .chapter-columns .turn-label{margin-top:10px}
+  .chapter-columns .effects{line-height:1.45}
+}
+@media(max-height:500px) and (min-width:620px){
+  .chapter:has(.chapter-columns) .cover{height:86px}
+  .chapter-columns{gap:16px;padding-inline:16px}
+  .chapter-columns h2{font-size:24px}
+  .chapter-columns .choice{padding:9px 10px}
+  .chapter-columns .choice strong,.chapter-columns .speech,.chapter-columns p{font-size:13px}
+  .chapter-columns .effects{font-size:12px}
+  .chapter-columns .notice{padding-inline:6px}
+}

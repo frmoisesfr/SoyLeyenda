@@ -522,7 +522,7 @@ test('Las seis conversaciones se guardan y las doce cartas cambian las opciones 
         assert.deepEqual(s,JSON.parse(snapshot))
         s=G.restore(JSON.parse(snapshot))
         assert.deepEqual(s,JSON.parse(snapshot))
-        assert.match(G.story({...s,health:25})[0],/regreso/)
+        assert.deepEqual(G.story({...s,health:25}).slice(2).map(o=>o[1].health),[38,24,28])
         const healthy={...s,health:100}
         const [title,,first]=G.story(healthy)
         assert.equal(title,route.later)
@@ -789,6 +789,7 @@ test('Una marca puede rechazar la oferta y una segunda aceptar la suya sin salta
 test('Las escuderías exigen un resultado adicional por mejora y liquidan la prima y la confianza una vez',()=>{
   for(const seed of [1,5]){
     const s=G.create(seed)
+    s.narrativeFrom=53 // Misma campaña de referencia de 0.10 para aislar las cláusulas.
     assert.equal(G.teamProgress(s),null)
     while(s.phase!=='contract')G.advance(s,0)
     const base=G.proposal(s,0,0),alt=G.proposal(s,0,2)
@@ -829,4 +830,91 @@ test('Los cinco objetivos cuentan los resultados reales y respetan un contrato a
     restored.team=restored.deals[0].team=id
     assert.equal(G.teamProgress(restored).n,[3,2,1,1,3][id])
   })
+})
+
+test('Cuatro debuts y trece situaciones sin reposición, con diálogo y tres respuestas coherentes',()=>{
+  const E=require('./episodes.js'),D=require('./dialogues.js')
+  const starts=new Set(),pool=new Set(),schedules=new Set()
+  for(let seed=0;seed<64;seed++){
+    const s=G.create(seed),titles=new Set(),slots=[]
+    starts.add(G.story(s)[0])
+    for(let i=0;i<52;i++){
+      s.season=1+Math.floor(i/4);s.round=i%4
+      const part=E.pick(s)
+      if(!part)continue
+      assert.equal(G.story(s)[0],part.event[0])
+      assert.deepEqual(D.scene(s),part.lines)
+      assert.equal(part.lines.length,7)
+      assert.equal(new Set(part.event.slice(2).map(([answer])=>answer)).size,3)
+      if(i<2)continue
+      assert(!G.script.threads.some(t=>t.from===i+1||t.to===i+1))
+      slots.push(i)
+      titles.add(part.event[0]);pool.add(part.event[0])
+    }
+    assert.equal(titles.size,13)
+    schedules.add(slots.join(','))
+  }
+  assert.equal(starts.size,4)
+  assert.equal(pool.size,18)
+  assert(schedules.size>50)
+})
+
+test('La recarga conserva pregunta, respuesta y reacción aunque la recuperación devuelva el alta',()=>{
+  const D=require('./dialogues.js'),titles=new Set()
+  for(const seed of [0,1,2,3,4,5,6,7]){
+    const s=G.create(seed)
+    s.health=45
+    const question=G.story(s),lines=D.scene(s)
+    titles.add(question[0])
+    const copy=G.restore(JSON.parse(JSON.stringify(s)))
+    assert.deepEqual(G.story(copy),question)
+    assert.deepEqual(D.scene(copy),lines)
+    G.advance(copy,0)
+    assert(copy.health>=65)
+    assert.equal(copy.message,question[2][0])
+    assert.equal(D.scene(G.restore(copy))[4],lines[4])
+  }
+  assert.equal(titles.size,3)
+})
+
+test('Una campaña de 0.10 conserva la escena pendiente y recibe variantes en las rondas siguientes',()=>{
+  const s=G.create(2)
+  s.introduced=true
+  delete s.narrativeFrom
+  const old=G.restore(s)
+  assert.equal(old.narrativeFrom,2)
+  assert.equal(G.story(old)[0],'El taller de papá')
+  assert.equal(G.story(G.create(2))[0],'El cuaderno de tapas rojas')
+  assert.equal(G.restore(old).narrativeFrom,2)
+  assert.equal(require('./episodes.js').pick(G.challenge('2026-12-17')),null)
+})
+
+test('Las variaciones del debut conservan la memoria del padre, el historial y los mensajes privados',()=>{
+  for(const seed of [1,2,3]){
+    const s=G.create(seed)
+    const label=G.story(s)[2][0]
+    G.advance(s,0)
+    assert.equal(s.message,label)
+    assert(Mobile.timeline(s).messages.some(m=>m.text.includes('reglajes')))
+    runRound(s)
+    assert.equal(s.history[0].decision,label)
+    assert.equal(G.script.intent(s.history[0]),'Aprender con papá')
+    afterDebut(s)
+    const options=Mobile.replySet(s,'mates')
+    Mobile.send(s,'reply',0,'mates')
+    assert(Mobile.timeline(G.restore(JSON.parse(JSON.stringify(s)))).messages.some(m=>m.mine&&m.text===options[0][0]))
+  }
+})
+
+test('La banda sonora sirve ambas pistas AAC por intervalos con tipo de audio',async t=>{
+  const server=makeServer()
+  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
+  t.after(()=>server.close())
+  for(const song of ['batman','rush']){
+    const url='http://127.0.0.1:'+server.address().port+'/assets/'+song+'.m4a'
+    const res=await fetch(url,{headers:{range:'bytes=4-7'}})
+    assert.equal(res.headers.get('content-type'),'audio/mp4')
+    assert.equal(res.status,206)
+    assert.equal(await res.text(),'ftyp')
+  }
 })
