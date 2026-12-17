@@ -6,7 +6,7 @@ Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equi
 
 ## Cuenta de piloto y clasificación
 
-El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está en acceso privado. El modo invitado sigue abierto a todos en GitHub Pages.
+El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está abierto a todos. Puedes consultar la clasificación sin identificarte. Inicia sesión con ChatGPT para registrar tu alias, guardar tu partida privada y publicar tus resultados.
 
 Usa **Entrar o registrarse** para elegir entre llevar una copia de tu partida o entrar directamente. El acceso online usa la identidad de ChatGPT. En tu primer inicio elige un alias público de 3 a 18 caracteres. En otro dispositivo, inicia sesión con la misma cuenta para recuperar la partida. Espera al indicador **En la nube** antes de cambiar de dispositivo.
 

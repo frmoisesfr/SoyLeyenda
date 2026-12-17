@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createHash } = require('node:crypto')
 const Game = require('./engine.js')
-const publicFiles = new Set(['index.html','access.js','cloud.css','cloud.js','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
+const publicFiles = new Set(['index.html','cloud.css','cloud.js','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
   ...fs.readdirSync(path.join(__dirname,'assets')).map(f=>'assets/'+f)])
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript; charset=utf-8',
   '.woff2':'font/woff2','.txt':'text/plain','.svg':'image/svg+xml','.png':'image/png'}

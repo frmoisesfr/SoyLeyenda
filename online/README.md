@@ -13,6 +13,6 @@ El [Worker](service.mjs) se ejecuta detrás del acceso de Sites. La identidad pr
 1. Desde la raíz, ejecuta `node --test engine.test.js online/service.test.mjs` con Node 24 o posterior. Las pruebas utilizan identidades ficticias y SQLite en memoria.
 2. Genera el Worker con `node online/build.mjs dist`. El paquete integra los scripts, la interfaz y el motor de GitHub. Las ilustraciones y fuentes se solicitan a GitHub Pages.
 3. En el proyecto Sites del servidor, usa `dist/server/index.js` como entrada de Worker ESM. Conserva el identificador del proyecto y la declaración D1 con el nombre `DB` en el manifiesto de alojamiento. Incluye las migraciones ordenadas de `dist/drizzle`. Las migraciones ya aplicadas son inmutables.
-4. Publica el Worker y comprueba la base D1, la audiencia, el flujo de identidad y la clasificación. El despliegue de Pages es independiente. El aviso de acceso privado de Pages está en `access.js`; retíralo al habilitar la audiencia pública.
+4. Publica el Worker y comprueba la base D1, la audiencia, el flujo de identidad y la clasificación. El despliegue de Pages es independiente. En la edición pública, ambas clasificaciones deben responder sin sesión y las rutas de perfil, registro, guardado y envío de puntos deben devolver HTTP 401 a visitantes sin identificar.
 
 El servidor local `server.js` sirve los recursos estáticos y conserva por compatibilidad la API anónima en memoria de la versión anterior. Esta API no registra cuentas ni escribe en la clasificación de competición.

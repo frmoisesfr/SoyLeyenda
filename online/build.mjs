@@ -9,7 +9,7 @@ const files={}
 for(const file of ['index.html','app.js','engine.js','icons.js','atmosphere.js','weekend.js','live.js','timing.js','cloud.js','style.css','cinema.css','live.css','cloud.css','marca.svg','favicon.svg']){
   files[file]=await read(file)
 }
-files['index.html']=files['index.html'].replace('  <script defer src="access.js"></script>\n','').replace('<html lang="es">','<html lang="es" data-online="true">')
+files['index.html']=files['index.html'].replace('<html lang="es">','<html lang="es" data-online="true">')
 const source=[files['engine.js'],await read('online/service.mjs'),
   'export default {fetch:service(Game,'+JSON.stringify(files)+')}'].join('\n')
 await mkdir(resolve(out,'server'),{recursive:true})

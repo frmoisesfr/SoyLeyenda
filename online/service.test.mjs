@@ -25,6 +25,23 @@ function sandbox(){
   }
 }
 const pilot=(alias='Rayo')=>({alias,progress:{career:Game.create(40),challenge:null}})
+test('El visitante solo ve la clasificación pública y no puede consultar ni modificar partidas',async()=>{
+  const send=sandbox()
+  await send('owner','register',pilot())
+  await send('owner','score',{alias:'Rayo',day,actions:'000000000000'})
+  for(const path of ['board','board?scope=all']){
+    const data=await send(null,path)
+    assert.equal(data.status,200)
+    assert.equal(data.rows.length,1)
+    assert.deepEqual(Object.keys(data.rows[0]).sort(),['alias','balance','days','mine','place','players','points','wins'])
+    assert.equal(data.rows[0].mine,0)
+  }
+  for(const path of ['me','register','save','score']){
+    const result=await send(null,path,path==='me'?undefined:{...pilot(),version:1,day,actions:'010010010010'})
+    assert.deepEqual(result,{status:401,error:'signin'})
+  }
+  assert.equal((await send('owner','me')).version,1)
+})
 test('Se exige identidad, origen válido y alias único sin distinguir mayúsculas',async()=>{
   const send=sandbox()
   assert.equal((await send(null,'me')).status,401)
