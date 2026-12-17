@@ -1,7 +1,7 @@
 icons.phone='<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/>'
 const Phone=(()=>{
   let device,tab,chat,compose,limit,items,changed
-  const sections=[['messages','Mensajes','message-circle'],['social','Redes','heart'],['news','Noticias','notebook-text']]
+  const sections=[['messages','Mensajes','message-circle'],['social','Redes','heart'],['news','Noticias','notebook-text'],['market','Contratos','handshake']]
   const button=(key,text,cls='',attrs='')=>`<button type="button" class="${cls}" data-phone="${key}" ${attrs}>${text}</button>`
   const badge=n=>n?`<span class="phone-count">${n}</span>`:''
   const stamp=at=>Mobile.day(Math.floor(at/100))
@@ -49,7 +49,8 @@ const Phone=(()=>{
     }).join('')
     const used=Mobile.current(s).reply
     const note=!Mobile.canUse(s)?status():!Mobile.active(s,chat)?'Conversación archivada.':used?'Esta ronda ya has respondido a '+Mobile.people[used.id][0]+'.':''
-    return `<div class="chat-screen">${lines}</div>`+(note?`<p class="phone-note">${html(note)}</p>`:
+    const business=chat.startsWith('team')||chat.startsWith('brand')
+    return `<div class="chat-screen">${lines}</div>`+(business?button('market',icon('handshake',18)+'Ver contratos','older'):'')+(note?`<p class="phone-note">${html(note)}</p>`:
       `<div class="phone-options"><small>Responder · Una conversación por ronda</small>${Mobile.replySet(s,chat).map(([text,delta],i)=>option('reply-'+i,text,delta)).join('')}</div>`)
   }
   function more(list){
@@ -84,14 +85,127 @@ const Phone=(()=>{
         <span class="paper-title">${html(article.title)}${icon('chevron-down',16)}</span></summary>
         ${photo(article.art)}<p>${html(article.text)}</p></details>`).join('')+more(items.news)+'</div>'
   }
+  // Una misma mesa de negociación desde la bandeja, el paddock y las escenas.
+  let selected,confirming,signedTeam,receipt
+  const teamWindow=()=>s.phase==='contract'&&G.age(s)<36
+  const brandWindow=()=>!s.round&&s.sponsor===null&&G.openMarket(s)
+  const marketOpen=()=>teamWindow()||brandWindow()
+  function quote(id,deal){
+    const team=teamWindow()
+    const o=team?G.proposal(s,id,deal):G.brandProposal(s,id,deal)
+    const unit=G.factor(s)
+    const terms=team?money(o.pay)+' por ronda · '+money(o.bonus)+' por podio · Ritmo +'+num(o.pace):
+      money(o.base*unit)+' por salida · Prima '+money(o.bonus*unit)
+    const objective=team?o.goal+' · '+o.need+' de 4 · Prima '+money(o.prize):o.goal
+    return {terms,objective,chance:o.chance}
+  }
+  function progress(target){
+    if(!target)return ''
+    return `<div class="deal-goal"><div><b>${target.goal}</b><strong>${target.n}/${target.need}</strong></div>
+      <progress value="${target.n}" max="${target.need}"></progress>
+      ${target.complete?'Objetivo logrado':G.seasonRaces(s).length===4?'Objetivo incumplido':'En curso'} · Prima ${money(target.prize??target.bonus*G.factor(s))}</div>`
+  }
+  function commitments(){
+    const goal=G.teamProgress(s),brand=G.sponsorProgress(s)
+    const t=G.terms(s.team,s.deal,s.level)
+    return `<div class="market-heading">Temporada ${s.season} · ${G.classes[s.level]}</div>
+      <section class="deal-card"><b>${G.teams[s.team][0]} · ${G.packages[s.deal][0]}</b>
+      <p>${money(t.pay)} por ronda · ${money(t.bonus)} por podio · Ritmo +${num(t.pace)}</p>
+      ${goal?progress(goal):'<small>Sin objetivo adicional de equipo.</small>'}</section>
+      ${brand?`<section class="deal-card"><b>${brand.name} · ${G.brandPackages[s.brandDeal][0]}</b>
+      <p>${money(brand.base*G.factor(s))} por salida</p>${progress(brand)}</section>`:
+      brandWindow()?'':'<div class="deal-card">Sin patrocinio esta temporada.</div>'}`
+  }
+  function market(){
+    if(selected!=null)return negotiation(selected)
+    const team=teamWindow()
+    const intro=team?'Elige la moto de la próxima temporada. Una mejora implica un resultado más para cobrar la prima.':
+      brandWindow()?'Tienes hasta la clasificación de la primera ronda para firmar con una sola marca.':
+      s.phase==='end'?'Tu última temporada queda archivada.':'Al cerrar la cuarta ronda podrás negociar con los equipos. Las marcas vuelven en la primera ronda de cada temporada.'
+    const cards=marketOpen()?(team?G.teams:G.sponsors).map((_,id)=>{
+      const lock=team?G.teamLock(s,id):G.brandLock(s,id)
+      const contact=(team?'team':'brand')+id
+      const answer=(team?s.offers:s.brandOffers)[id]
+      const deal=answer?.accepted?answer.deal:0
+      const o=quote(id,deal)
+      return button('offer-'+id,`<span class="byline">${portrait(contact)}<b>${Mobile.people[contact][0]}</b>${icon(lock?'lock-keyhole':'chevron-right',17)}</span>
+        ${lock?`<span>${lock}</span>`:`<span>${o.terms}</span><strong>${o.objective}</strong>
+        ${answer?`<small>${answer.accepted?'Contraoferta aceptada':'Se mantiene la oferta inicial'}</small>`:''}`}`,
+        'deal-card deal-list',lock?'disabled':'')
+    }).join(''):''
+    return `<div class="market">
+      ${receipt?`<div class="deal-reply" role="status">${icon('check-check',17)} ${receipt}</div>`:''}
+      <div class="deal-cover">${photo(team?'deal':'press')}<div><small>${team?'Temporada '+(s.season+1)+' · '+G.classes[G.nextLevel(s)]:brandWindow()?num(s.fans)+' seguidores':'T'+s.season+' · R'+(s.round+1)}</small>
+        <b>${team?'Ofertas de equipo':brandWindow()?'Patrocinadores':'Mis acuerdos'}</b></div></div>
+      <p>${intro}</p>${cards}${commitments()}
+      ${signedTeam?button('resume','Empezar temporada '+s.season,'primary full'):''}</div>`
+  }
+  function negotiation(id){
+    const team=teamWindow(),contact=(team?'team':'brand')+id
+    const name=Mobile.people[contact][0],list=team?G.packages:G.brandPackages
+    const answer=(team?s.offers:s.brandOffers)[id]
+    const deal=answer?.accepted?answer.deal:0
+    const o=quote(id,deal)
+    const pitch=team?G.teams[id][1]:['«Lo que nos importa es ver esa moto cruzar la meta.»','«Queremos que la grada hable de tu duelo hasta el lunes.»','«En el podio se ve mejor nuestro logo. ¿Te atreves?»'][id]
+    const alternatives=[1,2].map(n=>{
+      const alt=quote(id,n)
+      return button('counter-'+n,`<div class="byline"><b>${list[n][0]}</b><strong>${alt.chance} %</strong></div>
+        <span>${list[n][1]}</span><span>${alt.terms}</span><span>${alt.objective}</span><small>Enviar contraoferta →</small>`,'deal-card deal-list')
+    }).join('')
+    const reaction=answer?.accepted?'«Aceptamos tu propuesta. Solo nos falta tu firma.»':
+      '«No podemos aceptar esos cambios. Mantenemos nuestra oferta inicial.» Ánimo −'+(team?5:2)+'.'
+    return `<div class="market">
+      ${button('market',icon('arrow-left',16)+'Comparar ofertas','market-back')}
+      <div class="byline">${portrait(contact)}<h3>${name}</h3></div>
+      <p>${pitch}</p>
+      ${answer?`<div class="deal-reply" role="status">${list[answer.deal][0]} · ${answer.chance} %<br>${reaction}</div>`:''}
+      <section class="deal-card deal-main"><small>${list[deal][0]} · T${s.season+Number(team)} · ${G.classes[team?G.nextLevel(s):s.level]}</small>
+        <b>${o.terms}</b><strong>${o.objective}</strong>
+        <p>${team?'Cumplir suma 7 de confianza y 3 de prestigio. Fallar resta 8 y 3 respectivamente.':'Cumplir suma 6 de prestigio. Fallar resta 4.'}</p>
+        ${confirming?`<p>${team?'La firma iniciará la próxima temporada con '+name+'.':'Esta temporada correrás en exclusiva con '+name+'.'} No podrás cambiar el contrato.</p>
+          ${button('sign','Confirmar firma '+icon('check',16),'primary full')}${button('cancel','Volver a negociar','older')}`:
+          button('review','Revisar y firmar '+icon('chevron-right',17),'primary full')}
+      </section>
+      ${answer||confirming?'':`<div class="market-heading">Una contraoferta · Probabilidad de aceptación</div>
+      <p>Si la rechazan, pierdes ${team?5:2} de ánimo y conservas la oferta inicial.${team?' Una mejora exige un resultado más.':''}</p>${alternatives}`}
+    </div>`
+  }
+  function negotiate(action,value){
+    const team=teamWindow()
+    const id=action==='offer'?+value:selected
+    if(!marketOpen()||!Number.isInteger(id)||!(team?G.teams:G.sponsors)[id]||
+      (team?G.teamLock(s,id):G.brandLock(s,id)))return
+    if(action==='offer')selected=id
+    else if(action==='counter'){
+      if((team?s.offers:s.brandOffers)[id]||confirming)return
+      if(team)G.bargain(s,id,+value)
+      else G.brandBargain(s,id,+value)
+    }else if(action==='sign'&&confirming){
+      if(team){
+        G.advance(s,id)
+        signedTeam=true
+      }else G.manage(s,'sponsor',id)
+      receipt='Contrato firmado con '+(team?G.teams[id][0]:G.sponsors[id].name)+' · T'+s.season
+      selected=null
+    }else{
+      confirming=action==='review'
+      return
+    }
+    confirming=false
+    if(action!=='offer'){
+      changed=true
+      save()
+      Atmosphere.cue('phone')
+    }
+  }
   function paint(keep=false){
     const scroll=device.querySelector('.phone-scroll')?.scrollTop||0
     const active=document.activeElement?.dataset.phone
     items=Mobile.timeline(s)
-    if((chat||tab!=='messages')&&Mobile.mark(s,chat||tab,items))save()
+    if(tab!=='market'&&(chat||tab!=='messages')&&Mobile.mark(s,chat||tab,items))save()
     const u=Mobile.unread(s,items)
     const label=chat?Mobile.people[chat][0]:sections.find(x=>x[0]===tab)[1]
-    const inside=chat?messages():tab==='messages'?inbox(u):tab==='social'?social():news()
+    const inside=chat?messages():tab==='messages'?inbox(u):tab==='social'?social():tab==='market'?market():news()
     device.innerHTML=`<div class="phone-status"><span>${Mobile.day(Story.number(s))}</span><i></i>
       <span>${icon('zap',13)} ${s.energy}%</span></div>
       <div class="phone-top">${chat?button('back',icon('arrow-left'),'phone-circle','aria-label="Conversaciones"')+portrait(chat):''}
@@ -108,8 +222,9 @@ const Phone=(()=>{
     const key=event.target.closest('[data-phone]')?.dataset.phone
     if(!key)return
     const [action,value]=key.split('-')
-    if(action==='close')return device.close()
-    if(action==='chat'||action==='back')chat=value
+    if(action==='close'||action==='resume')return device.close()
+    if(['offer','counter','review','sign','cancel'].includes(action))negotiate(action,value)
+    else if(action==='chat'||action==='back')chat=value
     else if(action==='read'){
       for(const id of Object.keys(Mobile.people))Mobile.mark(s,id,items)
       save()
@@ -124,6 +239,7 @@ const Phone=(()=>{
       save()
       Atmosphere.cue('phone')
     }else{
+      selected=null;confirming=false
       tab=action;chat=null;compose=false;limit=8
     }
     paint(action==='like'||action==='more')
@@ -133,11 +249,13 @@ const Phone=(()=>{
     device=document.createElement('dialog')
     device.id='mobile'
     device.setAttribute('aria-labelledby','phone-title')
+    selected=null;confirming=signedTeam=false;receipt=''
     tab=section;chat=null;compose=changed=false;limit=8
     device.addEventListener('click',handle)
     const parent=dialog.open
     device.onclose=()=>{
       device.remove()
+      if(signedTeam){navigate('home');return play()}
       render()
       if(parent&&dialog.open){
         if(changed){

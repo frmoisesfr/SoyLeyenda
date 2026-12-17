@@ -43,7 +43,7 @@ function validateSave(value,game){
       if(record.reply!==undefined&&(![0,1].includes(record.reply)||!game.script.threads.some(t=>t.from===i+1)))fail(400,'save')
     }
     if(c.ending!==undefined&&(c.phase!=='end'||!game.endings(c).some(e=>e.id===c.ending)))fail(400,'save')
-    if(!Mobile.valid(c))fail(400,'save')
+    if(!Mobile.valid(c)||!validContracts(c,game))fail(400,'save')
     game.story(c)
     game.standings(c)
     game.promotion(c)
@@ -56,6 +56,30 @@ function validateSave(value,game){
     try{for(const n of d.actions)game.advance(challenge,n)}catch{fail(400,'save')}
   }
   return {career:c,challenge}
+}
+
+function validContracts(c,game){
+  function offers(map={},brand,season){
+    if(!map||Array.isArray(map)||typeof map!=='object')return false
+    return Object.entries(map).every(([key,v])=>{
+      if(!(brand?/^[0-2]$/:/^[0-4]$/).test(key)||!v||![1,2].includes(v.deal)||
+         !Number.isInteger(v.chance)||v.chance<10||v.chance>95||
+         (brand&&![5,24,34].includes(v.at)))return false
+      const roll=game.roll({seed:c.seed,season,round:brand?0:3},(brand?60:50)+Number(key))
+      return v.accepted===(roll*100<v.chance)
+    })
+  }
+  const packageId=id=>id===undefined||[0,1,2].includes(id)
+  const validBrand=x=>(x.sponsor==null||[0,1,2].includes(x.sponsor))&&packageId(x.brandDeal)&&
+    (x.brandAt===undefined||[8,27,37].includes(x.brandAt))
+  if(!offers(c.offers,false,c.season)||!offers(c.brandOffers,true,c.season)||
+     !validBrand(c)||!packageId(c.deal)||!Number.isInteger(c.team)||!game.teams[c.team])return false
+  const signed=c.brandOffers?.[c.sponsor]
+  if((c.brandDeal??0)!==(signed?.accepted?signed.deal:0))return false
+  if(c.deals.some(d=>d.objective!==undefined&&d.objective!==true))return false
+  return c.history.every(r=>validBrand(r)&&packageId(r.deal)&&offers(r.brandOffers,true,r.season)&&
+    offers(r.teamOffers,false,r.season)&&(r.teamCount===undefined||Number.isInteger(r.teamCount)&&r.teamCount>=0&&r.teamCount<=4)&&
+    (r.teamMet===undefined||typeof r.teamMet==='boolean'))
 }
 async function bodyOf(req){
   if(!req.headers.get('content-type')?.startsWith('application/json'))fail(415,'json')

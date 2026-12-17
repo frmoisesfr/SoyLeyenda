@@ -240,3 +240,38 @@ test('El móvil se sincroniza con el perfil privado y rechaza mensajes o reaccio
   }
   assert.deepEqual((await send('private','me')).progress.career.mobile,s.mobile)
 })
+
+test('La nube guarda ofertas, respuestas y objetivos privados en 52 rondas y descarta términos inválidos',async()=>{
+  const send=sandbox(),a=pilot(),s=a.progress.career
+  let {version}=await send('market','register',a)
+  const save=async()=>{
+    const result=await send('market','save',{...a,version})
+    assert.equal(result.status,200)
+    version=result.version
+  }
+  Game.brandBargain(s,0,2)
+  await save()
+  for(const bad of [{accepted:!s.brandOffers[0].accepted},{chance:999},{deal:0},{at:30}]){
+    const altered=structuredClone(a)
+    Object.assign(altered.progress.career.brandOffers[0],bad)
+    assert.equal((await send('market','save',{...altered,version})).status,400)
+  }
+  assert.deepEqual((await send('market','me')).progress.career.brandOffers,s.brandOffers)
+  while(s.phase!=='end'){
+    if(!s.round&&s.phase==='event'){
+      if(!s.brandOffers[0])Game.brandBargain(s,0,1)
+      Game.manage(s,'sponsor',0)
+    }
+    if(s.phase==='contract'){
+      Game.bargain(s,2,2)
+      await save()
+      Game.advance(s,2)
+    }else Game.advance(s,0)
+  }
+  await save()
+  const restored=(await send('market','me')).progress.career
+  assert.equal(restored.history.length,52)
+  assert.deepEqual(restored.deals,s.deals)
+  assert.deepEqual(restored.history,s.history.map(r=>JSON.parse(JSON.stringify(r))))
+  assert(!JSON.stringify(await send(null,'board')).includes('brandOffers'))
+})

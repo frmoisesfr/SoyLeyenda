@@ -113,7 +113,7 @@ function managementBar(){
   const item=(id,ic,label,value,color)=>btn(id,icon(ic,21)+'<span><small>'+label+'</small><strong>'+value+'</strong></span>'+icon('chevron-right',16),'quick '+color)
   return `<div class="strip">
     ${item('budget','wallet','Presupuesto',money(s.cash),'mint')}
-    ${item('sponsors','handshake','Patrocinio',target?target.name+' · '+target.n+'/'+target.need:!s.round&&G.openMarket(s)?'Ver ofertas':'Sin contrato','amber')}
+    ${item('sponsors','handshake','Contratos',s.phase==='contract'?'Ver equipos':target?target.name+' · '+target.n+'/'+target.need:!s.round&&G.openMarket(s)?'Ver ofertas':'Sin contrato','amber')}
     ${item('rival','flame','Rival · '+record.wins+'–'+record.losses,G.rival(s),'orange')}
     ${item('paddock','wrench','Escudería',G.teams[s.team][0],'blue')}</div>`
 }
@@ -129,8 +129,10 @@ function objectives(){
     `<span class="${met?'met':''}">${icon(met?'circle-check':'circle-dot',15)}${label==='Puesto'?(target===1?'Campeón':'Top '+target)+(remaining<4?' · '+value+'.º':''):label+' '+value+'/'+target}</span>`).join('')}</div>${hint?'<small>'+hint+'</small>':''}</div>`
 }
 function summaryDeal(){
+  const goal=G.teamProgress(s)
   const {pay,bonus,pace}=G.terms(s.team,s.deal,s.level)
-  return `<p>${G.teams[s.team][1]}</p><div class="finance"><span>Sueldo por ronda <b>${money(pay)}</b></span><span>Prima por podio <b>${money(bonus)}</b></span><span>Ritmo de la moto <b>+${num(pace)}</b></span></div>`
+  return `<p>${G.teams[s.team][1]}</p>
+    ${goal?'<p>Objetivo · '+goal.goal+' · '+goal.n+'/'+goal.need+' · Prima '+money(goal.prize)+'</p>':''}<div class="finance"><span>Sueldo por ronda <b>${money(pay)}</b></span><span>Prima por podio <b>${money(bonus)}</b></span><span>Ritmo de la moto <b>+${num(pace)}</b></span></div>`
 }
 function personal(){
   if(daily||G.age(s)<18)return ''
@@ -156,7 +158,7 @@ function paddock(){
     <section class="panel">${title('motorbike',G.teams[s.team][0],'<b class="tag">'+G.packages[s.deal][0]+'</b>')}
       ${summaryDeal()}${stat('prestige','star','#ffbb48')}${objectives()}
       <p>Al acabar la temporada puedes negociar una sola mejora con cada equipo. El prestigio sube al ganar duelos y cumplir patrocinios. Las fábricas Imperio GP y Atlas Corse reciben solicitudes desde Moto3.</p>
-      ${s.phase==='contract'?btn('continue','Negociar contratos','primary'):''}
+      ${btn('phone-market',icon('phone',17)+'Contratos en el móvil','primary')}
     </section>${personal()}
     ${s.deals.length?'<section class="panel">'+title('handshake','Contratos firmados')+s.deals.slice().reverse().map(d=>`<div class="record"><b>T${d.season}</b><div>${G.teams[d.team][0]} · ${G.classes[d.level]}<br><small>${G.packages[d.deal][0]} · ${money(G.terms(d.team,d.deal,d.level).pay)} por ronda</small></div></div>`).join('')+'</section>':''}
     <section class="panel ledger">${title('history','Movimientos')}
@@ -179,16 +181,7 @@ function budget(){
     ${backToGame()}`,'Presupuesto · '+money(s.cash),'pit')
 }
 function sponsors(){
-  const unit=G.factor(s),target=G.sponsorProgress(s)
-  const can=G.openMarket(s)&&!s.round
-  modal('Patrocinadores',`<p>${target?'Contrato exclusivo hasta el final de la temporada.':can?'Firma con una marca para las cuatro rondas. Obtienes un fijo por salida y una prima al cumplir el objetivo.':'El mercado volverá a abrir en la primera ronda de la próxima temporada.'}</p>
-    ${G.sponsors.map((v,i)=>{
-      const detail=money(v.base*unit)+' por salida · Prima '+money(v.bonus*unit)+'<br>'+v.goal
-      if(target)return s.sponsor===i?`<h3>${v.name}</h3><p>${detail} · ${target.n}/${target.need}</p>`:''
-      const locked=s.fans<v.min*unit
-      return option('sponsor-'+i,v.name,detail+(locked?'<br>Requiere '+num(v.min*unit)+' seguidores.':''),!can||locked)
-    }).join('')}
-    <p class="note">Cumplir da 6 de prestigio. Incumplir resta 4. Si no firmas, conservas tu prestigio.</p>${backToGame()}`,'Paddock · '+num(s.fans)+' seguidores','press')
+  Phone.open('market')
 }
 const rating=n=>n.toLocaleString('es-ES',{maximumFractionDigits:1,minimumFractionDigits:1})
 function reportCard(report){
@@ -223,27 +216,8 @@ function contracts(){
     <p>${info.up?`Tu representante te pasa el teléfono. «${html(s.name)}, hay sitio para ti en ${next}. ¿Con quién quieres dar el salto?»`:s.level===5?'El jefe de equipo cierra la puerta. «Hablemos de la próxima temporada antes de que llegue la prensa».':'Tu representante abre la carpeta de ofertas. «Tenemos otra temporada para conseguir la plaza. Miremos qué nos falta antes de firmar».'}</p>
     <p>${info.pos}.ª posición · ${info.pts} pts · Prestigio ${s.prestige} · Confianza ${s.rapport}</p>
     ${objectives()}
-    <p>${!info.up&&s.level<5?'Faltó cumplir los objetivos sin marcar. ':''}${s.level===4&&!info.up?'En Moto2, una moto rápida y los test de telemetría ayudan a recortar la distancia con Moretti. ':''}Elige una oferta para ver las condiciones y negociar.</p>
-    ${G.teams.map(([name],i)=>{
-      const lock=G.teamLock(s,i)
-      const offer=G.proposal(s,i,s.offers[i]?.accepted?s.offers[i].deal:0)
-      return option('talk-'+i,name,lock||money(offer.pay)+' por ronda · Ritmo +'+num(offer.pace)+(s.offers[i]?.accepted?' · Acuerdo mejorado':''),!!lock)
-    }).join('')}`,'Mercado · Temporada '+(s.season+1),'deal')
-}
-function negotiate(id){
-  const proposal=s.offers[id],deal=proposal?.accepted?proposal.deal:0
-  const offer=G.proposal(s,id,deal)
-  modal(G.teams[id][0],`<p>${G.teams[id][1]}</p><h3>${G.packages[deal][0]}</h3>
-    <p>${money(offer.pay)} por ronda · ${money(offer.bonus)} por podio · Ritmo +${num(offer.pace)}</p>
-    ${btn('pick'+id,'Firmar contrato '+icon('check',18),'primary full')}
-    ${proposal?'<p>'+(proposal.accepted?'Han aceptado tu contraoferta.':'No han aceptado. Pierdes 5 de ánimo y mantienes la oferta base.')+'</p>':
-      `<p>Puedes hacer una contraoferta. Si la rechazan, pierdes 5 de ánimo y conservas la oferta base.</p>
-      ${[1,2].map(n=>{
-        const alt=G.proposal(s,id,n)
-        return option('ask-'+id+'-'+n,G.packages[n][0]+' · '+alt.chance+' % de aceptación',
-          G.packages[n][1]+'<br>'+money(alt.pay)+' por ronda · '+money(alt.bonus)+' por podio · Ritmo +'+num(alt.pace))
-      }).join('')}`}
-    ${btn('continue',icon('arrow-left',17)+'Comparar equipos','secondary full')}`,'Negociación · '+G.classes[G.nextLevel(s)],'deal')
+    <p>${!info.up&&s.level<5?'Faltó cumplir los objetivos sin marcar. ':''}${s.level===4&&!info.up?'En Moto2, una moto rápida y los test de telemetría ayudan a recortar la distancia con Moretti. ':''}Abre Contratos para comparar las ofertas y elegir tu próxima moto.</p>
+    ${btn('phone-market',icon('phone',18)+'Negociar en el móvil','primary full')}`,'Mercado · Temporada '+(s.season+1),'deal')
 }
 
 function home(){
@@ -362,6 +336,7 @@ function play(){
     <p>${chronicle(r)}</p><div class="session-facts">${circuit}<span>+${r.points} pts</span><span>${r.rank}.º en ${category()}</span></div>
     <div class="effects">${effects(r.change)}</div>
     ${r.duel?`<p>Duelo ${r.duel.won?'ganado':'perdido'} · ${r.duel.name} terminó ${r.duel.other}.º<br>Balance de ronda · ${signed(r.net)} · Saldo ${money(r.cash)}
+    ${r.teamMet===undefined?'':'<br>Objetivo de equipo '+(r.teamMet?'cumplido':'incumplido')}
     ${r.sponsorMet===undefined?'':'<br>Objetivo de patrocinio '+(r.sponsorMet?'cumplido':'incumplido')}</p>`:''}
     ${objectives()}${raceLog(r)}${Live.report(r)}${reportCard(r.report)}
     ${r.order.slice(0,3).map((id,i)=>`<div class="record"><b>${i+1}º</b>${html(G.standings(s).find(t=>t.id===id).name)}</div>`).join('')}
@@ -390,7 +365,7 @@ function edit(){
 function help(){
   modal('Cómo jugar',`<p>Empiezas a los 12 años en MotoMini. Personaliza tu estilo antes de tomar tu primera decisión.</p>
     <h3>1 · Prepara la ronda</h3><p>Elige cómo pasar el tiempo fuera de pista. Una familia unida ayuda a recuperar fuerzas. La confianza del equipo y los seguidores abren contratos.</p>
-    <h3>Paddock</h3><p>Firma un patrocinio antes de la primera salida de cada temporada. Invierte en la moto o en recuperación y decide cómo tratar al rival. En la segunda ronda a partir de los 18 años también decides sobre tu vida sentimental. El reto diario mantiene sus reglas independientes.</p>
+    <h3>Paddock</h3><p>Abre Mi móvil → Contratos para negociar un patrocinio antes de confirmar la primera clasificación. Al acabar la temporada negocia con las escuderías. Puedes enviar una contraoferta por entidad y consultar tu progreso en el móvil. Invierte en la moto o en recuperación y decide cómo tratar al rival. En la segunda ronda a partir de los 18 años también decides sobre tu vida sentimental. El reto diario mantiene sus reglas independientes.</p>
     <h3>Fin de semana</h3><p>El viernes pruebas el reglaje. El sábado eliges cuánto arriesgar en clasificación. Antes de clasificar aún puedes ajustar tu preparación. El domingo tomas tres decisiones, en la salida, a mitad de carrera y en la última vuelta. Cada una modifica la posición, la energía y el agarre. Sin goma pierdes ritmo y sube el riesgo. La ventaja de la parrilla disminuye con cada tramo.</p>
     <h3>Carrera en directo</h3><p>El mapa indica los puestos de los doce pilotos. Tu marcador es naranja. Grupo ampliado separa las etiquetas para leer los puestos. Púlsalo para ver las distancias a escala real. Toca un nombre para seguirlo. La tabla muestra los segundos respecto al líder y las flechas señalan cambios de posición. Puedes pausar, cambiar la velocidad o saltar hasta el final del tramo. Abre la crónica para repasar los adelantamientos. Cerrar el mapa guarda el directo.</p>
     <h3>2 · Elige el ritmo</h3><p>La especialidad de cada pista pesa el triple. La forma física, el ánimo y la moto afectan al ritmo. Con lluvia o fatiga es más fácil caer. Por debajo de 65 de salud debes recuperarte antes de correr.</p>
@@ -472,11 +447,11 @@ document.addEventListener('click',e=>{
     returnToPlay=cmd==='during'
     return panels[returnToPlay?id:cmd]()
   }
-  if(['sponsor','upgrade','stance'].includes(cmd)){
+  if(['upgrade','stance'].includes(cmd)){
     G.manage(s,cmd,+id)
     save();render()
     if(returnToPlay)play()
-    else{dialog.close();toast({sponsor:'Patrocinio firmado',upgrade:'Inversión realizada',stance:'Postura actualizada'}[cmd])}
+    else{dialog.close();toast({upgrade:'Inversión realizada',stance:'Postura actualizada'}[cmd])}
     return
   }
   if(cmd==='phone')return Phone.open(id)
@@ -488,11 +463,6 @@ document.addEventListener('click',e=>{
     render()
     Atmosphere.cue('end')
     return Narrator.finale()
-  }
-  if(cmd==='talk')return negotiate(+id)
-  if(cmd==='ask'){
-    G.bargain(s,+id,+n)
-    save();render();return negotiate(+id)
   }
   if(a.startsWith('pick')){
     const phase=s.phase

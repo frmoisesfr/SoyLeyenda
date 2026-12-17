@@ -138,6 +138,7 @@ const Mobile=(()=>{
       const id=r?.team??s.team,team='team'+id,teamName=game.teams[id][0]
       const level=r?.level??s.level,category=game.classes[level]
       const sponsor=r?r.sponsor:s.sponsor
+      const brand=sponsor==null?null:game.brandTerms(sponsor,r?r.brandDeal:s.brandDeal)
       const w=r?r.week:s.week,decision=r?r.decision:s.message
       const track=r?.track||game.track(s)[0]
       const state=s.mobile?.rounds?.[n]||{}
@@ -148,7 +149,7 @@ const Mobile=(()=>{
         msg(1,'dad','¿Funciona esto, '+name.split(/\s+/)[0]+'? He puesto tu dorsal de fondo. Cuando estés en el box, mándame una señal.')
         msg(2,'mates','¡Ya estás en el grupo de la curva dos! Santi se ha pintado el '+tag+' en el brazo. Con rotulador permanente.')
         msg(3,team,'Bienvenido al box de '+teamName+'. Soy Berto. El caballete está listo. ¿Cómo llevas los nervios?')
-        msg(4,'brand0','Somos Brújula. Buscamos a alguien que termine tres carreras. Si te interesa, revisa la propuesta en Patrocinios.')
+        msg(4,'brand0','Somos Brújula. Buscamos a alguien que termine tres carreras. En Contratos puedes revisar nuestra oferta o proponernos otras condiciones.')
         article(1,'Cantera','El '+tag+' debuta en Valencia',name+' da el salto a MotoMini 160 con '+teamName+'. La primera cita pondrá a prueba la trazada de la nueva promesa de doce años.','grid')
       }else{
         msg(1,round%2?'mates':'dad',round%2?mates[(season+round)%4]:family[(season+round)%4])
@@ -188,11 +189,18 @@ const Mobile=(()=>{
         const life=s.lifeLog.find(x=>x.season===season)
         if(life)msg(7,'sis',life.ended?'Me he enterado de la ruptura. ¿Quieres que pase a buscarte?':life.person?'¿Qué tal con '+life.person+'? Aquí hay una silla más si queréis venir a cenar.':'Tenemos una noche libre. ¿Nos escapamos a cenar en familia?')
       }
-      if(round===0&&sponsor!=null){
-        const brand=game.sponsors[sponsor]
-        msg(9,'brand'+sponsor,'¡Contrato firmado con '+brand.name+'! Este año tu objetivo es '+brand.goal.toLowerCase()+'. Te escribiremos después de cada prueba.')
-        feed(9,'@'+brand.name.replaceAll(' ',''),'¡Bienvenido al equipo, '+tag+'! Nos vemos en '+category+'.','deal','Ese dorsal ya tiene una historia.')
-        article(9,'Patrocinios',brand.name+' apuesta por '+name,'La marca acompañará al piloto de '+teamName+' durante las cuatro pruebas de esta temporada. Su objetivo deportivo es '+brand.goal.toLowerCase()+'.','deal')
+      if(round===0){
+        if(n>1)msg(4,'brand0','Volvemos a tener presupuesto para tu dorsal. ¿Hablamos de las condiciones antes de la clasificación?')
+        for(const [key,o] of Object.entries((r?r.brandOffers:s.brandOffers)||{})){
+          msg(o.at,'brand'+key,'Me interesa el acuerdo «'+game.brandPackages[o.deal][0]+'». ¿Os encaja?',true)
+          msg(o.at+1,'brand'+key,o.accepted?'He hablado con dirección. Aceptamos tu propuesta. Solo falta la firma.':'Lo siento, no nos dan margen. Sigue en pie la oferta inicial.')
+        }
+      }
+      if(round===0&&brand){
+        const signedAt=(r?r.brandAt:s.brandAt)||9
+        msg(signedAt,'brand'+sponsor,'¡Contrato firmado con '+brand.name+'! Este año tu objetivo es '+brand.goal.toLowerCase()+'. Te escribiremos después de cada prueba.')
+        feed(signedAt,'@'+brand.name.replaceAll(' ',''),'¡Bienvenido al equipo, '+tag+'! Nos vemos en '+category+'.','deal','Ese dorsal ya tiene una historia.')
+        article(signedAt,'Patrocinios',brand.name+' apuesta por '+name,'La marca acompañará al piloto de '+teamName+' durante las cuatro pruebas de esta temporada. Su objetivo deportivo es '+brand.goal.toLowerCase()+'.','deal')
       }
       if(decision){
         if(r?.scene?.recovery||!r&&s.scene?.recovery)msg(20,'coach','Recuperarse también es entrenar. He marcado un hueco para hablar cuando salgas de la revisión.')
@@ -233,8 +241,18 @@ const Mobile=(()=>{
         feed(71,'@GradaNaranja',result+' · '+track+' · '+tag+'. '+story,media,r.crash||r.skip?'Tómate tu tiempo. Te esperamos.':r.pos===1?'¡Esa vuelta de honor es nuestra!':gain>0?'¡Qué remontada desde la salida!':'Ya estamos mirando billetes para la siguiente.',(r.change?.fans||0)+15)
         msg(72,r.crash||r.skip?'dad':'mates',r.crash?'Da igual la moto. En cuanto puedas, llámame.':r.skip?'Te acompaño a la próxima revisión. Dime la hora.':r.pos===1?'¡Hemos perdido la voz! ¿Has visto la pancarta en la vuelta de honor?':r.pos<=3?'¡Al podio! El bar entero se ha puesto de pie.':gain>0?'Hemos contado cada adelantamiento desde el sofá. '+gain+' puestos ganados.':'Te vimos cruzar la meta en P'+r.pos+'. Te mandamos el vídeo al grupo.')
         if(r.duel&&!r.skip&&!r.crash&&r.duel.name==='Nico Weber')msg(73,'nico',r.duel.won?'Esta vez me has ganado. Quiero ver tu última frenada.':'Hoy he quedado delante. La próxima me toca defender la posición.')
-        if(sponsor!=null){
-          const brand=game.sponsors[sponsor]
+        if(r.teamCount!==undefined){
+          const target=game.teamGoal(id,r.deal,level)
+          msg(77,team,target.goal+' · '+r.teamCount+'/'+target.need+'. '+(r.teamMet===true?'Has cumplido tu parte. La prima ya está en tu cuenta.':r.teamMet===false?'Nos quedamos cortos. Esto pesará cuando nos sentemos a negociar.':r.teamCount>=target.need?'Ya tenemos el objetivo. Cobramos al cierre.':'Repasamos los datos en el box.'))
+        }
+        if(round===3){
+          if(n===current&&s.phase==='contract'||n<current&&s.deals.some(d=>d.season===season+1&&d.objective))msg(86,team,'Han llegado las propuestas para la próxima temporada. Abre Contratos para comparar las motos antes de firmar.')
+          for(const [key,o] of Object.entries(r.teamOffers||(n===current?s.offers:null)||{})){
+            msg(87,'team'+key,'Os propongo «'+game.packages[o.deal][0]+'». Estoy dispuesto a asumir el objetivo extra.',true)
+            msg(88,'team'+key,o.accepted?'Trato hecho si firmas. Contamos contigo para ese resultado extra.':'El presupuesto está cerrado. Podemos mantener las condiciones iniciales.')
+          }
+        }
+        if(brand){
           const progress=s.history.slice(0,n).filter(x=>x.season===season&&[x.pos>0,x.duel?.won,x.pos>0&&x.pos<=3][sponsor]).length
           msg(74,'brand'+sponsor,r.sponsorMet===true?'¡Objetivo cumplido! La prima de '+brand.name+' ya está en tu balance.':r.sponsorMet===false?'Cerramos el año sin alcanzar el objetivo. Revisemos la próxima campaña.':brand.goal+' · '+progress+' de '+brand.need+'. '+(r.crash||r.skip?'Lo primero es recuperarte.':'Seguimos contigo.'))
         }

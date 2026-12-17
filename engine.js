@@ -197,7 +197,7 @@ const Game = (() => {
   function defaults(level){
     return {cash:1200*scale(level),sponsor:null,upgrade:null,stance:0,tension:25,
       partner:null,love:0,cohabit:false,breakups:0,lifeLog:[],deals:[],offers:{},deal:0,
-      payments:[],duels:{},prestige:30}
+      payments:[],duels:{},prestige:30,brandOffers:{},brandDeal:0}
   }
   function needsProfile(p){
     if(p.daily||p.introduced===true||p.phase!=='event'||p.actions.length||p.history.length||
@@ -222,8 +222,37 @@ const Game = (() => {
     s.cash+=amount
     s.payments.push({season:s.season,round:s.round,label,amount})
   }
+  const brandPackages=[
+    ['Base','Fijo por salida y prima por objetivo.'],
+    ['Más fijo','40 % más por salida a cambio de la mitad de la prima.'],
+    ['Prima por rendimiento','75 % más de prima a cambio de un 25 % menos por salida y un resultado más.']
+  ]
+  function brandTerms(id,deal=0){
+    const v=sponsors[id]
+    const extra=deal===2
+    return {...v,base:Math.round(v.base*[1,1.4,.75][deal]),bonus:Math.round(v.bonus*[1,.5,1.75][deal]),
+      need:v.need+Number(extra),goal:extra?['Terminar cuatro carreras','Ganar tres duelos','Lograr tres podios'][id]:v.goal}
+  }
+  function brandLock(s,id){
+    const min=sponsors[id].min*factor(s)
+    return s.fans<min?'Requiere '+min.toLocaleString('es-ES')+' seguidores.':''
+  }
+  function brandProposal(s,id,deal){
+    const reach=Math.min(25,s.fans/(factor(s)*40))
+    const chance=clamp(Math.round(32+reach+s.prestige*.45-id*6+(deal===2?14:0)),10,95)
+    return {...brandTerms(id,deal),chance:deal?chance:100}
+  }
+  function brandBargain(s,id,deal){
+    if(!openMarket(s)||s.round||s.sponsor!==null||!Number.isInteger(id)||!sponsors[id]||
+      ![1,2].includes(deal)||brandLock(s,id)||s.brandOffers[id])throw Error('Contraoferta no disponible')
+    const {chance}=brandProposal(s,id,deal)
+    const accepted=roll(s,60+id)*100<chance
+    s.brandOffers[id]={deal,accepted,chance,at:brandTime(s)}
+    if(!accepted)apply(s,{mood:-2})
+  }
+  const brandTime=s=>s.phase==='qualifying'?34:s.phase==='practice'?24:5
   function sponsorProgress(s){
-    const target=sponsors[s.sponsor]
+    const target=s.sponsor==null?null:brandTerms(s.sponsor,s.brandDeal)
     if(!target)return null
     const n=seasonRaces(s).filter(r=>[r.pos>0,r.duel?.won,r.pos>0&&r.pos<=3][s.sponsor]).length
     return {...target,n,complete:n>=target.need}
@@ -231,9 +260,10 @@ const Game = (() => {
   function manage(s,action,id){
     if(!openMarket(s)||!Number.isInteger(id)||id<0||id>2)throw Error('Gestión cerrada')
     if(action==='sponsor'){
-      const offer=sponsors[id]
-      if(s.sponsor!==null||s.round||s.fans<offer.min*factor(s))throw Error('Patrocinio no disponible')
+      if(s.sponsor!==null||s.round||brandLock(s,id))throw Error('Patrocinio no disponible')
       s.sponsor=id
+      s.brandDeal=s.brandOffers[id]?.accepted?s.brandOffers[id].deal:0
+      s.brandAt=brandTime(s)+3
     }else if(action==='upgrade'){
       if(s.upgrade!==null)throw Error('Ya has invertido esta ronda')
       const item=upgrades[id]
@@ -323,19 +353,32 @@ const Game = (() => {
     return {pay:Math.round(salary*[1,1.6,.6][deal])*unit,bonus:deal===1?0:[150,250,120,350,240][team]*unit,
       pace:[0,3,0,4,2][team]+(deal===2?1.5:0)}
   }
+  // El objetivo se fija al firmar. Los contratos anteriores y el del debut quedan exentos.
+  function teamGoal(team,deal,level){
+    const need=[3,2,2,2,3][team]+Number(deal!==0)
+    const goal=['Terminar carreras','Acabar en el top 5','Ganar duelos','Subir al podio','Acabar en el top 6'][team]
+    return {goal,need,prize:([250,480,350,750,550][team]+(deal?200:0))*scale(level)}
+  }
+  function teamProgress(s){
+    if(!s.deals.some(d=>d.season===s.season&&d.objective))return null
+    const target=teamGoal(s.team,s.deal,s.level)
+    const n=seasonRaces(s).filter(r=>r.pos>0&&[true,r.pos<=5,r.duel?.won,r.pos<=3,r.pos<=6][s.team]).length
+    return {...target,n,complete:n>=target.need}
+  }
   function proposal(s,team,deal){
     const chance=clamp(Math.round(12+s.prestige*.36+s.rapport*.31+(4-rank(s))*4-(team>=3?12:0)-(deal===2?6:0)),10,95)
-    return {...terms(team,deal,nextLevel(s)),chance:deal?chance:100}
+    const level=nextLevel(s)
+    return {...terms(team,deal,level),...teamGoal(team,deal,level),chance:deal?chance:100}
   }
   function bargain(s,id,deal){
-    if(s.phase!=='contract'||!teams[id]||![1,2].includes(deal)||teamLock(s,id)||s.offers[id])throw Error('Contraoferta no disponible')
+    if(s.daily||age(s)>=36||s.phase!=='contract'||!Number.isInteger(id)||!teams[id]||![1,2].includes(deal)||teamLock(s,id)||s.offers[id])throw Error('Contraoferta no disponible')
     const {chance}=proposal(s,id,deal)
     const accepted=roll(s,50+id)*100<chance
     s.offers[id]={deal,accepted,chance}
     if(!accepted)apply(s,{mood:-5})
   }
   function sign(s,id){
-    if(!teams[id]||teamLock(s,id))throw Error('Sin oferta')
+    if(s.daily||age(s)>=36||!teams[id]||teamLock(s,id))throw Error('Sin oferta')
     const up=qualifies(s)
     const previous=rivalId(s)
     if(up)s.level++
@@ -343,9 +386,13 @@ const Game = (() => {
     s.team=id
     s.deal=s.offers[id]?.accepted?s.offers[id].deal:0
     s.season++
-    s.deals.push({season:s.season,team:id,deal:s.deal,level:s.level})
+    s.deals.push({season:s.season,team:id,deal:s.deal,level:s.level,objective:true})
+    if(s.history.length&&Object.keys(s.offers).length)s.history.at(-1).teamOffers=s.offers
     s.offers={}
     s.sponsor=null
+    s.brandOffers={}
+    s.brandDeal=0
+    delete s.brandAt
     s.round=0
     for(const k of stats)apply(s,{[k]:age(s)>30?-4:up?3:0})
     apply(s,{health:45,energy:35,mood:6,rapport:-5})
@@ -362,6 +409,11 @@ const Game = (() => {
     r.duel={name:rival(s),other,won,stance:s.stance}
     r.upgrade=s.upgrade
     r.sponsor=s.sponsor
+    if(!s.round){
+      if(s.brandAt)r.brandAt=s.brandAt
+      if(Object.keys(s.brandOffers).length)r.brandOffers=s.brandOffers
+    }
+    if(s.brandDeal)r.brandDeal=s.brandDeal
     r.deal=s.deal
     if(!r.skip){
       const clash=s.stance===2
@@ -380,6 +432,16 @@ const Game = (() => {
         if(target.complete)moveCash(s,'Objetivo · '+target.name,target.bonus*unit)
         const d=apply(s,{prestige:target.complete?6:-4})
         r.change.prestige=(r.change.prestige||0)+(d.prestige||0)
+      }
+    }
+    const goal=teamProgress(s)
+    if(goal){
+      r.teamCount=goal.n
+      if(s.round===3){
+        r.teamMet=goal.complete
+        if(goal.complete)moveCash(s,'Objetivo · '+teams[s.team][0],goal.prize)
+        const d=apply(s,goal.complete?{rapport:7,prestige:3}:{rapport:-8,prestige:-3})
+        for(const [k,v] of Object.entries(d))r.change[k]=(r.change[k]||0)+v
       }
     }
     const cost=(r.crash?850:300)*unit
@@ -694,6 +756,7 @@ const Game = (() => {
   }
   return {script,endings,seal,needsProfile,practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,tactics,track,dates,changes,advance,
     restore,manage,relationship,proposal,bargain,teamLock,terms,nextLevel,packages,stances,rival,duelRecord,sponsors,sponsorProgress,upgrades,factor,promotion,openMarket,performance,
+    brandPackages,brandLock,brandTerms,brandProposal,brandBargain,teamProgress,teamGoal,
     standings,seasonRaces,rank,targets,qualifies,premium,risk,legacy,challenge,replay}
 })()
 if(typeof module!=='undefined')module.exports=Game

@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.9
+# Soy Leyenda · 0.10
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -35,6 +35,51 @@ El guardado online se agrupa durante 550 ms tras una acción y hasta siete segun
 ### Competición entre jugadores
 
 El reto diario tiene cuatro carreras rápidas y una semilla común según la fecha UTC. El jugador decide si publica. La API calcula puntos, victorias y equilibrio personal al reproducir las doce acciones con el mismo motor. Cada cuenta puede publicar una vez por día UTC. En la pestaña histórica se suman los resultados publicados. Desempatan las victorias, luego el equilibrio y, por último, el alias. Se muestran los 50 primeros y el puesto propio. Las campañas privadas no aportan puntos a estas clasificaciones. La competición es asíncrona.
+
+## Contratos en el móvil · Versión 0.10
+
+En **Mi móvil → Contratos** puedes comparar ofertas y consultar los compromisos de la temporada. También puedes entrar desde **Contratos** en Inicio, el Paddock, las conversaciones con marcas y equipos o las escenas de preparación y cierre. Abrir la aplicación no avanza el tiempo. Al cerrarla vuelves a la escena pendiente. La firma de equipo inicia la temporada siguiente.
+
+[Ofertas de marcas](marcas-0.10.jpg) · [Negociación](negociacion-0.10.jpg) · [Escuderías](equipos-0.10.jpg) · [Seguimiento](objetivos-0.10.jpg)
+
+### Del primer mensaje a la firma
+
+1. **Comparar**. En la primera ronda puedes elegir una marca hasta confirmar la clasificación, incluido el momento previo a una baja médica. Si corres sin firmar, la próxima oportunidad llega en la temporada siguiente. Tras cerrar la cuarta ronda, salvo en la retirada, debes elegir una escudería. Los importes de equipo corresponden a la categoría de destino. Las ofertas bloqueadas indican los requisitos pendientes.
+2. **Negociar**. Puedes firmar las condiciones iniciales o enviar una contraoferta por entidad y temporada. Antes de enviarla ves la probabilidad de aceptación, el cambio económico y el compromiso deportivo. Cada respuesta se guarda en el chat y en la ficha de la oferta. La negociación no consume la respuesta personal ni la publicación de la ronda.
+3. **Decidir**. Si aceptan, las nuevas condiciones sustituyen a las iniciales en esa oferta. Si rechazan, conservas la oferta base y pierdes 2 de ánimo por marca o 5 por equipo. Puedes seguir comparando. Las condiciones de acceso se comprueban de nuevo al firmar. **Revisar y firmar** muestra el compromiso y **Confirmar firma** lo hace efectivo. Solo puede haber una marca y un equipo por temporada.
+4. **Cumplir**. El móvil muestra el progreso en las cuatro pruebas. El equipo y la marca escriben después de cada una. La liquidación de ambas cláusulas se produce una vez al cerrar la cuarta carrera, aunque el objetivo se haya alcanzado antes. El resultado, el saldo y los movimientos del Paddock reflejan el cierre. Los objetivos contractuales no sustituyen los requisitos de ascenso.
+
+### Contraofertas a las marcas
+
+El mínimo de seguidores y el contrato inicial de cada marca figuran en la tabla de [Economía](#economía). Los importes modificados se redondean al euro base antes de aplicar el multiplicador de categoría. Las mejoras son alternativas.
+
+| Condición elegida | Fijo por salida | Prima al cumplir | Brújula | Apex Wear | Voltia |
+|---|---:|---:|---|---|---|
+| Base | 100 % | 100 % | Terminar 3 | Ganar 2 duelos | Lograr 2 podios |
+| Más fijo | 140 % | 50 % | Terminar 3 | Ganar 2 duelos | Lograr 2 podios |
+| Prima por rendimiento | 75 % | 175 % | Terminar 4 | Ganar 3 duelos | Lograr 3 podios |
+
+En MotoMini, Brújula ofrece 260 € por salida y 520 € de prima. Con **Más fijo** pasa a 364 € y 260 €. Con **Prima por rendimiento** paga 195 € y 910 €, pero exige acabar las cuatro carreras. Una caída cuenta como salida y deja sin completar esa carrera. Una baja médica tampoco suma una llegada y no paga fijo. Cumplir da 6 de prestigio y fallar resta 4.
+
+La marca parte de 32 puntos porcentuales. Suma el 45 % del prestigio y hasta 25 puntos por alcance, calculado como seguidores divididos entre 40 y el multiplicador de categoría. Apex Wear descuenta 6 puntos y Voltia 12. Pedir la prima por rendimiento suma 14. El porcentaje se redondea y se limita entre 10 y 95. La semilla, la temporada y la entidad determinan la tirada. Recargar no concede otro intento.
+
+### Cláusulas de las escuderías
+
+Cada nueva firma añade un objetivo de temporada. **Más sueldo** y **Prioridad técnica** mantienen los cambios de sueldo, prima por podio y ritmo descritos en [Mercado](#mercado). Si la escudería acepta, cualquiera de las dos mejoras exige un resultado válido más y eleva la prima de objetivo en 200 € base. Solo cuentan pruebas terminadas.
+
+| Equipo | Resultado válido | Base | Con mejora | Prima base |
+|---|---|---:|---:|---:|
+| Horizonte Racing | Llegar a meta | 3 | 4 | 250 € |
+| Vértice Motor | Top 5 | 2 | 3 | 480 € |
+| Norte Academy | Ganar el duelo | 2 | 3 | 350 € |
+| Imperio GP | Podio | 2 | 3 | 750 € |
+| Atlas Corse | Top 6 | 3 | 4 | 550 € |
+
+Cumplir suma 7 de confianza y 3 de prestigio, además de la prima escalada. Incumplir resta 8 de confianza y 3 de prestigio. Los indicadores están limitados a 0–100. El balance se aplica antes de evaluar las ofertas siguientes, así que puede abrir o cerrar el acceso a una fábrica y modificar la probabilidad de aceptación.
+
+### Continuidad y competición
+
+La moto inicial y los contratos de equipo ya firmados en partidas anteriores mantienen sus condiciones sin objetivos retroactivos. Los patrocinios anteriores conservan la modalidad base. Las respuestas pendientes de escuderías se respetan. El progreso guarda ofertas, decisiones, condiciones y resultados en el navegador o en el perfil privado. El servidor valida los tipos de acuerdo, los rangos y la coherencia de las respuestas con la tirada guardada. Las negociaciones no se publican en la clasificación y quedan fuera del reto diario.
 
 ## El móvil del piloto · Versión 0.9
 
@@ -215,7 +260,7 @@ Cada importe base se multiplica por 1, 2, 4, 10, 25 o 100 según la categoría. 
 | Fisioterapia | 650 € | +16 de salud y +12 de energía, incluso antes de confirmar una baja |
 | Neumáticos de ensayo | 550 € | −5 puntos porcentuales de riesgo, con mínimo del 1 % |
 
-Antes de la primera salida de cada temporada puedes firmar una marca en exclusiva. Cumplir el objetivo da seis puntos de prestigio adicionales y fallar resta cuatro. El fijo se paga por salida, incluso si hay caída. Las bajas no reciben ese fijo.
+Hasta confirmar la primera clasificación de cada temporada puedes firmar una marca en exclusiva. La tabla muestra las ofertas iniciales antes de negociar. Cumplir el objetivo da seis puntos de prestigio adicionales y fallar resta cuatro. El fijo se paga por salida, incluso si hay caída. Las bajas no reciben ese fijo.
 
 | Marca | Seguidores base | Fijo | Prima | Objetivo |
 |---|---:|---:|---:|---|
@@ -253,3 +298,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 17/12/2026 | 0.7 | Introducción audiovisual, ficha obligatoria, guardado inmediato, continuidad entre capítulos y recuerdos del debut. | 36 pruebas aprobadas. Chrome de 320 a 1440 px, reproducción y salto, audio, fallo de vídeo, movimiento reducido, validación, reinicio, importación, sincronización entre navegadores y clasificación de dos perfiles de prueba. |
 | 17/12/2026 | 0.8 | Diálogos para 52 capítulos y vida personal, seis conversaciones con doce cartas posibles, diario y nueve epílogos. | 42 pruebas aprobadas, nueve finales alcanzados por simulación y 5.000 campañas de equilibrio. Chrome en escritorio y móvil con recarga, diario, guardado online de una carrera completa, epílogo, transferencia y clasificación. |
 | 17/12/2026 | 0.9 | Móvil de campaña, chats de familia, amigos, rivales, equipos y marcas, red social, prensa dinámica y guardado privado. | 49 pruebas aprobadas. Chrome de 320 a 1366 px, conversación dentro de una escena, publicación, reacción, archivos, patrocinio, campaña de 52 rondas, recuperación online, aislamiento entre perfiles y reto diario. |
+| 17/12/2026 | 0.10 | Contratos en el móvil, contraofertas a marcas y equipos, objetivos por escudería, seguimiento y liquidación. | 55 pruebas aprobadas, negociación y guardado privado en Chrome, comprobaciones de 320 a 1366 px, 52 rondas con ofertas y 5000 campañas de equilibrio. |

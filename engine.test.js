@@ -722,3 +722,111 @@ test('52 rondas con móvil completo, historial ordenado y restauración en cada 
   }
   assert(JSON.stringify(s).length<700000)
 })
+
+test('Negociar con una marca no consume el turno de conversación ni cambia la partida al recargar',()=>{
+  const answers=new Set()
+  for(let seed=1;seed<=12;seed++){
+    const s=G.create(seed)
+    assert.throws(()=>G.brandBargain(s,2,1))
+    G.brandBargain(s,0,2)
+    const {accepted}=s.brandOffers[0]
+    answers.add(accepted)
+    assert.equal(s.mood,accepted?78:76)
+    const copy=G.restore(JSON.parse(JSON.stringify(s)))
+    assert.throws(()=>G.brandBargain(copy,0,1))
+    assert.deepEqual(copy,s)
+    Mobile.send(copy,'reply',1,'dad')
+    G.manage(copy,'sponsor',0)
+    assert.equal(copy.brandDeal,accepted?2:0)
+    assert.equal(G.sponsorProgress(copy).need,accepted?4:3)
+    assert.throws(()=>G.manage(copy,'sponsor',1))
+    assert.throws(()=>G.brandBargain(copy,1,1))
+    assert(Mobile.timeline(copy).messages.find(m=>m.contact==='brand0'&&m.mine))
+  }
+  assert.equal(answers.size,2)
+})
+
+test('El fijo y la prima negociados se pagan por salida y al cierre, sin duplicados al leer el móvil',()=>{
+  for(const deal of [1,2]){
+    const s=G.create(2)
+    G.brandBargain(s,0,deal)
+    assert(s.brandOffers[0].accepted)
+    G.manage(s,'sponsor',0)
+    while(s.phase!=='contract')G.advance(s,0)
+    const fixed=deal===1?364:195,bonus=deal===1?260:910
+    assert.deepEqual(s.payments.filter(p=>p.label==='Brújula').map(p=>p.amount),Array(4).fill(fixed))
+    assert.deepEqual(s.payments.filter(p=>p.label==='Objetivo · Brújula').map(p=>p.amount),[bonus])
+    const cash=s.cash
+    G.advance(s,2)
+    assert.deepEqual(s.brandOffers,{})
+    assert.equal(s.brandDeal,0)
+    assert.equal(s.sponsor,null)
+    const log=Mobile.timeline(s)
+    assert(log.news.some(x=>x.text.includes(deal===1?'terminar tres':'terminar cuatro')))
+    assert.equal(cash,s.cash)
+    assert.equal(cash,1200+s.history.reduce((total,r)=>total+r.net,0))
+  }
+})
+
+test('Una marca puede rechazar la oferta y una segunda aceptar la suya sin saltarse las ventanas',()=>{
+  const s=G.create(4)
+  G.brandBargain(s,0,2)
+  assert.equal(s.brandOffers[0].accepted,false)
+  G.brandBargain(s,1,1)
+  assert.equal(Object.keys(s.brandOffers).length,2)
+  G.advance(s,0);G.advance(s,0);G.advance(s,0)
+  s.fans=9999
+  assert.throws(()=>G.brandBargain(s,2,1))
+  assert.throws(()=>G.manage(s,'sponsor',1))
+  while(s.phase!=='contract')G.advance(s,0)
+  assert.throws(()=>G.brandBargain(s,2,1))
+  for(const x of [G.challenge('2026-12-17'),{...s,phase:'end'}]){
+    assert.throws(()=>G.brandBargain(x,0,1))
+    assert.throws(()=>G.bargain(x,0,1))
+  }
+})
+
+test('Las escuderías exigen un resultado adicional por mejora y liquidan la prima y la confianza una vez',()=>{
+  for(const seed of [1,5]){
+    const s=G.create(seed)
+    assert.equal(G.teamProgress(s),null)
+    while(s.phase!=='contract')G.advance(s,0)
+    const base=G.proposal(s,0,0),alt=G.proposal(s,0,2)
+    assert.equal(alt.need,base.need+1)
+    G.bargain(s,0,2)
+    assert(s.offers[0].accepted)
+    G.advance(s,0)
+    assert.equal(G.teamProgress(s).n,0)
+    while(s.round<3)G.advance(s,0)
+    s.rapport=50
+    const control=structuredClone(s)
+    delete control.deals.at(-1).objective
+    while(control.phase!=='contract')G.advance(control,0)
+    while(s.phase!=='contract')G.advance(s,0)
+    assert.equal(s.rapport-control.rapport,seed===1?7:-8)
+    assert.equal(s.prestige-control.prestige,seed===1?3:-3)
+    const goal=G.teamProgress(s),r=s.history.at(-1),ok=seed===1
+    assert.equal(goal.complete,ok)
+    assert.equal(r.teamMet,ok)
+    assert.equal(r.teamCount,goal.n)
+    assert.deepEqual(s.payments.filter(p=>p.label==='Objetivo · Horizonte Racing').map(p=>p.amount),ok?[alt.prize]:[])
+    assert.equal(s.cash,1200+s.payments.reduce((v,p)=>v+p.amount,0))
+    assert(Mobile.timeline(s).messages.some(m=>m.contact==='team0'&&m.text.includes(ok?'Has cumplido':'quedamos cortos')))
+  }
+})
+
+test('Los cinco objetivos cuentan los resultados reales y respetan un contrato anterior a 0.10',()=>{
+  const s=G.create()
+  s.history=[1,4,6,0].map((pos,i)=>({season:1,pos,duel:{won:i===1}}))
+  s.deals=[{season:1,team:0,deal:0,level:0}]
+  delete s.brandOffers
+  delete s.brandDeal
+  const restored=G.restore(s)
+  assert.equal(G.teamProgress(restored),null)
+  assert.equal(restored.brandDeal,0)
+  restored.deals[0].objective=true
+  G.teams.forEach((_,id)=>{
+    restored.team=restored.deals[0].team=id
+    assert.equal(G.teamProgress(restored).n,[3,2,1,1,3][id])
+  })
+})

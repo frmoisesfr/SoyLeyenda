@@ -1,8 +1,16 @@
-# Soy Leyenda · 0.9
+# Soy Leyenda · 0.10
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
 Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equipos y compite por una plaza en MotoGP. La familia, el presupuesto, la salud y los resultados condicionan tu próxima temporada.
+
+## Negocia desde el móvil
+
+Entra en **Mi móvil → Contratos**. Antes de confirmar la primera clasificación puedes firmar un patrocinio. Brújula te ofrece 260 € por salida y 520 € por terminar tres carreras. ¿Prefieres cobrar 364 € por salida o arriesgarte a exigir una prima de 910 € por acabar las cuatro?
+
+Al cerrar la temporada, compara las motos y los objetivos de las escuderías. Puedes enviar una contraoferta a cada una. Si te conceden más sueldo o prioridad técnica, tendrás que conseguir un resultado más para cobrar la prima de equipo. Consulta el progreso desde el móvil y los pagos en el Paddock.
+
+[Marcas](marcas-0.10.jpg) · [Contraofertas](negociacion-0.10.jpg) · [Equipos](equipos-0.10.jpg) · [Objetivos](objetivos-0.10.jpg) · [Especificaciones](ESPECIFICACIONES.md)
 
 ## El móvil del piloto
 

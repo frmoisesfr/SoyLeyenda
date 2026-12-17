@@ -115,3 +115,30 @@
   .wrap nav{min-width:0;gap:2px;justify-content:space-between}
   .wrap nav button{gap:4px;letter-spacing:-.3px}
 }
+/* Contratos */
+.phone-tabs button{min-width:0;padding-inline:1px}
+.market{padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-size:14px}
+.deal-cover{position:relative}
+.deal-cover .mobile-art{height:115px;border-radius:16px}
+.deal-cover>div:last-child{position:absolute;inset:0;display:grid;align-content:end;padding:14px;background:linear-gradient(0deg,#060914f5,#070c1577 70%,transparent);border-radius:16px}
+.deal-cover b,.market h3{font:italic 800 26px/1.1 Barlow,sans-serif;margin:3px 0 0}
+.market h3,.market .byline b{flex:1}
+.market small,.market-heading,.market-back{font-size:12px;color:#ffab76;font-weight:700}
+.market-heading{margin-top:5px}
+.market-back{justify-self:start;min-height:32px}
+#mobile .market p{color:#c4cede;font-size:13px;line-height:1.55;margin:0}
+.deal-card{display:grid;gap:8px;padding:14px;border:1px solid #ffffff20;background:linear-gradient(125deg,#222c3a,#181e29);border-radius:16px;line-height:1.42;text-align:left}
+.deal-list{width:100%;justify-content:stretch;white-space:normal}
+.deal-list:hover:enabled,.deal-main{border-color:#ff975688}
+.deal-list:disabled{opacity:.68}
+.deal-list .byline b{color:#fff;font-size:15px;text-transform:none;letter-spacing:0}
+.deal-list .portrait{width:32px;height:32px}
+.deal-list>span:not(.byline){font-size:13px;color:#c1cada;font-weight:500}
+.deal-card strong,.deal-reply{font-size:13px;color:#86e6cf}
+.deal-reply{padding:12px 14px;background:#67eabc0e;border:1px solid #71ecc232;border-radius:14px;line-height:1.5}
+.deal-reply svg{vertical-align:middle}
+.deal-goal{display:grid;gap:6px;color:#bcc8d8;font-size:12px}
+.deal-goal div{display:flex;justify-content:space-between;color:#fff;font-size:13px}
+.deal-goal progress{width:100%;height:7px;accent-color:#7be8bd}
+@media(max-width:375px){.phone-tabs button{font-size:11px}.phone-tabs{gap:1px}.market{padding:12px}}
+@media(max-height:500px) and (max-width:560px){.phone-tabs button{display:grid}}
