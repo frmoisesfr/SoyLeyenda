@@ -1,0 +1,435 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const G=require('./engine.js')
+const makeServer=require('./server.js')
+
+function runRound(s,choice=0){
+  for(let n=0;n<6&&s.phase!=='result';n++)G.advance(s,G.segments.includes(s.phase)?choice:0)
+  assert.equal(s.phase,'result')
+}
+
+function finish(s,plan){
+  while(s.phase!=='end'){
+    const a=plan(s)
+    G.advance(s,a)
+    assert.ok(s.actions.length<=386)
+    for(const k of ['energy','mood','family','health','rapport',...G.stats]){
+      assert.ok(s[k]>=0&&s[k]<=100)
+    }
+  }
+  return s
+}
+const {plan}=require('./balance.js')
+const standard=s=>plan(s,4)
+
+test('Las 52 rondas ofrecen historias distintas y tres decisiones',()=>{
+  const names=new Set()
+  for(let season=1;season<=13;season++)for(let round=0;round<4;round++){
+    const story=G.story({...G.create(),season,round})
+    assert.equal(story.length,5)
+    names.add(story[0])
+  }
+  assert.equal(names.size,52)
+})
+test('Efectos persistentes, ritmo temporal y continuación tras recargar',()=>{
+  const s=G.create(13)
+  G.advance(s,0)
+  assert.equal(s.family,100)
+  assert.equal(s.setup,2)
+  const copy=JSON.parse(JSON.stringify(s))
+  for(const game of [s,copy]){runRound(game);G.advance(game,0)}
+  assert.equal(s.setup,0)
+  assert.deepEqual(s,copy)
+  assert.match(G.story({...s,health:100,season:13,round:1})[1],/Valencia/)
+})
+test('Una caída puede impedir la salida. El reposo permite volver',()=>{
+  let s
+  for(let i=1;i<200;i++){
+    s=G.create(i)
+    runRound(s,2)
+    if(s.history[0].crash)break
+  }
+  assert.equal(s.health,38)
+  G.advance(s,0);G.advance(s,1)
+  assert.equal(s.health,62)
+  assert.throws(()=>G.advance(s,2))
+  G.advance(s,0)
+  assert.equal(s.history[1].points,0)
+  assert.ok(s.history[1].skip&&s.health>=65)
+})
+test('Avanzar exige el puesto y los contratos respetan el acceso',()=>{
+  const s=G.create()
+  s.phase='contract'
+  s.history=[{season:1,order:[1,2,3,4,5,6,0]}]
+  assert.equal(G.qualifies(s),false)
+  assert.throws(()=>G.advance(s,1))
+  s.rapport=85
+  G.advance(s,1)
+  assert.equal(s.level,0)
+  assert.equal(s.team,1)
+})
+test('Cien carreras completas respetan edades, categorías, clasificación y retirada',()=>{
+  let legends=0
+  for(let seed=1;seed<=100;seed++){
+    const s=finish(G.create(seed),standard)
+    assert.equal(G.age(s),36)
+    assert.equal(s.history.length,52)
+    for(const r of s.history){
+      assert.ok(r.level<r.season)
+      assert.equal(r.pos,r.order.indexOf(0)+1)
+      assert.equal(new Set(r.order).size,r.order.length)
+    }
+    const p=G.standings(s).find(p=>p.id===0)
+    assert.equal(p.points,G.seasonRaces(s).reduce((a,r)=>a+r.points,0))
+    if(G.legacy(s).verdict==='Leyenda')legends++
+    assert.throws(()=>G.advance(s,0))
+  }
+  assert.ok(legends>0&&legends<100)
+})
+test('El reto es reproducible y rechaza secuencias no válidas',()=>{
+  const day='2026-12-17'
+  const s=finish(G.challenge(day),s=>plan(s,1))
+  assert.equal(s.history.length,4)
+  assert.equal(G.replay(day,s.actions.join('')).points,s.history.reduce((a,r)=>a+r.points,0))
+  assert.throws(()=>G.replay(day,'000'))
+  assert.throws(()=>G.replay(day,'222222222222'))
+})
+test('Servidor local, validación, datos privados y duplicados',async t=>{
+  const server=makeServer()
+  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
+  t.after(()=>server.close())
+  const base='http://127.0.0.1:'+server.address().port
+  const post=payload=>fetch(base+'/api/reto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  assert.equal((await fetch(base+'/server.js')).status,404)
+  assert.equal((await fetch(base+'/')).status,200)
+  const day=new Date().toISOString().slice(0,10)
+  const body={day,actions:'000000000000',points:9999}
+  assert.equal((await post({...body,day:'2001-01-01'})).status,400)
+  assert.equal((await post({...body,actions:'000'})).status,400)
+  for(let i=0;i<2;i++){
+    const reply=await (await post(body)).json()
+    assert.equal(reply.rows.length,1)
+    assert.equal(reply.rows[0].points,G.replay(day,body.actions).points)
+    assert.ok(!('actions' in reply.rows[0]))
+  }
+})
+
+test('Una partida de la versión 0.1 conserva su piloto y el punto de reanudación',()=>{
+  const state=G.create(14)
+  G.advance(state,1)
+  for(const key of ['upgrade','duels','cash','lifeLog','deals','sponsor','offers','deal','stance','payments'])delete state[key]
+  state.phase='race'
+  delete state.week
+  const s=G.restore(state)
+  assert.equal(s.phase,'practice')
+  assert.equal(s.cash,1200)
+  assert.equal(s.message,state.message)
+  runRound(s)
+  assert.ok(Number.isInteger(s.cash))
+  assert.equal(s.history[0].duel.name,'Nico Weber')
+})
+test('El reto no permite gestionar ni altera los resultados de 0.1',()=>{
+  const s=G.challenge('2026-12-17')
+  assert.throws(()=>G.manage(s,'upgrade',1))
+  assert.throws(()=>G.manage(s,'sponsor',1))
+  assert.equal(G.relationship(s),null)
+  assert.deepEqual(G.replay(s.daily,'010010010010'),{points:81,wins:1,balance:300})
+})
+test('Presupuesto, inversión limitada y patrocinio exclusivo con objetivo',()=>{
+  const s=G.create(1)
+  assert.throws(()=>G.manage(s,'sponsor',2))
+  G.manage(s,'sponsor',0)
+  assert.throws(()=>G.manage(s,'sponsor',1))
+  const pace=G.performance(s).total
+  G.manage(s,'upgrade',0)
+  assert.equal(s.cash,300)
+  assert.ok(G.performance(s).total>pace+2)
+  assert.throws(()=>G.manage(s,'upgrade',1))
+  while(s.phase!=='contract')G.advance(s,0)
+  assert.equal(s.cash,s.payments.reduce((v,p)=>v+p.amount,1200))
+  assert.equal(s.cash,s.history.reduce((v,r)=>v+r.net,1200))
+  assert.ok(s.history.at(-1).sponsorMet)
+  assert.ok(s.payments.some(p=>p.amount===520))
+  assert.throws(()=>G.manage(s,'stance',0))
+  G.advance(s,0)
+  assert.equal(s.sponsor,null)
+  s.cash=0
+  assert.throws(()=>G.manage(s,'upgrade',0))
+  assert.equal(s.cash,0)
+})
+test('Una temporada sin podios no paga el objetivo de Voltia',()=>{
+  const s=G.create(25)
+  s.fans=800
+  s.speed=s.control=s.corner=1
+  G.manage(s,'sponsor',2)
+  while(s.phase!=='contract')G.advance(s,0)
+  assert.equal(s.history.at(-1).sponsorMet,false)
+  assert.equal(s.payments.filter(p=>p.label.includes('Objetivo')).length,0)
+})
+test('La rivalidad conserva el marcador, influye en el ritmo y conlleva riesgo',()=>{
+  const s=G.create()
+  const base=G.risk(s,1)
+  G.manage(s,'stance',2)
+  assert.equal(G.risk(s,1),base+4)
+  runRound(s)
+  assert.equal(s.tension,40)
+  const {wins,losses}=G.duelRecord(s)
+  assert.equal(wins+losses,1)
+  G.advance(s,0)
+  assert.equal(s.stance,0)
+  G.manage(s,'stance',1)
+  runRound(s)
+  assert.equal(s.tension,25)
+  assert.equal(G.duelRecord(s).wins+G.duelRecord(s).losses,2)
+})
+test('La vida sentimental es opcional, solo en etapa adulta y permite convivencia y ruptura',()=>{
+  const s=G.create()
+  assert.equal(G.relationship(s),null)
+  while(s.phase!=='life')G.advance(s,0)
+  assert.equal(G.age(s),18)
+  const single=structuredClone(s)
+  G.advance(single,2)
+  assert.equal(single.partner,null)
+  G.advance(s,0)
+  assert.ok(s.partner)
+  assert.equal(s.love,55)
+  s.love=95
+  while(s.phase!=='life')G.advance(s,0)
+  G.advance(s,0)
+  assert.ok(s.cohabit)
+  while(s.phase!=='life')G.advance(s,0)
+  G.advance(s,3)
+  assert.equal(s.cohabit,false)
+  assert.equal(s.partner,null)
+  assert.equal(s.breakups,1)
+})
+test('Las fábricas exigen credenciales y solo responden una vez por temporada',()=>{
+  let accepted=false,rejected=false
+  for(let seed=1;seed<40;seed++){
+    const s=G.create(seed)
+    s.phase='contract'
+    assert.throws(()=>G.bargain(s,3,1))
+    s.level=3;s.season=6;s.prestige=75;s.rapport=85
+    G.bargain(s,4,2)
+    const copy=G.restore(JSON.parse(JSON.stringify(s)))
+    assert.throws(()=>G.bargain(copy,4,1))
+    if(copy.offers[4].accepted)accepted=true
+    else rejected=true
+    const expected=copy.offers[4].accepted?2:0
+    G.advance(copy,4)
+    assert.equal(copy.deal,expected)
+    assert.equal(copy.team,4)
+    assert.equal(G.terms(4,copy.deal,3).pace,expected?3.5:2)
+  }
+  assert.ok(accepted&&rejected)
+})
+test('Ser campeón de Moto2 no garantiza una plaza de MotoGP',()=>{
+  const s=G.create()
+  s.level=4;s.season=5
+  const race=(pos,won)=>({season:5,order:pos===1?[0,1,2]:[2,0,1],pos,points:pos===1?25:20,duel:{won}})
+  s.history=[race(1,true),race(1,true),race(2,false),race(2,false)]
+  assert.equal(G.rank(s),1)
+  assert.equal(G.qualifies(s),false)
+  s.history[2].duel.won=true
+  assert.ok(G.qualifies(s))
+  s.history[3].points=14
+  assert.equal(G.qualifies(s),false)
+})
+test('La progresión se puede recuperar y los planes de carrera no garantizan la élite',()=>{
+  let reached=0,comebacks=0
+  for(let seed=1;seed<=100;seed++){
+    const s=finish(G.create(seed),standard)
+    if(s.level===5){
+      reached++
+      if(s.history.filter(r=>r.level===4).length>4)comebacks++
+    }
+    assert.equal(s.lifeLog.length,10)
+    assert.ok(s.cash>=0)
+  }
+  assert.ok(reached>10&&reached<90)
+  assert.ok(comebacks>0)
+})
+
+test('Los libres afectan al crono, la parrilla y la conservación del neumático',()=>{
+  const prep=[0,1,2].map(n=>{
+    const s=G.create(35)
+    G.advance(s,0)
+    G.advance(s,n)
+    assert.equal(s.phase,'qualifying')
+    G.advance(s,0)
+    assert.equal(s.phase,'race')
+    const {grid,start}=s.week
+    assert.equal(grid.length,12)
+    assert.equal(new Set(grid.map(o=>o.id)).size,12)
+    assert.ok(grid.every((o,i)=>!i||grid[i-1].ms<=o.ms))
+    assert.equal(grid[start-1].id,0)
+    return s
+  })
+  const myLap=s=>s.week.grid[s.week.start-1].ms
+  assert.ok(myLap(prep[0])<myLap(prep[1]))
+  assert.ok(G.moves(prep[1])[1].wear<G.moves(prep[0])[1].wear)
+  assert.throws(()=>G.manage(prep[2],'upgrade',0))
+})
+test('Las decisiones cambian la parrilla y el resultado sin cambiar de semilla',()=>{
+  let different=0,gridDiff=0
+  for(let seed=1;seed<=100;seed++){
+    const s=G.create(seed)
+    G.advance(s,0);G.advance(s,1)
+    const attack=structuredClone(s)
+    G.advance(s,0);G.advance(attack,2)
+    if(s.week.start!==attack.week.start)gridDiff++
+    G.advance(s,1)
+    if(s.phase==='result')continue
+    G.advance(s,1)
+    if(s.phase==='result')continue
+    assert.equal(s.phase,'finale')
+    const last=G.restore(JSON.parse(JSON.stringify(s)))
+    G.advance(last,2);G.advance(s,0)
+    if(last.history[0].pos!==s.history[0].pos)different++
+    assert.equal(s.history[0].week.log.length,3)
+    assert.equal(s.history[0].week.pos,s.history[0].pos)
+  }
+  assert.ok(gridDiff>30&&different>10)
+})
+test('Las tres decisiones sobreviven a la recarga y solo se cobra una vez',()=>{
+  const s=G.create(7)
+  const before=s.cash
+  G.manage(s,'sponsor',1)
+  for(const n of [0,1,1,1,1,1]){
+    if(s.phase==='result')break
+    assert.equal(s.cash,before)
+    const copy=G.restore(JSON.parse(JSON.stringify(s)))
+    G.advance(s,n);G.advance(copy,n)
+    assert.deepEqual(s,copy)
+  }
+  assert.equal(s.phase,'result')
+  assert.equal(s.history.length,1)
+  assert.equal(s.payments.filter(p=>p.label==='Sueldo').length,1)
+  assert.equal(s.history[0].week.log.length,3)
+  G.advance(s,0)
+  assert.equal(s.week,null)
+})
+test('Una caída cierra el domingo sin vueltas extra y sin puntos',()=>{
+  for(let seed=1;seed<200;seed++){
+    const s=G.create(seed)
+    runRound(s,2)
+    const r=s.history[0]
+    if(r.week.log.length===3)continue
+    assert.ok(r.crash)
+    assert.equal(r.points,0)
+    assert.equal(r.week.log.at(-1).pos,0)
+    assert.equal(r.order.includes(0),false)
+    assert.equal(s.health,38)
+    return
+  }
+  assert.fail('Ninguna caída en las dos primeras fases')
+})
+test('Quedarse sin goma cambia el riesgo y el ritmo de la última vuelta',()=>{
+  const s=G.create(7)
+  for(const n of [0,0,0,1,1])G.advance(s,n)
+  assert.equal(s.phase,'finale')
+  s.week.grip=90
+  const fresh=G.moves(s)[2]
+  s.week.grip=5
+  const worn=G.moves(s)[2]
+  assert.ok(worn.pace<fresh.pace&&worn.danger>fresh.danger)
+})
+
+const Timing=require('./timing.js')
+function gridState(seed=7,level=0,round=0){
+  const s=G.create(seed)
+  Object.assign(s,{level,round,season:level+1})
+  for(const key of G.stats)s[key]+=level*12
+  for(const choice of [0,1,1])G.advance(s,choice)
+  return s
+}
+test('El directo enlaza sectores y decisiones hasta la bandera de las seis categorías',()=>{
+  const tracks=new Set()
+  let complete=0
+  for(let level=0;level<6;level++)for(let round=0;round<4;round++){
+    const s=gridState(7,level,round)
+    tracks.add(Timing.paths[G.trackId(s)])
+    let prev=null
+    const laps=[]
+    while(s.phase!=='result'){
+      const initial=structuredClone(s)
+      const {entry}=G.segment(s,1)
+      const run=Timing.build(s,entry)
+      assert.deepEqual(initial,s)
+      const first=run.sample(run.start)
+      if(!prev)assert.deepEqual(first.order,s.week.grid.map(r=>r.id))
+      else{
+        assert.deepEqual(first.order,prev.order)
+        assert.deepEqual(first.gaps,prev.gaps)
+        assert.equal(first.grip,prev.grip)
+        assert.equal(first.at,prev.at)
+      }
+      const names=G.standings(s).sort((a,b)=>a.id-b.id).map(r=>r.name)
+      const feed=Timing.commentary(s,run,names)
+      assert(!feed.some(e=>/NaN|undefined/.test(e.text)))
+      assert(feed.every((e,i)=>!i||feed[i-1].at<=e.at))
+      laps.push(...feed.filter(e=>e.kind==='Vuelta').map(e=>e.lap))
+      for(let at=run.start;at<run.end;at+=.07){
+        const {order,gaps}=run.sample(at)
+        assert.equal(new Set(order).size,12)
+        assert.equal(gaps[order[0]],0)
+        assert(order.every((id,i)=>!i||gaps[id]>=gaps[order[i-1]]))
+      }
+      prev=run.sample(run.end)
+      G.advance(s,1)
+      assert.deepEqual(prev.order,s.week.log.at(-1).order)
+      assert.equal(prev.pos,s.week.pos)
+      if(!entry.crash)assert.equal(prev.gaps[0],entry.gap)
+    }
+    const result=s.history[0]
+    assert.deepEqual(result.order,prev.order)
+    assert.deepEqual(laps,Array.from({length:result.crash?prev.lap:G.laps(s)},(_,i)=>i+1))
+    if(!result.crash)complete++
+  }
+  assert.equal(tracks.size,8)
+  assert(complete>12)
+})
+test('Los adelantamientos narrados corresponden a cambios de orden en la pista',()=>{
+  const s=gridState()
+  const run=Timing.build(s,G.segment(s,1).entry)
+  assert(run.events.length>0)
+  for(const e of run.events){
+    const before=run.sample(e.at-.000001).order
+    const after=run.sample(e.at+.000001).order
+    assert(before.indexOf(e.winner)>before.indexOf(e.loser))
+    assert(after.indexOf(e.winner)<after.indexOf(e.loser))
+    assert.equal(after.indexOf(e.winner)+1,e.pos)
+  }
+})
+test('La recarga conserva la decisión en curso, las diferencias y la crónica',()=>{
+  const s=gridState()
+  G.advance(s,1)
+  s.live={choice:2,at:4.19,speed:2,paused:true,selected:1,real:false}
+  function replay(state){
+    const run=Timing.build(state,G.segment(state,state.live.choice).entry)
+    return [run.sample(state.live.at),run.events]
+  }
+  const restored=G.restore(JSON.parse(JSON.stringify(s)))
+  assert.deepEqual(replay(s),replay(restored))
+  G.advance(restored,restored.live.choice)
+  assert.equal(restored.live,null)
+  assert.equal(restored.week.log.length,2)
+  delete s.week.log[0].gaps
+  const [legacy]=replay(s)
+  assert(legacy.gaps.every(Number.isFinite))
+})
+test('La caída interrumpe el mapa en la vuelta indicada sin adelantar a un piloto retirado',()=>{
+  for(let seed=1;seed<500;seed++){
+    const s=gridState(seed)
+    const {entry}=G.segment(s,2)
+    if(!entry.crash)continue
+    const run=Timing.build(s,entry)
+    assert.equal(run.sample(run.end-.01).order.length,12)
+    assert.equal(run.sample(run.end).order.length,11)
+    assert.equal(run.sample(run.end).pos,0)
+    assert.equal(run.sample(run.end).lap,entry.lap)
+    assert.equal(Timing.commentary(s,run,G.standings(s).map(o=>o.name)).at(-1).kind,'Caída')
+    return
+  }
+  assert.fail('Sin caída')
+})

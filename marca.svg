@@ -1,0 +1,8 @@
+<svg viewBox="0 0 84 54" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <title>Soy Leyenda · Casco en velocidad</title>
+  <defs><linearGradient id="fire" x2=".28" y2="1"><stop stop-color="#ffab46"/><stop offset=".52" stop-color="#ff7226"/><stop offset="1" stop-color="#f64412"/></linearGradient></defs>
+  <path d="M1 29h25l-4 5H8zm8-9h22l-4 5H14zm9-9h21l-5 5h-9z" fill="#ff7427"/>
+  <path fill="url(#fire)" d="M13 44 31 16C44-3 72-2 80 20l-29-3-7 6 13 13 23-5 2 11-27 10-19-9 13-13-7-5-15 17z"/>
+  <path fill="#fff" d="m51 21 29 3-2 4-20 4zM6 48l19-3 16-17 3 3-17 20z"/>
+  <path fill="#161925" d="M32 21 46 7l13-1-11 5z"/>
+</svg>
