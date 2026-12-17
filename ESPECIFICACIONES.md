@@ -1,16 +1,24 @@
-# Soy Leyenda · 0.4
+# Soy Leyenda · 0.5
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
 ## Jugar
 
-[Jugar en GitHub Pages](https://frmoisesfr.github.io/SoyLeyenda/). La rama `main` sirve el juego desde la raíz con rutas relativas. Esta edición ofrece la campaña y el reto diario individual. Cada origen mantiene su propio guardado.
+[Jugar en GitHub Pages](https://frmoisesfr.github.io/SoyLeyenda/). La rama `main` sirve el juego desde la raíz con rutas relativas. También puedes abrir [index.html](index.html) o ejecutar `node server.js` y abrir [la edición local](http://127.0.0.1:4187/). Los invitados guardan el progreso por navegador y origen.
 
-Abre [index.html](index.html) directamente en un navegador moderno para jugar en solitario. Para el reto con clasificación compartida, desde la carpeta SoyLeyenda ejecuta `node server.js` con Node 20 o posterior. Abre [el servidor local](http://127.0.0.1:4187/). No requiere paquetes adicionales. El servidor escucha por defecto solo en el equipo local.
+El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está en acceso privado. En la edición online, el registro utiliza la identidad que facilita Sites tras acceder con ChatGPT. La base D1 guarda el identificador de la cuenta en este sitio, el alias, la revisión, el momento de guardado y el progreso. El alias es público, único sin distinguir mayúsculas y de 3 a 18 caracteres alfanuméricos ASCII o guiones bajos. La aplicación no solicita contraseñas ni almacena el correo del visitante.
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
 
-La partida se guarda en el navegador al cambiar de etapa. El modo archivo y el servidor local tienen almacenamientos distintos. El historial descargable es un archivo de lectura. No permite importar una partida. Borrar los datos del navegador elimina el progreso.
+### Sincronización
+
+El invitado puede llevar una copia de la campaña y del reto diario. La transferencia usa un fragmento comprimido que se retira de la dirección antes del inicio de sesión. El fragmento contiene datos privados. No compartas la dirección durante el traslado. En una cuenta ya registrada se conserva la partida de la nube hasta que el jugador elige sustituirla. La partida de invitado permanece en su navegador.
+
+El guardado online se agrupa durante 550 ms tras una acción y hasta siete segundos en pista. Se conserva temporalmente una copia pendiente en la pestaña para reintentar tras una desconexión. La sincronización compara las versiones antes de escribir. Si dos dispositivos avanzan por separado se deben comparar y elegir las partidas. Los controles de volumen y movimiento se conservan en el dispositivo. El historial de texto permite consultar resultados pero no restaurar el progreso.
+
+### Competición entre jugadores
+
+El reto diario tiene cuatro carreras rápidas y una semilla común según la fecha UTC. El jugador decide si publica. La API calcula puntos, victorias y equilibrio personal al reproducir las doce acciones con el mismo motor. Cada cuenta puede publicar una vez por día UTC. En la pestaña histórica se suman los resultados publicados. Desempatan las victorias, luego el equilibrio y, por último, el alias. Se muestran los 50 primeros y el puesto propio. Las campañas privadas no aportan puntos a estas clasificaciones. La competición es asíncrona.
 
 ## Reglas
 
@@ -20,7 +28,6 @@ La partida se guarda en el navegador al cambiar de etapa. El modo archivo y el s
 - Se muestran los efectos netos de las decisiones. Los indicadores están acotados entre 0 y 100 salvo dinero, seguidores y ritmo de la ronda. El apoyo familiar favorece la energía y el ánimo. La audiencia crece con la categoría y puede atraer una oferta de Vértice. Las redes sociales son simuladas.
 - La probabilidad de caída se muestra antes de salir. Depende de táctica, lluvia, energía, salud, control, escudería, inversión y rivalidad. Una caída supone cero puntos y resta 62 de salud. Con menos de 65 se activa la recuperación. Si no alcanza el umbral, se pierde la siguiente salida y se recuperan 40 de salud.
 - Se otorgan 25, 20, 16, 13, 11, 10, 9, 8, 7, 6, 5 y 4 puntos. A igualdad se comparan las frecuencias de cada puesto desde el primero. Si persiste el empate decide el orden de inscripción.
-- El reto diario usa una partida independiente de cuatro rondas con semilla de fecha UTC. Al pulsar **Enviar mis decisiones** se transmiten solo fecha y secuencia. El servidor confirma el resultado reproduciendo la partida. La tabla clasifica planes únicos por puntos, victorias y suma de salud, ánimo y familia. Guarda los resultados en memoria hasta el cambio de día UTC o el reinicio del proceso. No hay cuentas ni multijugador simultáneo.
 - Las escuderías, pilotos de la parrilla, carreras y esquemas de trazado pertenecen a la simulación. Los nombres de las categorías y los homenajes son referencias deportivas. No se representan pilotos reales. Las ilustraciones y licencias están documentadas en [Arte](ARTE.md).
 
 ## Fin de semana de la campaña
@@ -89,7 +96,7 @@ Desde los 18 años hay una decisión personal adicional en la segunda ronda de c
 
 ## Verificación y mantenimiento
 
-Desde esta carpeta, `node --test engine.test.js` comprueba el motor y un servidor efímero. `node balance.js` compara cinco estrategias con las mismas mil semillas. Las pruebas de navegador se realizaron en Chrome con un perfil temporal. La [portada](vista-0.3.jpg), la [parrilla](parrilla-0.3.jpg) y la [vista móvil en carrera](carrera-0.3.jpg) muestran el recorrido.
+Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprueba el motor, un servidor efímero y la API con SQLite en memoria. `node balance.js` compara cinco estrategias con las mismas mil semillas. Las pruebas de navegador se realizaron en Chrome con un perfil temporal. La [portada](vista-0.3.jpg), la [parrilla](parrilla-0.3.jpg) y la [vista móvil en carrera](carrera-0.3.jpg) muestran el recorrido.
 
 | Fecha | Versión | Alcance | Verificaciones |
 |---|---|---|---|
@@ -97,3 +104,4 @@ Desde esta carpeta, `node --test engine.test.js` comprueba el motor y un servido
 | 17/12/2026 | 0.2 | Paddock, presupuesto, patrocinios, duelos, vida sentimental adulta, cinco equipos, contraofertas, informe de rendimiento y ascensos más exigentes. | 16 pruebas automáticas aprobadas, 5.000 simulaciones, partida de 52 rondas, reto diario, migración desde 0.1, recarga tras contraoferta y ascenso a MotoGP en Chrome. |
 | 17/12/2026 | 0.3 | Libres, clasificación, salida, decisiones de carrera, incidentes, crónica, 20 escenas nuevas, marca, favicon, sonido y movimiento ajustables. | 21 pruebas aprobadas, 5.000 trayectorias simuladas, 137 estados de campaña en Chrome, migración desde 0.2, recarga en pista, reto breve y controles audiovisuales. |
 | 17/12/2026 | 0.4 | Mapa en directo, ocho trazados, doce pilotos, tiempos por sector, adelantamientos, narración, controles y publicación en GitHub Pages. | 25 pruebas aprobadas, 5.000 trayectorias simuladas, carrera completa en Chrome, recarga en pausa, dos escalas y vistas de 320 a 1.440 px. |
+| 17/12/2026 | 0.5 | Registro con alias, guardado privado, transferencia desde invitado, conflictos entre dispositivos, tablas diaria e histórica y servidor con D1. | 29 pruebas aprobadas. Chrome con dos identidades simuladas, recarga, dos dispositivos, alias duplicado, comparación y resultados verificados. Despliegue privado y tablas profiles y scores comprobadas. |

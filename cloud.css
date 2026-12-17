@@ -1,0 +1,55 @@
+.cloud-bar,.cloud-pill,.cloud-rank,.cloud-link,.cloud-tabs,.cloud-check{display:flex;align-items:center}
+.cloud-bar{justify-content:space-between;margin:-8px 0 -7px;gap:8px}
+.cloud-bar button{min-height:36px;font-size:14px;font-weight:650}
+.cloud-pill{gap:9px}
+.cloud-pill svg,.cloud-rank{color:#ff924e}
+.cloud-pill span{font-size:12px;color:#a6b0c1;font-weight:550;display:flex;align-items:center;gap:6px;border-left:1px solid #ffffff25;padding-left:12px;margin-left:4px}
+.cloud-pill span:before{content:'';width:6px;height:6px;border-radius:50%;background:#a6b0c1}
+.cloud-pill.synced span:before{background:#50d7a1;box-shadow:0 0 7px #50d7a188}
+.cloud-pill.failed span,.cloud-pill.failed{color:#ff9588}
+.cloud-pill.failed span:before{background:#ff8268}
+.cloud-rank:hover{color:white}
+.cloud-card{border:1px solid #ffffff1f;border-radius:11px;background:linear-gradient(112deg,#253043,#121924);padding:16px;margin:15px 0 9px;overflow-wrap:anywhere;line-height:1.75;color:#bdc8d7}
+.cloud-card b,.cloud-card [data-cloud-status]{color:#fff;font-weight:740}
+.cloud-gate{width:min(100%,920px);margin:max(15px,9vh) auto;display:grid;grid-template-columns:45% 1fr;border:1px solid #ffffff21;border-radius:20px;overflow:hidden;background:linear-gradient(120deg,#1d2737,#121722);box-shadow:0 22px 85px #0006}
+.cloud-gate .cloud-art{height:100%;margin:0;background:linear-gradient(180deg,transparent 58%,#070d18b0),url(assets/pista.png) 74% center/cover}
+.cloud-content{padding:42px 38px}
+.cloud-content .logo{margin-bottom:40px;font-size:25px}
+.cloud-content h1{font-size:42px;letter-spacing:-.4px}
+.cloud-content .subtle{display:inline-flex;font-size:14px;margin-top:18px;text-decoration:none}
+.cloud-content input{margin-bottom:7px}
+.cloud-link{justify-content:center;text-decoration:none}
+.cloud-gate p,.cloud-content label{font-size:16px}
+.cloud-check{gap:10px;font-weight:500;cursor:pointer}
+.cloud-check input{width:auto;accent-color:var(--orange)}
+.cloud-tabs{gap:6px;background:#0c111a;margin:15px 0;padding:4px;border-radius:10px}
+.cloud-tabs button{flex:1;min-height:39px;font-size:14px;font-weight:680;border-radius:7px}
+.cloud-tabs .chosen{background:#2b3443;color:#ff994b}
+#online-error{color:#ffae93;font-size:14px}
+#online-error:empty{display:none}
+#ranking .scroll{max-height:37dvh}
+#ranking th,#ranking td{padding:10px 6px}
+#ranking tbody tr:nth-child(-n+3) td:first-child{color:#ffae61;font-weight:850}
+#ranking table{font-size:13px}
+#ranking .focus{font-weight:770}
+button:disabled{opacity:.6;cursor:default}
+footer [data-cloud-status]{font-weight:550}
+@media(max-width:700px){
+  .cloud-gate{grid-template-columns:1fr;margin:0 auto}
+  .cloud-gate .cloud-art{height:170px;background-position:72% 20%}
+  .cloud-content{padding:22px}
+  .cloud-content .logo{margin-bottom:18px;font-size:21px}
+  .cloud-content h1{font-size:34px}
+  .cloud-bar{margin:-5px 0 -4px}
+  .cloud-bar button{font-size:13px;gap:6px}
+  .cloud-pill span{display:none}
+  .cloud-pill.synced svg{color:#51dda6}
+  .cloud-pill.failed svg{color:#ff8578}
+  .cloud-pill b{overflow:hidden;text-overflow:ellipsis;max-width:36vw;white-space:nowrap}
+  #ranking th,#ranking td{padding:10px 5px}
+}
+@media(max-width:365px){
+  .cloud-bar button{font-size:12px;gap:4px}
+  .cloud-bar svg{width:14px}
+  .cloud-pill b{max-width:38vw}
+}

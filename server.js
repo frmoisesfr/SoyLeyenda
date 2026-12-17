@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createHash } = require('node:crypto')
 const Game = require('./engine.js')
-const publicFiles = new Set(['index.html','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
+const publicFiles = new Set(['index.html','access.js','cloud.css','cloud.js','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
   ...fs.readdirSync(path.join(__dirname,'assets')).map(f=>'assets/'+f)])
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript; charset=utf-8',
   '.woff2':'font/woff2','.txt':'text/plain','.svg':'image/svg+xml','.png':'image/png'}
@@ -13,7 +13,7 @@ function makeServer(){
   let day=''
   return http.createServer(async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff')
-    res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+    res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
     const url=req.url.split('?')[0]
     if(url!=='/api/reto'){
       const file=url==='/'?'index.html':url.slice(1)

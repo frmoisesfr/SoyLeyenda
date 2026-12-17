@@ -4,17 +4,17 @@ const html = str => String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').r
 const num = n=> n.toLocaleString('es-ES')
 const today = ()=>new Date().toISOString().slice(0,10)
 const fresh = ()=>G.create(crypto.getRandomValues(new Uint32Array(1))[0])
-const fileMode = location.protocol==='file:'||location.hostname.endsWith('.github.io')
 let local=true, page='home', daily=false, timer
 function read(key,fallback){
   try{return JSON.parse(localStorage.getItem('leyenda1-'+key))||fallback}
   catch{local=false;return fallback}
 }
-const career=G.restore(read('career',fresh()))
-let challenge=read('daily',null)
+let career=Cloud.hosted?fresh():G.restore(read('career',fresh()))
+let challenge=Cloud.hosted?null:read('daily',null)
 if(challenge)challenge=G.restore(challenge)
 let s=career
 function save(){
+  if(Cloud.hosted)return Cloud.change()
   try{localStorage.setItem('leyenda1-'+(daily?'daily':'career'),JSON.stringify(s))}
   catch{local=false}
 }
@@ -254,7 +254,7 @@ function calendar(){
   }).join('')}</section>`+(daily?dailyCard():road())
 }
 function table(){
-  return heading('Clasificación',btn('daily',icon('globe',18)+'Reto diario','secondary'))+`<section class="panel">
+  return heading('Clasificación',btn('world',icon('globe',18)+'Online','secondary'))+`<section class="panel">
   ${objectives()}<p>${G.seasonRaces(s).length} de 4 rondas · ${daily?'Suma el máximo de puntos.':s.level===5?'Objetivo · ganar el Mundial':'Cumple todos los objetivos en la misma temporada. Los marcados en verde reflejan la clasificación actual.'}</p>
   <div class="scroll"><table><thead><tr><th>Pos.</th><th>Piloto</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>Pts.</th></tr></thead><tbody>
   ${G.standings(s).map((p,i)=>`<tr class="${!p.id?'focus':''}"><td>${s.history.length&&p.results.length?i+1:'–'}</td><td>${html(p.name)}${!p.id?' (tú)':!daily&&p.name===G.rival(s)?' · Rival':''}</td>${G.dates.map((_,j)=>`<td>${p.results[j]==null?'–':p.results[j]===-1?'NC':p.results[j]+1+'º'}</td>`).join('')}<td>${p.points}</td></tr>`).join('')}
@@ -294,8 +294,9 @@ function render(){
   $('head').innerHTML=`<div class="wrap">${btn('home','<img src="marca.svg" alt=""> <span>Soy <em>Leyenda</em></span>','logo')}
     <nav>${nav.filter(([id])=>!daily||id!=='paddock').map(([id,i,t])=>btn(id,icon(i,18)+t,page===id?'active':'')).join('')}</nav>
     <div class="tools">${audioButton()}${tool('news','bell','Notificaciones',s.read<=s.actions.length?'unread':'')}${tool('options','settings','Ajustes')}<span></span>${btn('pilot','<span aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
-  $('main').innerHTML=(daily?`<div class="daily">Reto diario · ${s.daily}${btn('switch','Volver a mi carrera '+icon('arrow-right',16),'subtle')}</div>`:'')+({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}${local?'Guardado local · v0.4':'Sin guardado local'}</span>${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
+  $('main').innerHTML=Cloud.header()+(daily?`<div class="daily">Reto diario · ${s.daily}${btn('switch','Volver a mi carrera '+icon('arrow-right',16),'subtle')}</div>`:'')+({home,pilot,paddock,calendar,table,legacy})[page]()
+  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.5</span>${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
+  Cloud.update()
 }
 const dialog=$('dialog')
 function modal(name,body,sub=category()+' · Ronda '+(s.round+1),art=null){
@@ -381,7 +382,7 @@ function help(){
     <h3>Carrera en directo</h3><p>El mapa indica los puestos de los doce pilotos. Tu marcador es naranja. Grupo ampliado separa las etiquetas para leer los puestos. Púlsalo para ver las distancias a escala real. Toca un nombre para seguirlo. La tabla muestra los segundos respecto al líder y las flechas señalan cambios de posición. Puedes pausar, cambiar la velocidad o saltar hasta el final del tramo. Abre la crónica para repasar los adelantamientos. Cerrar el mapa guarda el directo.</p>
     <h3>2 · Elige el ritmo</h3><p>La especialidad de cada pista pesa el triple. La forma física, el ánimo y la moto afectan al ritmo. Con lluvia o fatiga es más fácil caer. Por debajo de 65 de salud debes recuperarte antes de correr.</p>
     <h3>3 · Gánate el ascenso</h3><p>Las cuatro rondas representan dos años. Consulta el objetivo en Clasificación. Los objetivos deben cumplirse a la vez. Desde Moto2 debes ser campeón con 85 puntos, 3 podios, 2 victorias y 3 duelos ganados. Negocia el contrato del año siguiente al terminar la cuarta ronda. A los 36 años se mide tu legado.</p>
-    <p class="note">Simulación independiente. Pilotos, equipos, calendarios, trazados y reglas de ascenso ficticios. El progreso se guarda en este navegador.</p>`,'Soy Leyenda')
+    <p class="note">Simulación independiente. Pilotos, equipos, calendarios, trazados y reglas de ascenso ficticios. Como invitado, el progreso se guarda en este navegador. En modo online, la cuenta guarda tus partidas en la nube.</p>`,'Soy Leyenda')
 }
 function audioButton(){
   return tool('sound',Atmosphere.silent()?'muted':'audio',Atmosphere.silent()?'Activar sonido':'Silenciar sonido')
@@ -394,8 +395,8 @@ function preferences(){
     ${Atmosphere.reduce.matches?'<small>Tu sistema ha solicitado reducir el movimiento.</small>':''}</div>`
 }
 function showOptions(){
-  modal('Ajustes',`<p>${local?'El progreso se guarda automáticamente en este navegador.':'No se puede guardar en este navegador. Descarga el historial antes de salir.'}</p>
-      ${preferences()}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
+  modal('Ajustes',`<p>${Cloud.hosted?'Tu cuenta sincroniza el progreso entre dispositivos.':local?'El progreso se guarda automáticamente en este navegador.':'No se puede guardar en este navegador. Descarga el historial antes de salir.'}</p>
+      ${preferences()}${btn('account','Cuenta online','secondary full')}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
       ${daily?btn('switch','Volver a mi carrera','secondary full'):btn('reset','Nueva carrera','secondary full')}`,'Soy Leyenda')
 
   $('volume').oninput=e=>{
@@ -422,27 +423,14 @@ function download(){
   a.href=URL.createObjectURL(new Blob([content.join('\n')],{type:'text/plain;charset=utf-8'}))
   a.download='Soy-Leyenda.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-async function showDaily(publish=false){
+function showDaily(){
   const valid=challenge?.daily===today(),finished=valid&&challenge.phase==='end'
   const result=finished?G.replay(today(),challenge.actions.join('')):null
   modal('Reto diario',`<p>Una temporada de MotoMini, el mismo piloto y cuatro rondas para todos. Tu carrera se guarda aparte. El reto cambia a las 00:00 UTC.</p>
-    ${result?`<h3>${result.points} puntos · ${result.wins} victorias</h3><p>Equilibrio personal · ${result.balance}/300</p>`:
+    ${result?`<h3>${result.points} puntos · ${result.wins} ${result.wins===1?'victoria':'victorias'}</h3><p>Equilibrio personal · ${result.balance}/300</p>`:
       btn('enter',(valid?'Seguir reto':'Jugar reto')+icon('arrow-right',16),'primary full')}
     ${daily?btn('switch','Volver a mi carrera','secondary full'):''}
-    ${fileMode?'<p>En esta edición el reto es individual. El servidor del juego habilita la tabla compartida.</p>':
-    `<div id="board"><p>Buscando clasificación…</p></div>`}`,'Desafío · '+today())
-  if(fileMode)return
-  try{
-    const options=publish?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({day:today(),actions:challenge.actions.join('')})}:{}
-    const response=await fetch('/api/reto',options)
-    if(!response.ok)throw Error()
-    const data=await response.json()
-    if(!$('board'))return
-    $('board').innerHTML=`<h3>Clasificación del día</h3><p>Puntos, victorias y equilibrio (salud, familia y ánimo). Cada secuencia de decisiones ocupa una plaza.</p>
-      ${data.rows.map((r,i)=>`<div class="record ${r.id===data.id?'focus':''}"><b>${i+1}º</b>Plan ${html(r.id)}<strong>${r.points} pts · ${r.wins} V · ${r.balance}</strong></div>`).join('')||'<p>Aún no hay resultados.</p>'}
-      ${finished&&!publish?btn('publish','Enviar mis decisiones','primary full')+'<p class="note">Se envían la fecha y las decisiones del reto sin tu nombre.</p>':''}
-      ${publish?'<p>Plan '+html(data.id)+' verificado · Puesto '+data.place+'</p>':''}`
-  }catch{if($('board'))$('board').innerHTML='<p>Tabla compartida no disponible. El reto se puede jugar en este navegador.</p>'}
+    ${Cloud.dailyActions(finished)}`,'Desafío · '+today())
 }
 function navigate(id){
   page=id;dialog.close();render();window.scrollTo(0,0)
@@ -450,6 +438,7 @@ function navigate(id){
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-do]')?.dataset.do
   if(!a)return
+  if(Cloud.handle(a))return
   if(a==='sound'||a==='motion'){
     Atmosphere.change(a,!Atmosphere.settings[a])
     if(a==='sound'&&!Atmosphere.settings.volume)Atmosphere.change('volume',32)
@@ -500,15 +489,13 @@ document.addEventListener('click',e=>{
     case 'news':news();break
     case 'download':download();break
     case 'daily':showDaily();break
-    case 'publish':showDaily(true);break
     case 'enter':
       if(challenge?.daily!==today())challenge=G.challenge(today())
       daily=true;s=challenge;save();navigate('home');break
     case 'switch':daily=false;s=career;navigate('home');break
     case 'options':showOptions();break
-    case 'reset':modal('¿Empezar de nuevo?',`<p>Se borrará tu carrera actual, incluido el historial. El reto diario se conserva.</p>${btn('clear','Borrar y empezar','primary full')}${btn('close','Cancelar','secondary full')}`,'Nueva carrera');break
-    case 'clear':Object.assign(career,fresh());save();navigate('home');edit();break
+    case 'reset':modal('¿Empezar de nuevo?',`<p>Se borrará tu carrera actual${Cloud.hosted?' de la nube':''}, incluido el historial. El reto diario se conserva.</p>${btn('clear','Borrar y empezar','primary full')}${btn('close','Cancelar','secondary full')}`,'Nueva carrera');break
+    case 'clear':s=career=fresh();save();navigate('home');edit();break
   }
 })
-save()
-render()
+Cloud.init()
