@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.6
+# Soy Leyenda · 0.7
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -9,6 +9,16 @@ Simulador de estrategia de motociclismo en español para navegador, independient
 El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está abierto a cualquier jugador. Las clasificaciones diaria e histórica se pueden consultar sin sesión. Puedes [crear una cuenta con correo y contraseña](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/#registro) o entrar con ChatGPT. Cada jugador solo puede cargar y actualizar su propia partida. La base D1 guarda el identificador de la cuenta en este sitio, el alias, la revisión, el momento de guardado y el progreso. El alias es público, único sin distinguir mayúsculas y de 3 a 18 caracteres alfanuméricos ASCII o guiones bajos. La clasificación no muestra correos, credenciales ni datos de la partida privada.
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
+
+### Bienvenida y continuidad de la historia
+
+Al empezar una campaña nueva se reproduce [El primer dorsal](assets/intro.mp4), una introducción de 14 segundos en H.264 y AAC, a 1280 × 720 y 30 fotogramas por segundo. Empieza en silencio. Permite activar el audio, pausar, reanudar, salir con Escape o saltar la presentación. Si el navegador bloquea la reproducción se ofrece el control manual. Ante un fallo de carga se puede seguir jugando. Si se reduce el movimiento, la reproducción es manual. Se puede volver a ver desde la bienvenida y los ajustes.
+
+La ficha pide nombre o apodo de hasta 24 caracteres, dorsal del 1 al 99, país y uno de cuatro estilos. La vista previa muestra las tres habilidades iniciales. Al confirmar se guarda el piloto y se abre la primera decisión. El alias de la clasificación sigue siendo independiente. Las fichas de ejemplo intactas de las versiones anteriores pasan por la bienvenida. Las partidas personalizadas, con decisiones o inversiones, y el reto diario mantienen su estado.
+
+La historia enlaza hasta 52 capítulos. El primer entrenamiento y la primera llegada a meta recuerdan la tarde elegida en el taller. La narración recoge ascensos, lesiones, energía y vínculos familiares. Al completar la ronda, la siguiente escena se abre directamente. Cerrar el diálogo da acceso a los paneles sin tomar una decisión. La despedida recupera el dorsal de la carrera.
+
+[Bienvenida en escritorio](bienvenida-0.7.jpg) · [Bienvenida en móvil](bienvenida-movil-0.7.jpg)
 
 ### Acceso con correo
 
@@ -113,3 +123,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 17/12/2026 | 0.5 | Registro con alias, guardado privado, transferencia desde invitado, conflictos entre dispositivos, tablas diaria e histórica y servidor con D1. | 29 pruebas aprobadas. Chrome con dos identidades simuladas, recarga, dos dispositivos, alias duplicado, comparación y resultados verificados. Despliegue privado y tablas profiles y scores comprobadas. |
 | 17/12/2026 | 0.5 · Apertura pública | Servidor de competición abierto, clasificaciones públicas y partidas privadas. Retirada del aviso de acceso restringido en GitHub Pages. | 30 pruebas aprobadas. En producción, ambas clasificaciones devuelven 200 y las rutas de perfil, registro, guardado y envío de puntos devuelven 401 sin sesión. |
 | 17/12/2026 | 0.6 | Registro e inicio con correo y contraseña, recuperación con código de un uso, cierre de sesión y vinculación opcional de cuentas anteriores. | 34 pruebas aprobadas. Chrome local con dos jugadores, conflictos, recuperación y vinculación. Registro sin ChatGPT, guardado, cierre de sesión, carga de la partida en otro navegador y clasificación verificados en producción con un perfil ficticio. |
+| 17/12/2026 | 0.7 | Introducción audiovisual, ficha obligatoria, guardado inmediato, continuidad entre capítulos y recuerdos del debut. | 36 pruebas aprobadas. Chrome de 320 a 1440 px, reproducción y salto, audio, fallo de vídeo, movimiento reducido, validación, reinicio, importación, sincronización entre navegadores y clasificación de dos perfiles de prueba. |

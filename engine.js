@@ -196,6 +196,12 @@ const Game = (() => {
       partner:null,love:0,cohabit:false,breakups:0,lifeLog:[],deals:[],offers:{},deal:0,
       payments:[],duels:{},prestige:30}
   }
+  function needsProfile(p){
+    if(p.daily||p.introduced===true||p.phase!=='event'||p.actions.length||p.history.length||
+      p.season!==1||p.round!==0||p.sponsor!==null||p.upgrade!==null||p.stance)return false
+    const sample=create()
+    return ['name','number','country','style'].every(k=>p[k]===sample[k])
+  }
   function restore(s){
     const restored={week:null,...defaults(s.level),...s}
     if(!s.daily&&s.phase==='race'&&!s.week)restored.phase='practice'
@@ -658,7 +664,7 @@ const Game = (() => {
     for(const a of actions)advance(s,Number(a))
     return {points:standings(s).find(p=>!p.id).points, wins:legacy(s).wins, balance:s.health+s.family+s.mood}
   }
-  return {practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,tactics,track,dates,changes,advance,
+  return {needsProfile,practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,tactics,track,dates,changes,advance,
     restore,manage,relationship,proposal,bargain,teamLock,terms,nextLevel,packages,stances,rival,duelRecord,sponsors,sponsorProgress,upgrades,factor,promotion,openMarket,performance,
     standings,seasonRaces,rank,targets,qualifies,premium,risk,legacy,challenge,replay}
 })()

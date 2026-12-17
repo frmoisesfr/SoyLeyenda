@@ -93,7 +93,7 @@ export function service(game,files){
         return new Response(files[key],{headers:{
           'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache','Referrer-Policy':'no-referrer',
           'X-Content-Type-Options':'nosniff',
-          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' "+publicOrigin+"; font-src 'self' "+publicOrigin+"; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' "+publicOrigin+"; media-src 'self' "+publicOrigin+"; font-src 'self' "+publicOrigin+"; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
         }})
       }
       const who=await identity(request,db,now)

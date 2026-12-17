@@ -1,8 +1,18 @@
-# Soy Leyenda · 0.6
+# Soy Leyenda · 0.7
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
 Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equipos y compite por una plaza en MotoGP. La familia, el presupuesto, la salud y los resultados condicionan tu próxima temporada.
+
+## El primer dorsal
+
+[Ver la introducción](https://frmoisesfr.github.io/SoyLeyenda/assets/intro.mp4) · [Bienvenida](bienvenida-0.7.jpg) · [Vista móvil](bienvenida-movil-0.7.jpg)
+
+La primera vez verás una película de 14 segundos. Pulsa **Activar sonido** para escuchar el motor y la música. Puedes saltarla y volver a verla desde **Ajustes**. Si has reducido el movimiento, empieza directamente en la bienvenida.
+
+Escribe tu nombre o apodo, elige dorsal, país y estilo de pilotaje. Pulsa **Empezar mi historia** para entrar en el taller de tu padre. Lo que decidas esa tarde se reflejará en tus primeros entrenamientos. El juego abre cada capítulo al terminar el anterior. Cierra la escena para explorar el paddock y pulsa **Continuar carrera** para retomarla.
+
+Las partidas en curso conservan su piloto y progreso. Puedes crear otro desde **Ajustes → Nueva carrera**. Al confirmar el reinicio se borra tu campaña anterior.
 
 ## Cuenta de piloto y clasificación
 

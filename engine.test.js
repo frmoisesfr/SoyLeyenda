@@ -433,3 +433,37 @@ test('La caída interrumpe el mapa en la vuelta indicada sin adelantar a un pilo
   }
   assert.fail('Sin caída')
 })
+
+test('El prólogo identifica fichas nuevas y conserva carreras, personalizaciones e inversiones',()=>{
+  const base=G.create(2026)
+  assert(G.needsProfile(base))
+  assert(G.needsProfile(G.restore(JSON.parse(JSON.stringify(base)))))
+  for(const change of [{name:'Eva'},{number:9},{country:'Japón'},{style:2},{introduced:true}]){
+    assert(!G.needsProfile(G.restore({...base,...change})))
+  }
+  for(const [op,id] of [['sponsor',0],['upgrade',0],['stance',1]]){
+    const s=G.create()
+    G.manage(s,op,id)
+    assert(!G.needsProfile(s))
+  }
+  G.advance(base,1)
+  assert(!G.needsProfile(base))
+  assert(!G.needsProfile(G.challenge('2026-12-17')))
+})
+test('El reproductor puede solicitar el MP4 completo o por intervalos',async t=>{
+  const server=makeServer()
+  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
+  t.after(()=>server.close())
+  const url='http://127.0.0.1:'+server.address().port+'/assets/intro.mp4'
+  const head=await fetch(url,{method:'HEAD'})
+  assert.equal(head.headers.get('content-type'),'video/mp4')
+  const size=+head.headers.get('content-length')
+  assert(size>0)
+  const read=range=>fetch(url,{headers:{range}})
+  const clip=await read('bytes=4-7')
+  assert.equal(clip.status,206)
+  assert.equal(clip.headers.get('content-range'),'bytes 4-7/'+size)
+  assert.equal(await clip.text(),'ftyp')
+  assert.equal((await (await read('bytes=-10')).arrayBuffer()).byteLength,10)
+  assert.equal((await read('bytes='+size+'-')).status,416)
+})

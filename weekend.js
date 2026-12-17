@@ -96,6 +96,15 @@ function sessionTitle(){
     case 'finale':return w.pos===1?'Defiende la victoria':w.pos===4?'El podio está a una curva':'Última vuelta'
   }
 }
+function firstPractice(){
+  if(s.history.length)return ''
+  const memory=[
+    'Reconoces la marca de tiza que hizo papá en la suspensión. Vas a comprobar si vuestro ajuste funciona.',
+    'Ayer tus amigos te enseñaron dónde soltar el freno en la curva dos. Hoy tendrás que encontrar la referencia a solas.',
+    'Dormiste de un tirón. Mientras los demás bostezan, tú ya llevas puestos los guantes.'
+  ][s.actions[0]]
+  return `<p>${memory} Por los altavoces suena tu nombre. «${html(s.name)}, dorsal ${s.number}, a pista».</p>`
+}
 function session(){
   const [name,,skill,weather,temp]=G.track(s)
   const w=s.week,phase=s.phase
@@ -105,7 +114,7 @@ function session(){
       `<p>${weather==='Lluvia'?'La primera tanda será en mojado. En el box han montado neumáticos de lluvia.':'Tu jefe técnico deja el cronómetro sobre el depósito.'} «${['Nos quedan seis vueltas. ¿Preparamos el sábado o pensamos ya en la carrera?','La goma tarda en entrar en temperatura. Elige qué quieres probar antes de volver al box.','Hoy nos interesa cómo responde la moto al frenar. ¿Qué probamos primero?','Hay una ventana sin tráfico. Dime en qué nos centramos esta tanda.'][s.round]}»</p>
       ${G.practice.map(([label,detail],i)=>choice(i,label,detail)).join('')}`
     body=`<div class="session-facts">${icon(weather==='Lluvia'?'cloud-rain':'sun',17)} ${weather} · ${temp} °C <span>${G.labels[skill]} ${s[skill]}</span><span>Energía ${s.energy}</span></div>
-      <div class="recap">${s.message} · ${effects(s.effect)}</div>${note}${preRaceTools()}`
+      <div class="recap">${s.message} · ${effects(s.effect)}</div>${firstPractice()}${note}${preRaceTools()}`
   }else if(phase==='qualifying'){
     body=`<div class="session-facts">Libres · P${w.fpPos} <span>${chrono(w.fpTime)}</span><span>Energía ${s.energy}</span></div>
       <p>${['El ensayo de ayer te da tres puntos extra para esta vuelta.','Ayer preparaste la carrera. Hoy toca encontrar velocidad a una vuelta.','Con la suspensión ajustada, la moto se siente más estable.'][w.practice]} ${w.fpPos<=3?'Tu tiempo está entre los mejores.':'El equipo te señala un hueco en el tráfico.'} Si fallas, cuenta tu vuelta de reserva.</p>
@@ -146,6 +155,8 @@ function chronicle(r){
   const past=s.history.slice(0,-1),last=r.week.log.at(-1)
   if(s.season===13&&s.round===3)return 'Cortas gas al cruzar la meta. Reconoces a tu familia al otro lado de la valla. Esta vez no vuelves al box hasta haber saludado a cada grada.'
   if(!past.length&&s.message==='Aprender con papá')return 'Papá espera junto a la báscula con la vieja libreta del taller. «Ya tenemos la primera página», te dice mientras apunta tu tiempo.'
+  if(!past.length&&s.message==='Rodar con mis amigos')return 'Tus amigos saltan junto a la valla de la curva dos. Les señalas la marca de frenada con el guante. También es su vuelta.'
+  if(!past.length&&s.message==='Descansar en casa')return 'Al bajar de la moto, papá te acerca una botella de agua. «¿Te quedaban fuerzas?» Sonríes. Por fin sabes cuánto dura una carrera de verdad.'
   if(r.round===3&&r.rank===1&&s.level===4&&!G.qualifies(s))return 'El equipo te recibe con la copa de Moto2. Tu representante guarda el teléfono. Esta vez, el título no ha bastado para conseguir la plaza en MotoGP.'
   if(r.round===3&&r.rank===1)return 'Ves al equipo encaramado a la valla. En la pizarra solo han escrito una palabra. «¡CAMPEÓN!»'
   if(r.pos===1&&past.some(p=>p.crash)&&!past.slice(past.findLastIndex(p=>p.crash)).some(p=>p.pos===1))return 'En el parque cerrado buscas a quien te ayudó a recuperar el hombro. Es tu primera victoria desde aquella caída.'

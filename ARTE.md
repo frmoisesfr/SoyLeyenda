@@ -55,3 +55,9 @@ TOP LEFT: First steps, view from behind a small junior racing school student wea
 ### Sonido y movimiento
 
 La banda de efectos se sintetiza en el navegador mediante osciladores, ruido filtrado y envolventes de volumen. No hay muestras de motores reales. Las transiciones, el semáforo, la barra del neumático, el desplazamiento del fondo, la lluvia y las partículas se animan con CSS y posiciones calculadas por el navegador. La opción de movimiento reducido desactiva esos efectos.
+
+## El primer dorsal · 0.7
+
+El vídeo [intro.mp4](assets/intro.mp4) combina las ilustraciones de taller, box, duelo y pista con el casco de la marca. Entre el semáforo y el duelo se proyecta una pista en movimiento desde la moto. La música, el motor, los pulsos de salida y las transiciones se sintetizan durante la exportación.
+
+Para regenerarlo, desde la raíz de Soy Leyenda, ejecuta `node tools/intro.cjs` en un entorno con Chrome, Playwright para Node y FFmpeg con libx264 y AAC. El [generador](tools/intro.cjs) utiliza únicamente medios del proyecto. Exporta 420 fotogramas y prepara el MP4 para empezar a reproducir antes de terminar la descarga.

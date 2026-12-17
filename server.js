@@ -4,10 +4,10 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createHash } = require('node:crypto')
 const Game = require('./engine.js')
-const publicFiles = new Set(['index.html','cloud.css','cloud.js','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
+const publicFiles = new Set(['index.html','welcome.js','welcome.css','cloud.css','cloud.js','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
   ...fs.readdirSync(path.join(__dirname,'assets')).map(f=>'assets/'+f)])
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript; charset=utf-8',
-  '.woff2':'font/woff2','.txt':'text/plain','.svg':'image/svg+xml','.png':'image/png'}
+  '.woff2':'font/woff2','.txt':'text/plain','.svg':'image/svg+xml','.png':'image/png','.mp4':'video/mp4'}
 function makeServer(){
   const plans = new Map()
   let day=''
@@ -17,9 +17,25 @@ function makeServer(){
     const url=req.url.split('?')[0]
     if(url!=='/api/reto'){
       const file=url==='/'?'index.html':url.slice(1)
-      if(!publicFiles.has(file)||req.method!=='GET')return res.writeHead(404).end()
+      if(!publicFiles.has(file)||!['GET','HEAD'].includes(req.method))return res.writeHead(404).end()
       res.setHeader('Content-Type',types[path.extname(file)])
-      return fs.createReadStream(path.join(__dirname,file)).on('error',()=>res.destroy()).pipe(res)
+      const target=path.join(__dirname,file)
+      const size=fs.statSync(target).size
+      let start=0,end=size-1
+      if(file.endsWith('.mp4')){
+        res.setHeader('Accept-Ranges','bytes')
+        const range=req.headers.range?.match(/^bytes=(\d*)-(\d*)$/)
+        if(range&&(range[1]||range[2])){
+          start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]))
+          if(range[1]&&range[2])end=Math.min(end,Number(range[2]))
+          if(start>end)return res.writeHead(416,{'Content-Range':'bytes */'+size}).end()
+          res.statusCode=206
+          res.setHeader('Content-Range',`bytes ${start}-${end}/${size}`)
+        }
+      }
+      res.setHeader('Content-Length',end-start+1)
+      if(req.method==='HEAD'||!size)return res.end()
+      return fs.createReadStream(target,{start,end}).on('error',()=>res.destroy()).pipe(res)
     }
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Content-Type','application/json; charset=utf-8')

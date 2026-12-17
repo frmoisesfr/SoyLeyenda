@@ -90,12 +90,12 @@ const Cloud=(()=>{
       conflict=cached.version!==user.version
       change()
     }
-    render();update()
     if(conflict)account()
     else if(imported){
       modal('Ya tienes una carrera',`<p>Has iniciado sesión como <b>${html(user.alias)}</b>. Se ha cargado tu partida de la nube. Puedes mantenerla o sustituirla por la partida de invitado que acabas de traer.</p>
         ${btn('keep','Mantener la de la nube','primary full')}${btn('replace','Revisar la de invitado','secondary full')}`,'Cuenta online')
     }
+    render();update()
   }
   function validTransfer(value){
     const c=value?.career
@@ -126,11 +126,11 @@ const Cloud=(()=>{
         <p class="note">Se abrirá el servidor de Soy Leyenda. La copia de invitado se queda en este navegador. Solo se publican tu alias y los resultados que envíes.</p><p id="online-error" role="alert"></p>`,'Soy Leyenda · Online')
       return
     }
-    modal(html(user.alias),`<div class="cloud-card"><span data-cloud-status>${status()}</span><br>${details(current())}<br>Último guardado · ${clock(user.saved)}</div>
+    modal(html(user.alias),`<div class="cloud-card"><span data-cloud-status>${status()}</span><br>${G.needsProfile(career)?'Piloto pendiente de crear':details(current())}<br>Último guardado · ${clock(user.saved)}</div>
       ${issue?'<p class="minus">'+html(issue)+'</p>':''}
       ${conflict?`<p>Otra pestaña o dispositivo ha guardado cambios. Revisa las dos partidas antes de continuar.</p>${btn('compare','Comparar partidas','primary full')}`:
         btn('sync','Sincronizar ahora','primary full')}
-      ${btn('world','Clasificación online','secondary full')}
+      ${G.needsProfile(career)?'':btn('world','Clasificación online','secondary full')}
       ${imported?btn('replace','Revisar partida de invitado','secondary full'):''}
       ${!user.emailEnabled&&user.via==='sites'?btn('link-email','Añadir acceso con correo','secondary full'):''}
       ${btn('logout','Cerrar sesión','secondary full')}
@@ -386,5 +386,6 @@ const Cloud=(()=>{
   addEventListener('online',flush)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
   addEventListener('pageshow',e=>{if(hosted&&e.persisted)location.reload()})
-  return {hosted,change,init,handle,header,update,dailyActions,status}
+  const loginLink=()=>`<a href="${site}/" target="_top">Entrar o registrarse</a>`
+  return {hosted,change,flush,init,handle,header,update,dailyActions,status,loginLink}
 })()
