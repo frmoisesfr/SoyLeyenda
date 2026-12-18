@@ -1,10 +1,10 @@
 // Desde SoyLeyenda con Playwright, Chrome y FFmpeg. Se puede indicar un solo corto como argumento.
 const render=require('./intro.cjs')
 const seconds=6,fps=24,rate=48000
-const films=['amanecer','parrilla','llave','podio','despedida']
+const films=['amanecer','parrilla','llave','podio','despedida','dieciseis','veintidos','treinta']
 function score(id){
   const buf=Buffer.alloc(seconds*rate*4),wave=x=>Math.sin(2*Math.PI*x)
-  const themes=[[196,294,370,440,587],[110,110,165,220,330],[220,330,294,247,165],[262,330,392,523,659],[294,220,196,165,147]]
+  const themes=[[196,294,370,440,587],[110,110,165,220,330],[220,330,294,247,165],[262,330,392,523,659],[294,220,196,165,147],[165,247,330,370,494],[220,277,330,440,554],[196,247,392,330,294]]
   let seed=31,lo=0,phase=0
   for(let i=0;i<seconds*rate;i++){
     const t=i/rate,noise=(seed=seed*16807%2147483647)/1073741824-1
@@ -19,7 +19,7 @@ function score(id){
       v+=.09*wave(phase)+.055*wave(2*phase)+.05*wave(.5*phase)+lo*.28
       if(t<2.5)v+=.14*wave(735*t)*Math.exp(-17*(t%.5))
     }
-    if(id===0||id===4)v+=.19*lo+.19*noise*Math.exp(-75*(t%.5))
+    if(id===0||id>=4)v+=.19*lo+.19*noise*Math.exp(-75*(t%.5))
     if(id===2)for(const start of [2.83,3.27,3.55,3.72]){
       const x=t-start
       if(x>=0)v+=Math.exp(-19*x)*(.16*noise+.15*wave(1370*x)+.09*wave(2350*x))
@@ -31,11 +31,11 @@ function score(id){
   return buf
 }
 
-async function setup({id,vertical}){
+async function setup({id,vertical,stage}){
   const cv=document.createElement('canvas'),c=cv.getContext('2d',{alpha:false})
   const W=cv.width=vertical?720:1280,H=cv.height=vertical?1280:720,X=W/2
-  const files=['memoria','box','taller','duelo','vida']
-  const imgs=await Promise.all(files.map(async file=>{const img=new Image();img.src='assets/'+file+'.png';await img.decode();return img}))
+  const files=['memoria','box','taller','duelo','vida','garaje','victoria','rival','familia','boxedad']
+  const imgs=await Promise.all(files.map(async (file,i)=>{const img=new Image();img.src='assets/'+file+(i>=5?'.webp':'.png');await img.decode();return img}))
   document.fonts.add(await new FontFace('Race','url(assets/barlow.woff2)',{style:'italic',weight:'800'}).load())
   const dark='#080c16',gold='#ffae52',ivory='#fff2d6',clamp=x=>Math.min(1,Math.max(0,x)),tau=2*Math.PI
   function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
@@ -128,8 +128,11 @@ async function setup({id,vertical}){
     [['ANTES DE DORMIR','PONGO LA ALARMA.'],['VALENCIA','MI PRIMER VIERNES.']],
     [['EN LA PARRILLA','AGUANTO EL AIRE.'],['','']],
     [['PAPÁ ME ESPERA','FUERA DEL BOX.'],['LLEVA ALGO','EN EL BOLSILLO.']],
-    [['MI PRIMER PODIO.','BUSCO A LOS MÍOS.'],['AHÍ ESTÁN.','EN PRIMERA FILA.']],
-    [['SE VACÍA','EL CIRCUITO.'],['MAÑANA SERÉ YO','QUIEN ELIJA EL CAMINO.']]
+    [['MI PRIMER PODIO.','BUSCO A LOS MÍOS.'],['ESTE PODIO','TAMBIÉN ES SUYO.']],
+    [['SE VACÍA','EL CIRCUITO.'],['PAPÁ Y YO.','COMO AL PRINCIPIO.']],
+    [['PAPÁ ME ENSEÑÓ','A ESCUCHAR.'],['HASTA A QUIEN','QUIERO GANAR.']],
+    [['EN CASA,','EL CAFÉ SE ENFRÍA.'],['EN EL BOX,','NOS DAN LAS TANTAS.']],
+    [['BERTO YA SABE','LO QUE VOY A DECIR.'],['PAPÁ LO SABE','DESDE HACE AÑOS.']]
   ]
   window.frame=t=>{
     const u=t-2.85,part=+(u>=0),time=part?u:t
@@ -151,18 +154,38 @@ async function setup({id,vertical}){
       if(!part)art(2,0,.61,vertical?180:0,vertical?681:H)
       else key(u)
     }else if(id===3){
-      if(!part)art(3,3,.504,0,vertical?965:H)
-      else art(0,2,.51,0,vertical?965:H)
+      if(!part)art(6,stage,.46,vertical?148:0,vertical?637:H)
+      else art(8,stage,.51,vertical?242:0,vertical?364:H)
       for(let j=1;j<190;j++){
         const z=1+j%6*.31
         c.save();c.translate((j*577+50*Math.sin(j+t*2)+50)%(W+60)-30,(j*199+t*151*z)%(H+60)-30)
         c.rotate(j*.19+t*z);rect(0,0,z*7,z*4*Math.cos(j+t*4),[gold,'#e25325',ivory][j%3]);c.restore()
       }
-    }else{
+    }else if(id===4){
       if(!part)art(4,3,.41,0,vertical?947:H)
-      else art(0,0,.39,vertical?184:0,vertical?690:H)
+      else art(5,3,.50,vertical?200:0,vertical?515:H)
       light(X+115,H*.33+time*29,381,'#ff853073')
-      rect(0,0,W,H,'rgba(9,8,19,'+(.09+.33*clamp(time/3))+')')
+      rect(0,0,W,H,'rgba(9,8,19,'+(.09+.25*clamp(time/3))+')')
+    }else{
+      // El contador de años gira entre las dos viñetas como un odómetro.
+      const year=[16,22,30][id-5],index=id-4
+      const file=[[5,7],[8,9],[9,5]][id-5][part]
+      art(file,index,.5,vertical?235:0,vertical?(file===8?344:478):H)
+      light(X-320+time*173,H*.25,259,'#ffb35a45')
+      const y=vertical?742:90
+      rect(X-141,y-52,282,99,'#0b101cee')
+      rect(X-141,y-52,7,99,'#ff7128')
+      c.save()
+      c.beginPath();c.rect(X-125,y-44,103,88);c.clip()
+      c.translate(-74,0)
+      const value=part?year:year-2*(1-clamp(t/1.36))**2
+      for(let n=year-2;n<=year;n++)title(String(n),y+26+(n-value)*88,79,ivory)
+      c.restore()
+      c.save();c.translate(55,0);title('AÑOS',y+15,45,gold);c.restore()
+      for(let k=0;k<37;k++){
+        const d=(k+time*7)%37
+        rect(X+(d-18)*15,y+57,3,k%5?7:15,d<18?gold:'#83848e')
+      }
     }
     if(id!==3&&!(id===1&&part))for(let j=1;j<87;j++){
       const x=(j*337+t*(13+j%18))%W,y=(j*503+H-t*(14+j%24))%H
@@ -184,9 +207,11 @@ async function setup({id,vertical}){
 
 async function main(){
   for(const [id,file] of films.entries()){
-    if(process.argv[2]&&process.argv[2]!==file)continue
-    for(const vertical of [false,true])await render({setup,settings:{id,vertical},score:()=>score(id),
-      outputFile:'assets/'+file+(vertical?'-vertical':'')+'.mp4',seconds,fps,rate})
+    if(process.argv.length>2&&!process.argv.slice(2).includes(file))continue
+    for(const stage of id===3?[0,1,2,3]:[0]){
+      for(const vertical of [false,true])await render({setup,settings:{id,vertical,stage},score:()=>score(id),
+        outputFile:'assets/'+file+(stage||'')+(vertical?'-vertical':'')+'.mp4',seconds,fps,rate})
+    }
   }
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

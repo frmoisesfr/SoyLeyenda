@@ -462,7 +462,7 @@ test('El prólogo identifica fichas nuevas y conserva carreras, personalizacione
   assert(!G.needsProfile(base))
   assert(!G.needsProfile(G.challenge('2026-12-17')))
 })
-for(const name of ['intro','amanecer','parrilla','llave','podio','despedida'])for(const file of [name+'.mp4',name+'-vertical.mp4']){
+for(const name of ['intro','amanecer','parrilla','llave','podio','podio1','podio2','podio3','dieciseis','veintidos','treinta','despedida'])for(const file of [name+'.mp4',name+'-vertical.mp4']){
   test('El reproductor puede solicitar '+file+' completo o por intervalos',async t=>{
     const server=makeServer()
     await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
@@ -1018,4 +1018,37 @@ test('La carta con baja médica precede a la revisión y las firmas antiguas se 
   assert.equal(old.sponsor,0)
   assert(!old.beat&&!G.brandWindow(old))
   assert.equal(Mobile.timeline(old).messages.find(m=>m.contact==='brand0').at,108)
+})
+
+test('Las edades cambian con las temporadas aunque no haya ascenso',()=>{
+  const s=G.create(10),stages=[],clips=[]
+  for(let season=1;season<=13;season++){
+    s.season=season
+    const age=G.age(s)
+    for(let i=0;i<4;i++)assert.equal(G.script.ageAt(4*(season-1)+i+1),age)
+    stages.push(G.script.stage(age))
+    if(G.script.birthdays[age])clips.push(G.script.birthdays[age])
+    assert.equal(s.level,0)
+  }
+  assert.deepEqual(stages,[0,0,1,1,1,2,2,2,2,3,3,3,3])
+  assert.deepEqual(clips,['dieciseis','veintidos','treinta'])
+})
+test('El vídeo del podio se elige por la primera llegada al cajón al releer la carrera',()=>{
+  for(const [season,file] of [[1,'podio'],[3,'podio1'],[6,'podio2'],[10,'podio3']]){
+    const s=G.restore({...G.create(9),season:13,history:[
+      {season:1,pos:0},{season:1,pos:4},{season,pos:3},{season:13,pos:1}]})
+    assert.equal(G.script.filmFile(s,'podio'),file)
+    assert.equal(G.script.filmFile(s,'llave'),'llave')
+  }
+})
+test('El servidor local entrega los diez atlas de edad en WebP',async t=>{
+  const server=makeServer()
+  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
+  t.after(()=>server.close())
+  for(const file of ['garaje','familia','boxedad','salud','victoria','rival','escuela','prensa','pareja','acuerdo']){
+    const response=await fetch('http://127.0.0.1:'+server.address().port+'/assets/'+file+'.webp')
+    assert.equal(response.status,200)
+    assert.equal(response.headers.get('content-type'),'image/webp')
+    assert.equal(Buffer.from(await response.arrayBuffer()).toString('ascii',8,12),'WEBP')
+  }
 })

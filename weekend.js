@@ -16,13 +16,37 @@ const chapters=[
 ].join(' ').split(' ')
 const weekendLabels={practice:'Libres',qualifying:'Clasificación',race:'Salida',chase:'Media carrera',finale:'Última vuelta'}
 const timestamps={practice:'Viernes · 10:00',qualifying:'Sábado · 14:15',race:'Domingo · 14:00'}
+const cast={taller:'garaje',family:'familia',pit:'boxedad',crew:'boxedad',recovery:'salud',cup:'victoria',
+  school:'escuela',nico:'rival',press:'prensa',couple:'pareja',deal:'acuerdo'}
+function still(key,years=G.age(s)){
+  if(Object.hasOwn(cast,key)){
+    const stage=key==='couple'?(years<22?0:years<26?1:years<32?2:3):Story.stage(years)
+    return `<div class="still tile quadrant${stage}" data-years="${years}" style="background-image:url(assets/${cast[key]}.webp)"></div>`
+  }
+  const [file,q]=plates[key]||[key,0]
+  return `<div class="still ${plates[key]?'tile quadrant'+q:'full-image'}" style="background-image:url(assets/${file}.png)"></div>`
+}
+function eventArt(){
+  const recovery=s.phase==='event'?s.health<65:s.scene?.recovery
+  if(recovery)return 'recovery'
+  const echo=Story.echo(s)
+  if(echo)return echo.thread.art
+  const n=Story.number(s)
+  const original=Episodes.pick(s,false)?.art||chapters[n-1]
+  const speaker=Dialogue.scene(s)[0].split(' · ')[0]
+  if(speaker==='Nico Weber')return 'nico'
+  if(speaker==='Papá')return original==='family'?'family':'taller'
+  if(speaker==='Inés'||speaker==='Mamá')return 'family'
+  if(speaker==='Berto'&&['notes','crew','travel','sunset'].includes(original))return 'pit'
+  return original
+}
 function shot(){
   const last=s.history.at(-1),rain=G.track(s)[3]==='Lluvia'
   if(s.beat)return Narrator.beatInfo().art
   switch(s.phase){
     case 'talk':return Story.fork(s).art
     case 'life':return 'couple'
-    case 'event':return (s.health>=65&&Story.echo(s)?.thread.art)||Episodes.pick(s)?.art||(s.health<65?'recovery':chapters[(s.season-1)*4+s.round])
+    case 'event':return eventArt()
     case 'practice':return s.health<65?'recovery':'pit'
     case 'qualifying':return rain?'rain':'fast'
     case 'race':return 'grid'
@@ -30,13 +54,12 @@ function shot(){
     case 'finale':return rain?'rain':s.week.pos===1?'flag':'fight'
     case 'contract':return 'deal'
     case 'end':return 'sunset'
-    case 'result':return last.crash?'fall':last.skip?'recovery':last.pos===1?'cup':last.pos<=3?'crew':'flag'
+    case 'result':return last.crash?'fall':last.skip?'recovery':last.pos<=3?'cup':'flag'
   }
 }
-function picture(key,tag='',cls=''){
-  const [file,q]=plates[key]||[key,0]
+function picture(key,tag='',cls='',years=G.age(s)){
   return `<div class="frame ${cls} ${key}" aria-hidden="true">
-    <div class="still ${plates[key]?'tile quadrant'+q:'full-image'}" style="background-image:url(assets/${file}.png)"></div>
+    ${still(key,years)}
     ${key==='rain'?'<div class="drops"></div>':''}${Atmosphere.sparks(10)}${tag}</div>`
 }
 function trail(){

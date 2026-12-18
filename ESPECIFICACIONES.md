@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.13
+# Soy Leyenda · 0.14
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -10,7 +10,30 @@ El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgp
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
 
-### Secuencia de escenas y cortos · Versión 0.13
+### Reiniciar juego · Versión 0.14
+
+En la campaña, **Reiniciar juego** aparece al pie de página y en **Ajustes**. Durante el reto diario hay que volver primero a la campaña. El [aviso](reinicio-0.14.jpg) identifica al piloto por nombre, dorsal, temporada y edad. Indica si la pérdida afecta al navegador o a la cuenta sincronizada. El foco inicial está en **Cancelar y seguir jugando**. Cerrar el diálogo, cancelar o pulsar Escape conserva la carrera.
+
+**Borrar progreso y reiniciar** sustituye el piloto por una ficha nueva de 12 años en MotoMini. Se eliminan los resultados, atributos adquiridos, decisiones, móvil, objetivos, historial, contratos, recuerdos desbloqueados y epílogo de esa campaña. El juego vuelve a la bienvenida con una apertura diferente. Se conservan el reto diario, las preferencias del dispositivo, la cuenta y las puntuaciones publicadas.
+
+El invitado sustituye únicamente la clave local de carrera. En el servidor, primero se guardan los cambios pendientes. El reinicio usa la revisión actual y la partida en memoria se sustituye al recibir confirmación. Un error muestra un aviso y permite reintentar. Una revisión desactualizada requiere revisar la sincronización para evitar sobrescribir otra sesión.
+
+### Edades y recuerdos
+
+La edad se calcula a partir de la temporada. Cambia cada cuatro rondas aunque el piloto permanezca en su categoría. Las [40 viñetas de personajes](ARTE.md#el-paso-de-los-años--014) se distribuyen en diez láminas. Los cambios se ven en el avatar, **Mi piloto**, las escenas, el móvil, el diario y los vídeos. Los planos de circuito con casco y las imágenes de objetos se comparten entre etapas.
+
+| Temporadas | Edad del piloto | Transición | Vídeo vertical | Vídeo horizontal |
+|---|---|---|---|---|
+| 1–2 | 12–14 | [El primer dorsal](piloto-12-0.14.jpg) | [9:16](assets/intro-vertical.mp4) | [16:9](assets/intro.mp4) |
+| 3–5 | 16–20 | Escuchar al rival | [9:16](assets/dieciseis-vertical.mp4) | [16:9](assets/dieciseis.mp4) |
+| 6–9 | 22–28 | Las horas del box | [9:16](assets/veintidos-vertical.mp4) | [16:9](assets/veintidos.mp4) |
+| 10–13 | 30–36 | [Sin decir nada](piloto-36-0.14.jpg) | [9:16](assets/treinta-vertical.mp4) | [16:9](assets/treinta.mp4) |
+
+Al cerrar la firma de equipo que abre una etapa, aparece un corto antes de la nueva decisión. La pareja tiene cuatro etapas adultas a partir de los 18, 22, 26 y 32 años. La despedida muestra al veterano con su padre mayor. El epílogo conserva la última etapa visual.
+
+El diario muestra las edades de la conversación y de la carta por separado. Las noticias y las fotos de la red social usan la ronda original. El primer podio utiliza la primera clasificación de carrera entre los tres primeros, sin contar caídas ni bajas. Al volver a verlo desde Legado conserva aquel montaje. Los nombres de archivo para cada etapa son `podio`, `podio1`, `podio2` y `podio3`, con sufijo `-vertical` en móvil vertical. Se aprovecha el historial de las partidas anteriores sin migrar la base de datos.
+
+### Secuencia de escenas y cortos
 
 En la víspera de Valencia, el piloto conversa con su padre. Cada una de las cuatro aperturas ofrece tres decisiones. La pantalla de cierre muestra la elección, la respuesta del interlocutor y el efecto aplicado. Al pulsar **Llegar al circuito** pasa la noche y se abre la oficina el viernes a las 09:00. Marta, la coordinadora, presenta las propuestas de las marcas. El jugador puede revisarlas en el móvil o ir directamente al box para los libres de las 10:00.
 
@@ -25,7 +48,7 @@ Los cierres de conversación, la vida personal y la respuesta a cada carta tiene
 | La víspera de Valencia | Tras la respuesta de papá y antes de las acreditaciones | [9:16](assets/amanecer-vertical.mp4) | [16:9](assets/amanecer.mp4) |
 | El primer semáforo | Al elegir la primera maniobra de salida. El mapa espera a que acabe el vídeo o se salte. | [9:16](assets/parrilla-vertical.mp4) | [16:9](assets/parrilla.mp4) |
 | La llave de latón | Al dejar el primer resultado y antes de hablar del banco de trabajo | [9:16](assets/llave-vertical.mp4) | [16:9](assets/llave.mp4) |
-| El primer podio | Al terminar por primera vez entre los tres primeros | [9:16](assets/podio-vertical.mp4) | [16:9](assets/podio.mp4) |
+| El primer podio | Al terminar por primera vez entre los tres primeros. Enlaces al montaje infantil | [9:16](assets/podio-vertical.mp4) | [16:9](assets/podio.mp4) |
 | El último domingo | Entre el resultado de la ronda 52 y el lunes de la retirada | [9:16](assets/despedida-vertical.mp4) | [16:9](assets/despedida.mp4) |
 
 Cada corto dura seis segundos en MP4 H.264 a 24 fps con sonido AAC. Utiliza la misma selección de encuadre que la introducción. Se respeta el sonido del juego, se pausa la banda sonora y se puede saltar la escena. El vídeo se activa al alcanzar el momento de la historia. Cerrar y volver a abrir la partida conserva la decisión. En **Legado → Escenas de mi carrera** se pueden repetir los cortos desbloqueados, incluso si se ha desactivado la reproducción automática con movimiento reducido. El reto diario queda fuera de esta secuencia.
@@ -38,7 +61,7 @@ Al empezar una campaña nueva se reproduce **El primer dorsal**. Los dos montaje
 - El [montaje panorámico](assets/intro.mp4) mide 1280 × 720. Se usa en horizontal, en escritorios grandes y como alternativa si el archivo vertical no se carga.
 - El reproductor solo solicita el formato elegido. Si cambia la orientación durante la reproducción, cambia de archivo y conserva el instante, la pausa y el estado del sonido. Esta regla se aplica al inicio y al repetir la introducción.
 
-El vídeo empieza en silencio. Permite activar el audio, pausar, reanudar, salir con Escape o saltar la presentación. Si el navegador bloquea la reproducción se ofrece el control manual. Ante un fallo de carga se puede seguir jugando. Si se reduce el movimiento, la reproducción es manual. Se puede volver a ver desde la bienvenida y los ajustes.
+El vídeo intenta comenzar con sonido desde el primer fotograma, salvo que el jugador haya desactivado el sonido o dejado el volumen a cero. Si el navegador bloquea el inicio, aparece [Reproducir con sonido](audio-0.14.jpg) y la película espera el gesto del jugador. Permite silenciar, pausar, reanudar, salir con Escape o saltar la presentación. Ante un fallo de carga se puede seguir jugando. Si se reduce el movimiento, la reproducción es manual. Se puede volver a ver desde la bienvenida y los ajustes.
 
 La ficha pide nombre o apodo de hasta 24 caracteres, dorsal del 1 al 99, país y uno de cuatro estilos. La vista previa muestra las tres habilidades iniciales. Al confirmar se guarda el piloto y se abre la primera decisión. El alias de la clasificación sigue siendo independiente. Las fichas de ejemplo intactas de las versiones anteriores pasan por la bienvenida. Las partidas personalizadas, con decisiones o inversiones, y el reto diario mantienen su estado.
 
@@ -301,7 +324,7 @@ Una vuelta dura 7,5 segundos de pantalla a velocidad 1×. Se puede pausar, acele
 
 ### Dirección visual y accesibilidad
 
-Se han incorporado 20 viñetas nuevas, reutilizadas según el contexto. La [guía de arte](ARTE.md) documenta cada lámina. Los efectos de audio se inician con una interacción. Se puede silenciar desde la cabecera y desde cada escena. En Ajustes se regula el volumen y se puede desactivar el movimiento. Las preferencias se guardan en este navegador independientemente del piloto. Se respeta también la preferencia del sistema para reducir el movimiento.
+El juego combina las ilustraciones de circuito, las escenas de contexto y las variantes por edad. La [guía de arte](ARTE.md) documenta cada lámina. Los efectos de audio se inician con una interacción. Se puede silenciar desde la cabecera y desde cada escena. En Ajustes se regula el volumen y se puede desactivar el movimiento. Las preferencias se guardan en este navegador independientemente del piloto. Se respeta también la preferencia del sistema para reducir el movimiento.
 
 ## Paddock y vida personal
 
@@ -359,3 +382,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 17/12/2026 | 0.11 | Dos canciones por fase, cuatro debuts, sucesos aleatorios, diálogos y respuestas variables, interfaz adaptable y controles en horizontal. | 61 pruebas aprobadas, 5000 campañas, reproducción AAC por intervalos, recarga y guardado privado, Chrome de 320 a 1920 px. |
 | 18/12/2026 | 0.12 | Introducción vertical, encuadres propios, cambio de formato al girar y alternativa panorámica. | 62 pruebas aprobadas. Chrome con pantallas emuladas entre 320 y 1366 px, pausa, audio, giro, reproducción completa, repetición y fallo de carga. 420 fotogramas y audio AAC idéntico en ambos formatos. |
 | 18/12/2026 | 0.13 | Cierre de diálogos y vida personal, oficina de patrocinios, doce cartas con alternativas propias, cinco cortos en dos formatos y reproducción desde Legado. | 75 pruebas aprobadas, 5.000 campañas simuladas, diez archivos verificados con FFprobe y Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. Recarga, firma, giro en pausa, directo, podio, retirada, reducción de movimiento y fallo del vídeo vertical. |
+| 18/12/2026 | 0.14 | Introducción con audio, reinicio confirmado, cuatro etapas visuales, 40 viñetas, tres transiciones y primer podio según la edad. | 91 pruebas aprobadas. FFprobe verificó 24 MP4 con AAC. Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. Se probaron el giro, el bloqueo de audio simulado, el reinicio local, el reintento online simulado y la API de guardado con datos de prueba. |

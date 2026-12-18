@@ -151,7 +151,7 @@ const Game = (() => {
       fans:125, rapport:65, speed:44, corner:44, control:44, setup:0,
       week:null,live:null,history:[], actions:[], message:'', read:0}
   }
-  const age=s=>12+(s.season-1)*2
+  const age=s=>script.ageAt(1+(s.season-1)*4)
   const trackId=s=>(s.level<2?[0,1,2,3]:s.level===2?[6,1,2,3]:[4,5,7,0])[s.round]
   const track=s=>tracks[trackId(s)]
   function story(s){

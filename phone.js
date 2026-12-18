@@ -56,9 +56,9 @@ const Phone=(()=>{
   function more(list){
     return list.length>limit?button('more','Ver anteriores '+icon('chevron-down',16),'older'):''
   }
-  function photo(key){
-    const [file,q]=plates[key]||[key,0]
-    return `<div class="frame mobile-art" aria-hidden="true"><div class="still ${plates[key]?'tile quadrant'+q:'full-image'}" style="background-image:url(assets/${file}.png)"></div></div>`
+  function photo(key,at){
+    const years=at?Story.ageAt(Math.floor(at/100)):G.age(s)
+    return `<div class="frame mobile-art" aria-hidden="true">${still(key,years)}</div>`
   }
   function social(){
     const post=Mobile.current(s).post
@@ -72,7 +72,7 @@ const Phone=(()=>{
       items.social.slice(0,limit).map(x=>{
         const liked=!!s.mobile?.likes?.[x.at]
         return `<article class="phone-post"><div class="byline"><b>${html(x.author)}</b><small>${stamp(x.at)}</small></div>
-          <p>${html(x.text)}</p>${photo(x.art)}<div class="social-controls">
+          <p>${html(x.text)}</p>${photo(x.art,x.at)}<div class="social-controls">
           ${button('like-'+x.at,icon('heart',18)+num(x.likes+Number(liked)),'like',`aria-label="Me gusta" aria-pressed="${liked}"`)}
           <span>${icon('message-circle',16)} 1</span></div>
           <div class="fan-comment"><b>@VueltaFinal</b> ${html(x.comment)}</div></article>`
@@ -83,7 +83,7 @@ const Phone=(()=>{
       items.news.slice(0,limit).map((article,i)=>`<details class="article" ${i?'':'open'}>
         <summary><span class="byline"><b>${html(article.source)}</b><small>${stamp(article.at)}</small></span>
         <span class="paper-title">${html(article.title)}${icon('chevron-down',16)}</span></summary>
-        ${photo(article.art)}<p>${html(article.text)}</p></details>`).join('')+more(items.news)+'</div>'
+        ${photo(article.art,article.at)}<p>${html(article.text)}</p></details>`).join('')+more(items.news)+'</div>'
   }
   // Una misma mesa de negociación desde la bandeja, el paddock y las escenas.
   let selected,confirming,signedTeam,receipt
@@ -255,7 +255,7 @@ const Phone=(()=>{
     const parent=dialog.open
     device.onclose=()=>{
       device.remove()
-      if(signedTeam){navigate('home');return play()}
+      if(signedTeam){navigate('home');play();return Prologue.birthday()}
       render()
       if(parent&&dialog.open){
         if(changed){

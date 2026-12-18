@@ -1,6 +1,6 @@
 # Dirección de arte
 
-Ilustraciones originales realizadas con la herramienta integrada ImageGen. Los archivos PNG se conservan en el proyecto. El avatar utiliza el mismo casco mediante encuadre CSS.
+Ilustraciones originales realizadas con la herramienta integrada ImageGen. Los archivos PNG se conservan en el proyecto. Desde la edición 0.14 el avatar muestra la cara del piloto a la edad actual.
 
 ## [Pista](assets/pista.png)
 
@@ -71,3 +71,55 @@ Ejecuta `node tools/intro.cjs --vertical` para regenerar [intro-vertical.mp4](as
 El [generador de cortos](tools/chapters.cjs) reutiliza el exportador del prólogo. Ejecuta `node tools/chapters.cjs` en la raíz con Chrome, Playwright y FFmpeg. Para exportar una sola pareja de vídeos, añade su nombre, por ejemplo `node tools/chapters.cjs llave`.
 
 Cada montaje tiene 144 fotogramas a 24 fps. Las ilustraciones de memoria, taller, box, duelo y vida se combinan con el cronómetro, la recta proyectada desde la moto, la caída y los rebotes de la llave de latón, el confeti y la luz del atardecer. Los encuadres, la tipografía y los controles dejan espacio para las pantallas altas. Las cinco pistas de audio se sintetizan durante la exportación y cada una es idéntica en sus dos formatos.
+
+## El paso de los años · 0.14
+
+Diez láminas originales de cuatro viñetas se generaron con ImageGen integrado, usando [el taller original](assets/taller.png) como referencia. Las copias del juego están en WebP. La selección de escena en [weekend.js](weekend.js) comparte el calendario de [story.js](story.js) con la videoteca y el móvil. El avatar procede de la lámina del garaje.
+
+Para reproducir el montaje, ejecuta `node tools/intro.cjs`, `node tools/intro.cjs --vertical` y `node tools/chapters.cjs`. Los capítulos admiten varios nombres en una sola ejecución. El argumento `podio` exporta los ocho archivos del primer podio. El prólogo enseña la evolución del piloto, el rival y el padre en los planos finales. Los capítulos de 16, 22 y 30 años muestran un contador animado, dos planos y música original. En la despedida se recupera el encuadre del taller con ambos personajes ya mayores.
+
+### Indicaciones de generación
+
+El siguiente texto común se combinó con cada indicación individual. En la escena de pareja se sustituyeron las cuatro edades por las de dos adultos.
+
+> Create a single ultra-wide landscape 2.4:1 sprite atlas for a Spanish motorcycle racing narrative game. EXACTLY FOUR widescreen cinematic illustrations in a strict even TWO COLUMN BY TWO ROW grid. Divide at x=50%, y=50% edge to edge, no gutters, no white space, absolutely no text, captions, logos, numerals or typography. Reference is the original game's character and art style. Same warm Spanish skin tones, painterly graphic novel, fine black ink detail, amber rim lighting, navy shadows, orange and dark racing colours, richly textured backgrounds. Each cell has the same fictional pilot unhelmeted on the left with messy chestnut hair, dark eyebrows, freckles, expressive brown eyes, prominent nose, orange and black racing outfit, faithfully ageing chronologically. TOP LEFT has a small 12-year-old boy. TOP RIGHT he is a taller clean-shaven adolescent age 17, sharper jaw. BOTTOM LEFT he's a handsome athletic 25-year-old adult with short tousled hair and stubble. BOTTOM RIGHT a mature veteran 36 year old man with a neat thicker brown beard, small lines around eyes, faint gray beginning at temples. Keep each group tightly composed in middle of each panel, faces centered vertically. Use varied emotion/body language appropriate to each shot.
+
+#### [Garaje](assets/garaje.webp)
+
+Four matching shots of father and son in the familiar small workshop of the reference. They look at each other across orange motorcycle parts on a workbench, both faces visible, young pilot left, his father on right in dusty navy mechanic shirt. Top left faithfully recreate reference when dad is 42, top right dad 47 a bit more grey, lower left dad age 55 with greying hair and reading glasses in shirt pocket, lower right dad now age 66, silver white hair, short white beard and laugh lines. Show their bond through the years. Father passes on his worn silver spanner.
+
+#### [Familia](assets/familia.webp)
+
+The same pilot and his younger sister Inés, both seated at a kitchen table at home, middle ground contains parents. Inés has dark curly shoulder length hair with a red headband, freckles, wears a red shirt. Sister is a little girl age 10 in upper left, adolescent 15 upper right, young woman 23 bottom left, mature adult 34 lower right. Candid conversation about family life, siblings swapping stories. In the background the mother and father age from 42 to 66, eventually silver-haired. A cozy Spanish kitchen and a terracotta courtyard in evening light. No other people.
+
+#### [Berto](assets/boxedad.webp)
+
+Matching shots in a pro racing pit garage. The unhelmeted pilot in orange leathers studies the telemetry on a laptop with his team mechanic Berto who is across the laptop on the right, navy racing polo and orange headset, dark short haircut, distinctive black rectangular glasses, neat goatee. Berto is age 31 top left, 36 top right, 44 bottom left, 55 bottom right with silver temples and grey goatee. Cool blue pit lane beyond, orange workshop light, a tire rack and part of an orange motorbike in foreground, attentive, quietly focused on solving a problem.
+
+#### [Podio](assets/victoria.webp)
+
+Motorcycle racing podium celebrations. Unhelmeted pilot grinning, seen waist up with orange and black racing leathers, holding up a gleaming silver two-handled cup beside face. He looks left at the cheering racing team. Mechanic in rectangular glasses and navy/orange overalls cheers behind him. Mechanic ages from 31 to 55. Sunlight glittering on the trophy and blurred grandstands, bright blue sky, gold confetti, roaring fans, triumphant. Nothing written on trophy.
+
+#### [Cruz](assets/salud.webp)
+
+The pilot fully dressed in orange team shirt is seated at the sports medical facility at a racetrack with Cruz his female trainer on right. She checks his shoulder, looks concerned but reassuring, both people fully clothed. Cruz has olive skin, dark brown hair in a ponytail and navy team polo, she is 30 top left, 35 top right, 43 lower left, 54 lower right with silver threads in her ponytail, warm smile and fine wrinkles. Cool teal walls with anatomy diagrams, golden daylight through blinds, a quiet dramatic moment.
+
+#### [Nico](assets/rival.webp)
+
+The pilot and his fellow racer and rival Nico Weber stand near their motorcycles in the paddock. Serious conversation facing each other. Nico is exactly the same age as the hero, has unmistakable blond hair, a long nose and wears blue racing leathers. Both are children in first panel, both teenagers in second, both athletic grown adults in third and both seasoned adult men with facial hair at 36 in last. Show growing mutual respect from childhood through a final handshake.
+
+#### [Escuela](assets/escuela.webp)
+
+At a sunlit minimoto school pit garage overlooking the track. Pilot in orange left, a young girl on right with long black braid, yellow and black racing leathers holding yellow helmet under her arm. Top left, 12 year-old boy learns with a classmate age 11; top right, 17 year old gives tips to a younger kid age 10. Bottom left, 25 year old offers guidance to young Lía age twelve on her yellow minimoto. Bottom right, 36-year-old meets the same Lía now a grown professional female instructor age 23, pointing to track with students in background. All wearing full racing gear without helmets.
+
+#### [Alma](assets/prensa.webp)
+
+The motorcycle rider unhelmeted in the pit lane, in conversation with a journalist Alma on right wearing a forest green jacket and holding up a small plain black microphone to pilot. Alma has long straight auburn hair, striking elegant profile, ages from age 26 to 31 to 39 to 50 wearing glasses with a few gray streaks. Night-time sport news floodlights, professional camera operators in background, waist-up cinematic two shot.
+
+#### [Pareja](assets/pareja.webp)
+
+IMPORTANT override the pilot ages for THIS adult montage: top left he is 18, top right 22, lower left 28 and lower right he is a confident 36 year old man. At all ages both are adults. Same Spanish racing pilot in a black shirt with orange stripe is seated outdoors on a bench overlooking the Spanish town and sunset from a hillside, chatting quietly with his life partner who has a wavy black bob, black eyebrows, wears an olive jacket and is same age as the pilot in each frame. Render them in three quarter back view, open, sincere conversation in profile facing the setting sun. A warm, relatable evolving friendship.
+
+#### [Marta](assets/acuerdo.webp)
+
+The helmetless rider is at the team contracts office in the paddock leaning over racing paperwork. Opposite him sits Marta, the team coordinator with Mediterranean complexion, short straight black bob hairstyle, white collared shirt, thin dark frame glasses, holding a pen. Marta is 33 in upper left and gets six years older in each successive image until she is 57 with a short grey bob in lower right. Father is visible only in the first two panels sitting behind the child. Realistic personal conversations, orange helmet on dark desk at bottom. No readable text.

@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.13
+# Soy Leyenda · 0.14
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
@@ -8,9 +8,17 @@ Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equi
 
 Termina la [conversación con papá](dialogo-0.13.jpg) y lee [su respuesta](respuesta-0.13.jpg). Cuando llegues al circuito el viernes a las 09:00, Marta te recibirá en la [oficina de acreditaciones](oficina-0.13.jpg). Allí podrás revisar las propuestas de las marcas o seguir hasta el box.
 
-Cinco cortos acompañan la historia en vertical y horizontal. En **Legado → Escenas de mi carrera** puedes volver a ver los que hayas desbloqueado.
+Ocho cortos acompañan la historia en vertical y horizontal. En **Legado → Escenas de mi carrera** puedes volver a ver los que hayas desbloqueado.
 
 [La víspera de Valencia](assets/amanecer-vertical.mp4) · [El primer semáforo](assets/parrilla-vertical.mp4) · [La llave de latón](assets/llave-vertical.mp4) · [El primer podio](assets/podio-vertical.mp4) · [El último domingo](assets/despedida-vertical.mp4)
+
+## Crecer en el paddock
+
+El piloto, su familia y el equipo cambian de aspecto a lo largo de cuatro etapas. En **Mi piloto** puedes ver cómo pasan los años en el taller. En el diario y el móvil, cada recuerdo conserva la edad de aquel momento. El primer podio tiene cuatro montajes según la edad a la que lo consigas.
+
+[16 años · Escuchar al rival](assets/dieciseis-vertical.mp4) · [22 años · Las horas del box](assets/veintidos-vertical.mp4) · [30 años · Sin decir nada](assets/treinta-vertical.mp4)
+
+[El piloto a los 12](piloto-12-0.14.jpg) · [El piloto a los 36](piloto-36-0.14.jpg) · [Guía de arte](ARTE.md)
 
 ## Una historia distinta en cada campaña
 
@@ -52,11 +60,11 @@ El vídeo se adapta a la orientación del móvil. Puedes girar el teléfono dura
 
 [Vídeo vertical](https://frmoisesfr.github.io/SoyLeyenda/assets/intro-vertical.mp4) · [Vídeo panorámico](https://frmoisesfr.github.io/SoyLeyenda/assets/intro.mp4) · [Bienvenida](bienvenida-0.7.jpg) · [Vista móvil](bienvenida-movil-0.7.jpg)
 
-La primera vez verás una película de 14 segundos. Pulsa **Activar sonido** para escuchar el motor y la música. Puedes saltarla y volver a verla desde **Ajustes**. Si has reducido el movimiento, empieza directamente en la bienvenida.
+La primera vez verás una película de 14 segundos. El sonido está activado de forma predeterminada. Se respeta el silencio que hayas elegido en el juego. Si el navegador requiere un gesto, pulsa **Reproducir con sonido**. Puedes saltarla y volver a verla desde **Ajustes**. Si has reducido el movimiento, empieza directamente en la bienvenida.
 
 Escribe tu nombre o apodo, elige dorsal, país y estilo de pilotaje. Pulsa **Empezar mi historia** para entrar en el taller de tu padre. Lo que decidas esa tarde se reflejará en tus primeros entrenamientos. El juego abre cada capítulo al terminar el anterior. Cierra la escena para explorar el paddock y pulsa **Continuar carrera** para retomarla.
 
-Las partidas en curso conservan su piloto y progreso. Puedes crear otro desde **Ajustes → Nueva carrera**. Al confirmar el reinicio se borra tu campaña anterior.
+Para empezar desde cero, pulsa **Reiniciar juego** en el pie de página o en **Ajustes**. Lee el [aviso de pérdida del progreso](reinicio-0.14.jpg). Puedes cancelar o pulsar **Borrar progreso y reiniciar**. La confirmación sustituye la carrera del navegador o de tu cuenta online. Se conservan el reto diario, la cuenta, los ajustes y los puntos publicados.
 
 ## Cuenta de piloto y clasificación
 

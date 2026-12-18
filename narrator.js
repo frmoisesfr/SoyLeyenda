@@ -6,7 +6,7 @@ const Narrator=(()=>{
   function exchange([who,a,b,c]){
     return `<div class="exchange">${speech(who,a)}${speech(s.name,b,true)}${c?speech(who,c):''}</div>`
   }
-  const years=n=>12+Math.floor((n-1)/4)*2
+  const years=Story.ageAt
   function letter(){
     const echo=Story.echo(s)
     if(!echo)return ''
@@ -29,7 +29,7 @@ const Narrator=(()=>{
     const scene=Episodes.pick(s,s.scene.recovery)
     const n=Story.number(s)
     return {title:scene?.event[0]||(s.scene.recovery?'El regreso al circuito':G.story(s)[0]),
-      time:n===1?'Valencia · La víspera':'Capítulo '+n,art:scene?.art||(s.scene.recovery?'recovery':chapters[n-1])}
+      time:n===1?'Valencia · La víspera':'Capítulo '+n,art:eventArt()}
   }
   function closeScene(){
     const {title,art,time,thread}=beatInfo()
@@ -97,9 +97,9 @@ const Narrator=(()=>{
       ${entries.length?'':'<p>Al volver de tu primera carrera tendrás una conversación con papá. Aquí podrás releer las respuestas que cambien tu futuro.</p>'}
       ${entries.reverse().map(({thread:t,route:r,receipt,decision,fulfilled},i)=>`
         <details ${i?'':'open'}><summary>${years(t.from)} años · ${t.title}<small>${receipt?'Carta recibida':'Pendiente'}</small></summary>
-        <div>${speech(t.who,t.lines[2])}${speech(s.name,r.say,true)}${speech(t.who,r.answer)}
+        <div>${picture(t.art,'','memory-photo',years(t.from))}${speech(t.who,t.lines[2])}${speech(s.name,r.say,true)}${speech(t.who,r.answer)}
         ${receipt?`<div class="letter"><div>${years(t.to)} años · ${r.later}</div>
-          <p>${r.letter}</p><div class="effects">${effects(receipt)}</div>
+          ${picture(t.art,'','memory-photo',years(t.to))}<p>${r.letter}</p><div class="effects">${effects(receipt)}</div>
           ${decision?`<p>Tu decisión · <b>${html(decision)}</b></p>${fulfilled?`<p>${r.after}</p>`:''}`:'<small>Tu respuesta está pendiente.</small>'}</div>`:
           `<p>Esta historia continúa a los ${years(t.to)} años.</p>`}</div></details>`).join('')}
       </section>`

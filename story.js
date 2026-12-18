@@ -13,7 +13,7 @@ const Story=(()=>{
           later:'Se vende un recuerdo',letter:'He visto nuestro banco en el escaparate de la tienda que quiere contratarte. Todavía tiene tus marcas de altura.',gift:{mood:-5,control:1},
           offer:['Renunciar al anuncio y recuperar el banco',{family:14,mood:6,fans:-90}],after:'El vendedor te ayuda a cargarlo. Dentro del cajón sigue tu primer guante.'}
       ]},
-    {from:6,to:20,who:'Nico Weber',art:'fight',title:'Fuera de cámara',
+    {from:6,to:20,who:'Nico Weber',art:'nico',title:'Fuera de cámara',
       lines:['Han recortado la pelea en la curva. En el vídeo hasta parece que querías tirarme.',
         '¿Quieres que enseñemos la vuelta entera?','Quiero que la próxima vez me llames antes de hablar con la prensa. Yo haré lo mismo.'],
       paths:[
@@ -57,7 +57,7 @@ const Story=(()=>{
           later:'La voz del patio de butacas',letter:'Se ha roto la pista de sonido. Tu grabación es la única copia. ¿Puedes entrar en directo desde el hotel?',gift:{family:4},
           offer:['Narrar la escena por teléfono',{family:10,fans:400,energy:-6}],after:'Se corta la llamada y de pronto oyes el aplauso en el mensaje que acaba de enviarte papá.'}
       ]},
-    {from:46,to:51,who:'Berto · Mecánico',art:'notes',title:'El cajón de abajo',
+    {from:46,to:51,who:'Berto · Mecánico',art:'pit',title:'El cajón de abajo',
       lines:['Al devolver las herramientas encontré las hojas de las piezas que fallaron. Están todas firmadas.',
         'También las de mis caídas.','Sí. La fábrica quiere comprarlas. Las escuelas también las han pedido, pero no pueden pagar.'],
       paths:[
@@ -70,6 +70,16 @@ const Story=(()=>{
       ]}
   ]
   const intent=r=>r?.scene?.intent??r?.decision
+  // Las fotografías y películas conservan la edad del acontecimiento al releerlo.
+  const ageAt=chapter=>12+2*Math.floor((chapter-1)/4)
+  const stage=years=>years<16?0:years<22?1:years<30?2:3
+  const birthdays={16:'dieciseis',22:'veintidos',30:'treinta'}
+  function filmFile(s,id){
+    if(id!=='podio')return id
+    const podium=s.history.find(r=>r.pos>0&&r.pos<=3)
+    const season=podium?.season??s.season
+    return id+(stage(ageAt((season-1)*4+1))||'')
+  }
   const number=s=>(s.season-1)*4+s.round+1
   const fork=s=>threads.find(x=>x.from===number(s))
   const path=(s,thread)=>thread.paths[s.history[thread.from-1]?.reply]
@@ -138,7 +148,7 @@ const Story=(()=>{
         'Lía vacía una caja de cascos sobre el banco. Un niño mira el reloj y pregunta cuánto cuesta otra tanda.',
         'Lía','Díselo tú. A mí todavía me cuesta creerlo.','Hoy puedes rodar hasta que te canses.',
         'Cuelgas el cronómetro en la pared, de cara al ladrillo. Primero hay que aprender a disfrutar.'],
-      ['team','Dos motos iguales','Fundar una escudería con Nico','crew',
+      ['team','Dos motos iguales','Fundar una escudería con Nico','nico',
         pair(6,0)&&did('Brindar por los dos','Escuchar a todos','Enseñarle mis secretos')||pair(6,1)&&did('Brindar por los dos'),
         'Tú y Nico aprendisteis a compartir la verdad de una vuelta.',
         'Nico llega con dos carenados sin pintar y un contrato. Has leído la letra pequeña tres veces.',
@@ -198,6 +208,6 @@ const Story=(()=>{
       s.family<40?'En el teléfono hay una llamada de casa. Esta vez devuelves la llamada.':'Al anochecer llega una foto de familia al grupo del taller.'
     return memory+' '+personal
   }
-  return {intent,threads,number,fork,path,echo,rewrite,journal,missedShow,endings,coda}
+  return {intent,ageAt,stage,birthdays,filmFile,threads,number,fork,path,echo,rewrite,journal,missedShow,endings,coda}
 })()
 if(typeof module!=='undefined')module.exports=Story

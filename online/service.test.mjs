@@ -295,3 +295,22 @@ test('La nube conserva la variante narrativa y descarta versiones con una ronda 
   data.progress.career.narrativeFrom=54
   assert.equal((await send('episodes','save',{...data,version})).status,400)
 })
+
+test('Reiniciar la campaña en la nube conserva el reto y la puntuación y protege frente a una pestaña antigua',async()=>{
+  const send=sandbox(),data=pilot('Carbono')
+  while(data.progress.career.season<6)Game.advance(data.progress.career,0)
+  data.progress.challenge=Game.challenge(day)
+  for(const n of '010010010010')Game.advance(data.progress.challenge,Number(n))
+  const {version}=await send('owner','register',data)
+  const score=await send('owner','score',{alias:data.alias,day,actions:data.progress.challenge.actions.join('')})
+  assert(score.posted)
+  const progress={career:Game.create(87),challenge:data.progress.challenge}
+  assert.equal((await send('owner','save',{version,alias:data.alias,progress})).status,200)
+  assert.equal((await send('owner','save',{...data,version})).status,409)
+  const restored=await send('owner','me')
+  assert.equal(restored.alias,data.alias)
+  assert(Game.needsProfile(restored.progress.career))
+  assert.equal(restored.progress.career.history.length,0)
+  assert.deepEqual(restored.progress.challenge.actions,data.progress.challenge.actions)
+  assert.equal((await send(null,'board')).rows[0].points,score.rows[0].points)
+})

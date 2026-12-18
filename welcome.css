@@ -73,3 +73,18 @@ main:has(#welcome){margin:0 auto;width:min(94%,1220px);min-height:100svh;align-i
   .debut-fields label,#debut>label,#debut fieldset{margin-top:11px}
   #debut .primary{margin-top:6px}
 }
+
+#film-prompt:not([hidden]){position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;background:linear-gradient(180deg,#070c1866,#020711c9),url(assets/taller.png) 48% center/cover}
+#film-prompt img{width:130px;filter:drop-shadow(0 6px 12px #0008)}
+#film-start{min-height:50px;box-shadow:0 6px 28px #0008}
+#film:has(#film-prompt:not([hidden])) #film-toggle{display:none}
+@media(max-height:440px){
+  #film-prompt:not([hidden]){padding-bottom:54px;gap:6px}
+  #film-prompt img{width:84px}
+}
+@media(orientation:portrait){
+  #film-prompt:not([hidden]){
+    background:linear-gradient(180deg,#070c18 4%,transparent 23%,#070c18 47%),url(assets/taller.png) 46% 28%/auto min(34vh,71vw) no-repeat,#070c18;
+    padding-top:16vh;
+  }
+}

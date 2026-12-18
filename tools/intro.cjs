@@ -40,7 +40,7 @@ function score(){
 async function setup(vertical){
   const cv=document.createElement('canvas'),c=cv.getContext('2d',{alpha:false})
   cv.width=vertical?720:1280;cv.height=vertical?1280:720
-  const files=['assets/taller.png','assets/box.png','assets/duelo.png','assets/pista.png','marca.svg']
+  const files=['assets/taller.png','assets/box.png','assets/duelo.png','assets/pista.png','marca.svg','assets/rival.webp','assets/victoria.webp','assets/garaje.webp']
   const imgs=await Promise.all(files.map(async file=>{const img=new Image();img.src=file;await img.decode();return img}))
   const font=new FontFace('Race','url(assets/barlow.woff2)',{style:'italic',weight:'800'})
   document.fonts.add(await font.load())
@@ -162,7 +162,8 @@ async function setup(vertical){
       rect(0,275,720,730,dark)
       rect(0,280,720,7,orange)
       rect(0,993,720,6,orange)
-      crop(2,k,[.47,.38,.48,.54][k],292,696,1+.055*u)
+      if(k===1)crop(2,1,.38,292,696,1+.055*u)
+      else crop([5,2,6,7][k],[1,1,2,3][k],k===2?.44:.5,292,696)
       c.restore()
     }else{
       portrait(3,null,.736,0,897,1.07-.02*(t-11))
@@ -183,10 +184,10 @@ async function setup(vertical){
       plate(1,2,.61)
       lights(t);line('Y UN SUEÑO.',t-3)
     }else if(t<7)straight(t-5)
-    else if(t<8)plate(2,0,.4)
+    else if(t<8)plate(5,1,.5)
     else if(t<9)plate(2,1,.4)
-    else if(t<10)plate(2,2,.5)
-    else if(t<11)plate(2,3,.54)
+    else if(t<10)plate(6,2,.4)
+    else if(t<11)plate(7,3,.5)
     else{
       plate(3,null,.87)
       const g=c.createLinearGradient(0,0,1280,0);g.addColorStop(0,'#070917f5');g.addColorStop(.55,'#0709139c');g.addColorStop(1,'#07091308')

@@ -4,13 +4,20 @@ const Prologue=(()=>{
     ['amanecer','La víspera de Valencia','Suena el reloj. Papá y yo llegamos al circuito el viernes.',()=>s.history.length||s.phase!=='event'&&s.beat!=='reply'],
     ['parrilla','El primer semáforo','Se apagan las luces de salida y acelero por la recta.',()=>s.live||['chase','finale'].includes(s.phase)||s.history.some(r=>!r.skip)],
     ['llave','La llave de latón','Papá me espera fuera del box con una llave en el bolsillo.',()=>s.history[0]?.reply!==undefined||s.history.length===1&&s.phase==='talk'],
-    ['podio','El primer podio','Busco a los míos entre el confeti. Están en primera fila.',()=>G.legacy(s).podiums>0],
-    ['despedida','El último domingo','Se vacía el circuito. Recuerdo mi primer día junto a papá.',()=>s.phase==='end']
+    ['podio','El primer podio','Levanto la copa y pienso en la gente de casa.',()=>G.legacy(s).podiums>0],
+    ['dieciseis','16 años · Escuchar al rival','Del taller de papá al box de Nico.',()=>G.age(s)>=16],
+    ['veintidos','22 años · Las horas del box','Del café con la familia a otra noche trabajando con Berto.',()=>G.age(s)>=22],
+    ['treinta','30 años · Sin decir nada','Berto y papá me conocen sin necesidad de hablar.',()=>G.age(s)>=30],
+    ['despedida','El último domingo','Se vacía el circuito. Vuelvo al taller con papá.',()=>s.phase==='end']
   ]
   function library(){
     return '<section class="panel journal">'+title('history','Escenas de mi carrera')+
       shorts.map(([id,label,,available])=>available()?btn('film-'+id,'▶ &nbsp; '+label,'secondary full'):'').join('')+
       '<p class="note">Cada escena se guarda en Legado al llegar a ese momento de tu historia.</p></section>'
+  }
+  function birthday(){
+    const film=Story.birthdays[G.age(s)]
+    if(film)auto(film)
   }
   function auto(id,after){
     if(daily||Atmosphere.reduce.matches||!Atmosphere.settings.motion)return after?.()
@@ -18,18 +25,24 @@ const Prologue=(()=>{
   }
   function showFilm(id='intro',after){
     const intro=id==='intro'
+    const file=Story.filmFile(s,id)
     const clip=shorts.find(([key])=>key===id)
     if($('film')||!intro&&!clip)return after?.()
     const cinema=document.createElement('dialog')
     cinema.id='film'
     cinema.setAttribute('aria-label',intro?'Introducción de Soy Leyenda':clip[1])
-    cinema.innerHTML=`<video muted playsinline preload="auto" aria-label="Papá y yo teníamos una moto y un sueño. Del taller a la parrilla, bajo la lluvia y hasta el podio. Ahora te toca a ti."></video>
+    cinema.innerHTML=`<video playsinline preload="auto" aria-label="Papá y yo teníamos una moto y un sueño. De niño a veterano, de la parrilla al podio y de nuevo al taller. Ahora te toca a ti."></video>
+      <div id="film-prompt" hidden>
+        <img src="marca.svg" alt="">
+        <button id="film-start" class="primary">▶ Reproducir con sonido</button>
+      </div>
       <div class="film-tools"><button id="film-audio"></button><button id="film-toggle">Pausar</button>
       <button id="film-skip">Saltar ${intro?'intro':'escena'} ${icon('chevrons-right',17)}</button></div>`
     document.body.append(cinema)
     Atmosphere.soundtrack()
     const v=cinema.querySelector('video'),toggle=$('film-toggle'),audio=$('film-audio')
     if(!intro)v.setAttribute('aria-label',clip[2])
+    const prompt=$('film-prompt'),start=$('film-start')
     const portrait=matchMedia('(orientation: portrait) and (max-width: 900px), (orientation: portrait) and (pointer: coarse)')
     let timer,position=0,verticalFailed=false,wantsPlay=true
     function finish(){
@@ -52,6 +65,7 @@ const Prologue=(()=>{
       audio.innerHTML=icon(v.muted?'muted':'audio',18)+(v.muted?'Activar sonido':'Silenciar')
     }
     function playVideo(){
+      prompt.hidden=true
       wantsPlay=true
       const source=v.src
       watch()
@@ -61,13 +75,15 @@ const Prologue=(()=>{
           wantsPlay=false
           clearTimeout(timer)
           toggle.textContent='Reproducir'
-          toggle.focus()
+          prompt.hidden=false
+          start.textContent=v.muted?'▶ Reproducir':'▶ Reproducir con sonido'
+          start.focus()
         }else if(e.name!=='AbortError')fallback()
       })
     }
     function orient(){
       const vertical=portrait.matches&&!verticalFailed
-      const src='assets/'+id+(vertical?'-vertical':'')+'.mp4'
+      const src='assets/'+file+(vertical?'-vertical':'')+'.mp4'
       if(v.getAttribute('src')===src)return
       if(v.readyState&&!v.seeking)position=v.currentTime
       cinema.classList.toggle('portrait-film',vertical)
@@ -89,7 +105,8 @@ const Prologue=(()=>{
     v.onwaiting=watch
     v.onplaying=()=>{clearTimeout(timer);toggle.textContent='Pausar'}
     v.onpause=()=>{clearTimeout(timer);toggle.textContent='Reproducir'}
-    v.muted=intro||Atmosphere.silent()
+    v.muted=Atmosphere.silent()
+    start.onclick=playVideo
     v.volume=(Atmosphere.settings.volume||32)/100
     sound()
     audio.onclick=()=>{v.muted=!v.muted;sound();if(v.paused)playVideo()}
@@ -175,5 +192,5 @@ const Prologue=(()=>{
     window.scrollTo(0,0)
     if(!Atmosphere.reduce.matches&&Atmosphere.settings.motion&&!dialog.open)showFilm()
   }
-  return {welcome,showFilm,applyProfile,library,auto}
+  return {welcome,showFilm,applyProfile,library,auto,birthday}
 })()

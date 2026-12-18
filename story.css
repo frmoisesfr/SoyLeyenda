@@ -61,3 +61,8 @@
   .chapter-columns .effects{font-size:12px}
   .chapter-columns .notice{padding-inline:6px}
 }
+
+.profile-photo{width:100%;height:clamp(165px,32vw,380px);border-radius:14px}
+.age-caption{position:absolute;z-index:1;bottom:0;left:0;right:0;padding:52px 5% 16px;font:italic 800 clamp(18px,2.1vw,30px) Barlow;text-transform:uppercase;background:linear-gradient(transparent,#060a14e8);display:flex;align-items:center;gap:12px}
+.age-caption span{color:#ff9e59}
+.memory-photo{width:100%;max-width:760px;aspect-ratio:2.4;border-radius:10px;margin:12px 0}

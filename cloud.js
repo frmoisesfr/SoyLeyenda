@@ -75,6 +75,19 @@ const Cloud=(()=>{
     update()
     await writing
   }
+  // Cambiar la carrera en memoria solo después de confirmar el guardado en la cuenta.
+  async function restart(next){
+    await flush()
+    if(!user||conflict||dirty||issue)throw Error(issue||'Revisa la sincronización de tu cuenta antes de reiniciar.')
+    try{
+      const data=await api('save',{alias:user.alias,version:user.version,progress:{career:next,challenge}})
+      Object.assign(user,data)
+      pending()
+    }catch(e){
+      if(e.message==='conflict'){conflict=true;issue=problem(e);update()}
+      throw Error(problem(e))
+    }
+  }
   function apply(progress){
     career=G.restore(progress.career)
     challenge=progress.challenge?G.restore(progress.challenge):null
@@ -387,5 +400,5 @@ const Cloud=(()=>{
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
   addEventListener('pageshow',e=>{if(hosted&&e.persisted)location.reload()})
   const loginLink=()=>`<a href="${site}/" target="_top">Entrar o registrarse</a>`
-  return {hosted,change,flush,init,handle,header,update,dailyActions,status,loginLink}
+  return {hosted,change,flush,restart,init,handle,header,update,dailyActions,status,loginLink}
 })()
