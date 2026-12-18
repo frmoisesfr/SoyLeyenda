@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.15
+# Soy Leyenda · 0.16
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -10,21 +10,23 @@ El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgp
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
 
-### Doblaje de personajes · Versión 0.15
+### Doblaje de personajes · Versión 0.16
 
-[Escuchar la primera y la última previa del piloto con papá](doblaje-0.15.mp3) · [Interfaz móvil](dialogo-0.15.jpg)
+[Escuchar la primera y la última previa del piloto con papá](doblaje-0.16.mp3) · [Misma escena en 0.15](doblaje-0.15.mp3)
 
 Las conversaciones se reproducen por turnos en español. Se ilumina la intervención que está sonando. La lectura se puede detener o repetir completa y cada frase tiene su propio altavoz. Las opciones de decisión permanecen en silencio hasta elegir una. El jugador puede seguir avanzando sin esperar al audio.
 
-- **Reparto**. Hay 20 voces sintéticas con perfiles fijos. El piloto, Inés, Leo, Nico Weber, Ari y Lía disponen además de tomas infantiles. El nombre y el equipo elegidos no cambian la identidad de la voz. Los personajes con dos cargos, como Ari, mantienen la voz al cambiar de función.
+- **Reparto**. Hay 20 voces sintéticas con perfiles fijos. Hay registros infantiles del piloto, Inés, Leo, Nico Weber, Ari y Lía. Leo solo interviene de niño. El nombre y el equipo elegidos no cambian la identidad de la voz. Los personajes con dos cargos, como Ari, mantienen la voz al cambiar de función.
 - **Edad**. El calendario de la campaña marca los 12 a 36 años y el epílogo transcurre a los 37. Para el reparto se usa una diferencia de edad fija respecto al protagonista. A los 24 del piloto, Lía tiene 10 en el doblaje. El motor calcula la afinación, la velocidad y los graves para cada intervención. Los personajes con grabación infantil pasan a la voz adulta al cumplir 16.
+- **Conversación**. Las 298 opciones que antes se leían como etiquetas tienen una réplica en primera persona. Tras elegir **Aprender con papá**, la voz y el texto dicen «Me quedo contigo, papá. ¿Me enseñas?». El historial del motor conserva **Aprender con papá** para que las consecuencias y las partidas antiguas funcionen igual.
+- **Ritmo**. La pausa prevista entre turnos es de 170 a 220 ms tras una pregunta o exclamación, de 245 a 325 ms para las demás frases y de 435 ms en momentos de duda o disculpa. La descarga puede alargarla. Las versiones infantiles se generan con una referencia propia. Los ajustes por cumpleaños durante la reproducción se mantienen dentro del 3,5 % de la velocidad de cada toma.
 - **Memoria**. Al recibir una carta se recupera la voz de la respuesta original y después se escucha al remitente con su edad en la fecha de entrega. El diario conserva ambas fechas al releerlo, incluso después de la retirada.
 - **Cobertura**. Se doblan las conversaciones de los 52 capítulos y sus variantes, las decisiones confirmadas, las respuestas, las conversaciones personales y de recuperación, las cartas y los nueve epílogos. También hay intervenciones en la bienvenida, la oficina, el box y la negociación de temporada. Los textos descriptivos, los chats escritos, las noticias y los rótulos siguen siendo de lectura. El nombre personalizado se conserva en pantalla y se omite en la toma de voz.
 - **Controles**. Los diálogos automáticos empiezan activados. El nivel inicial de voces es el 90 % del volumen general. El control de música es independiente y la pista baja al 21 % de su nivel mientras se habla. El silencio general tiene prioridad. Las preferencias se guardan en este navegador. Los vídeos conservan su propio audio y las conversaciones empiezan al terminar o saltar la escena. El móvil del piloto, un cambio de pantalla o esconder la pestaña interrumpen la reproducción.
-- **Distribución**. Las 1.127 tomas MP3 se generan antes de publicar y suman unos 21,4 MB. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Para la mezcla completa se recomienda jugar por HTTP o HTTPS. Al abrir el archivo local directamente se usa la reproducción de audio del navegador.
+- **Distribución**. Las 1.127 tomas MP3 se generan antes de publicar en mono a 24 kHz y 80 kb/s. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Para la mezcla completa se recomienda jugar por HTTP o HTTPS. Al abrir el archivo local directamente se usa la reproducción de audio del navegador.
 - **Compatibilidad**. No cambia el formato de las partidas ni las reglas de puntuación. La elección de voz se obtiene al presentar cada escena. Los ajustes del dispositivo se guardan aparte de la carrera.
 
-La [guía de producción](ARTE.md#voces-de-la-campaña--015) recoge la generación de las tomas y las pruebas de cobertura.
+La [guía de producción](ARTE.md#voces-de-la-campaña--016) recoge la generación de las tomas y las pruebas de cobertura.
 
 ### Reiniciar juego · Versión 0.14
 
@@ -400,3 +402,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 18/12/2026 | 0.13 | Cierre de diálogos y vida personal, oficina de patrocinios, doce cartas con alternativas propias, cinco cortos en dos formatos y reproducción desde Legado. | 75 pruebas aprobadas, 5.000 campañas simuladas, diez archivos verificados con FFprobe y Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. Recarga, firma, giro en pausa, directo, podio, retirada, reducción de movimiento y fallo del vídeo vertical. |
 | 18/12/2026 | 0.14 | Introducción con audio, reinicio confirmado, cuatro etapas visuales, 40 viñetas, tres transiciones y primer podio según la edad. | 91 pruebas aprobadas. FFprobe verificó 24 MP4 con AAC. Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. Se probaron el giro, el bloqueo de audio simulado, el reinicio local, el reintento online simulado y la API de guardado con datos de prueba. |
 | 18/12/2026 | 0.15 | Doblaje por personaje y edad, recuerdos con fecha, repetición por frase y volumen de voces. | 95 pruebas aprobadas. 1.127 MP3 decodificados, 24 campañas de cobertura y pruebas de Chrome con pantallas emuladas de 320 × 568, 390 × 844, 844 × 390 y 1366 × 768. |
+| 18/12/2026 | 0.16 | Nuevo doblaje en español con referencias sintéticas por personaje, 298 respuestas conversacionales, ritmo según la frase y mezcla revisada. | 99 pruebas aprobadas. 1.127 MP3 decodificados y cotejados con transcripción automática, escucha de muestras y repetición de ocho frases. Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. |

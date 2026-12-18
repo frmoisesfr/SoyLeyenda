@@ -124,20 +124,22 @@ IMPORTANT override the pilot ages for THIS adult montage: top left he is 18, top
 
 The helmetless rider is at the team contracts office in the paddock leaning over racing paperwork. Opposite him sits Marta, the team coordinator with Mediterranean complexion, short straight black bob hairstyle, white collared shirt, thin dark frame glasses, holding a pen. Marta is 33 in upper left and gets six years older in each successive image until she is 57 with a short grey bob in lower right. Father is visible only in the first two panels sitting behind the child. Realistic personal conversations, orange helmet on dark desk at bottom. No readable text.
 
-## Voces de la campaña · 0.15
+## Voces de la campaña · 0.16
 
-La [muestra de 23 segundos](doblaje-0.15.mp3) enlaza los capítulos 1 y 52. La pregunta de papá vuelve al final de la carrera con dos voces que han envejecido.
+La [muestra de la primera y la última previa](doblaje-0.16.mp3) permite comparar las voces de los dos personajes con [el montaje de la versión 0.15](doblaje-0.15.mp3).
 
-Se generaron tomas sintéticas locales con [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) y [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). El reparto usa mezclas de estilos del modelo y velocidades distintas. Los perfiles de los 20 personajes y los seis infantiles se definen en [tools/dub.py](tools/dub.py). Las diferencias de edad y los ajustes de reproducción figuran en [voices.js](voices.js). No se emplearon muestras de personas aportadas por los jugadores.
+El reparto se creó localmente con [Qwen3-TTS VoiceDesign](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit). Las referencias de [los personajes ficticios](tools/reparto/roles.json) proceden de descripciones escritas de edad, carácter y forma de hablar. Se eligieron 25 referencias para 20 personajes. Se produjeron las frases con [Qwen3-TTS Base](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-4bit) y el mismo registro para cada personaje y etapa. Los modelos quedan fuera del repositorio. El navegador descarga únicamente los MP3 que necesita.
 
-### Regenerar las voces
+[replies.js](replies.js) relaciona cada etiqueta de decisión con la respuesta hablada del piloto. [voices.js](voices.js) mantiene las claves de los archivos, el ritmo entre intervenciones y las diferencias de edad. [tools/mix.py](tools/mix.py) ajusta el nivel por frase con un objetivo de −19 LUFS y un límite de pico, conserva las respiraciones y recorta la espera inicial. En el registro infantil del protagonista se baja el tono de la referencia y se compensa el tempo.
 
-Se necesitan Node, FFmpeg con libmp3lame y Python 3.12 con kokoro-onnx 0.4.9. Guarda los archivos kokoro-v1.0.onnx y voices-v1.0.bin de la [distribución v1.0](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) juntos fuera del repositorio. Desde la raíz del juego se puede listar el guion, generar solo las tomas que falten y comprobarlo.
+### Preparar las tomas
+
+Desde la raíz del juego se necesitan Node, FFmpeg con libmp3lame y un entorno Python 3.12 en Apple Silicon con mlx-audio 0.6.12, soundfile, scipy y pyloudnorm. Los dos últimos comandos de producción dejan los originales y los MP3 en la carpeta de trabajo indicada.
 
 ```sh
 node tools/voice-lines.cjs
-python3 tools/dub.py /ruta/a/los/modelos 2
-node --test engine.test.js online/service.test.mjs
+python3 tools/dub.py /ruta/al/estudio
+python3 tools/mix.py /ruta/al/estudio
 ```
 
-El catálogo distingue personaje, texto y registro infantil o adulto. Si cambia un perfil de voz, aparta antes las tomas que necesiten una nueva interpretación. Al cambiar una frase, revisa los archivos que han quedado fuera del catálogo. Las pruebas comparan el inventario exacto y recorren 24 campañas. Solo se publican las tomas, el guion y las herramientas. El modelo queda fuera del juego.
+El sintetizador omite las tomas ya generadas. Para repetir una grabación concreta se puede añadir `--seed 220 --repeat 67129e30` al comando de síntesis y volver a mezclar. Si se cambia una réplica, su identificador de decisión sigue siendo el mismo. Hay que regenerar las variantes afectadas y revisar tanto lo que dice el piloto como la respuesta que recibe. Se comparan las transcripciones locales con el texto, se escuchan los casos dudosos y se repiten las tomas con errores. Para publicar se copian los MP3 revisados a `assets/voces`, se actualiza la versión de caché en el cliente y en la redirección del servidor y se ejecuta `node --test engine.test.js online/service.test.mjs`.

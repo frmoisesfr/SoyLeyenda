@@ -1,6 +1,8 @@
 // Clave estable de la toma. El catálogo comprueba también las colisiones.
 const Cast=(()=>{
   // Los años indican la edad del protagonista en la fecha del diálogo.
+  const replies=typeof module==='undefined'?Replies:require('./replies.js')
+  const spoken=(who,line)=>who==='Yo'&&Object.hasOwn(replies,line)?replies[line]:line
   const offsets={Papá:30,Mamá:28,'Inés':-2,Leo:-3,'Lía':-14,Cruz:23,Berto:26,Mara:14,
     Alma:15,Marta:20,Alexis:1,Dani:1,Vega:1,Noa:1,Piloto:-19,Representante:25,'Jefe de equipo':28}
   function ageOf(who,years){return years+(offsets[who]||0)}
@@ -8,11 +10,11 @@ const Cast=(()=>{
     const age=ageOf(who,years)
     // El timbre juvenil tiene su propia grabación. La afinación y el color
     // prosiguen gradualmente entre cumpleaños, sin saltos al cambiar de equipo.
-    const curve=[[8,1.15],[12,1.11],[14,1.07],[16,1.05],[21,1.01],[26,1],[36,.966],[50,.951],[70,.904]]
+    const curve=[[8,1.033],[12,1.022],[14,1.014],[16,1.009],[21,1.003],[26,1],[36,.991],[50,.983],[70,.971]]
     const i=curve.findIndex(([limit])=>age<=limit)
     const [a,v]=curve[Math.max(0,i-1)], [b,w]=curve[Math.max(0,i)]
-    const rate=i<0 ? .90 : i===0 ? v : v+(w-v)*(age-a)/(b-a)
-    return {age,rate,warmth:Math.max(-3,Math.min(4,(age-24)*.1))}
+    const rate=i<0 ? .97 : i===0 ? v : v+(w-v)*(age-a)/(b-a)
+    return {age,rate,warmth:Math.max(-1.5,Math.min(2,(age-24)*.06))}
   }
   function key(person,line,years){
     const who=person.split(' · ')[0]
@@ -20,9 +22,15 @@ const Cast=(()=>{
     const young=ageOf(who,years)<16
     let h=2166136261
     for(const c of (young?'j|':'')+who+'|'+text)h=Math.imul(h^c.codePointAt(0),16777619)
-    return {who,text,young,file:'assets/voces/'+(h>>>0).toString(16).padStart(8,'0')+'.mp3'}
+    return {who,text:spoken(who,text),young,file:'assets/voces/'+(h>>>0).toString(16).padStart(8,'0')+'.mp3'}
   }
-  return {key,delivery}
+  function pause(person,line){
+    const text=spoken(person,line)
+    if(/…|miedo|perdón|lo siento|te prometí|despedida/i.test(text))return 435
+    if(/[!?]$/.test(text))return text.length<30?170:220
+    return text.length>68?325:245
+  }
+  return {key,delivery,spoken,pause}
 })()
 if(typeof module!=='undefined')module.exports=Cast
 
@@ -33,7 +41,7 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
   function mark(person,line,years,caption=line){
     const who=person.split(' · ')[0]
     const label='Escuchar '+(who==='Yo'?'mi voz':'a '+who)
-    return `<span class="take" data-actor="${html(who)}" data-years="${years}" data-line="${html(line)}"><button type="button" class="listen" aria-label="${html(label)}" title="${html(label)}" aria-pressed="false">${icon('audio',17)}</button>${html(caption)}</span>`
+    return `<span class="take" data-actor="${html(who)}" data-years="${years}" data-line="${html(line)}"><button type="button" class="listen" aria-label="${html(label)}" title="${html(label)}" aria-pressed="false">${icon('audio',17)}</button>${html(Cast.spoken(who,caption))}</span>`
   }
   function stop(){
     if(!current)return
@@ -55,7 +63,8 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
   }
   async function load(el,run){
     const {actor,line,years}=el.dataset
-    const {file}=Cast.key(actor,line,Number(years))
+    const {file:path}=Cast.key(actor,line,Number(years))
+    const file=location.protocol==='file:'?path:path+'?v=16'
     const {rate,warmth}=Cast.delivery(actor,Number(years))
     if(!run.ctx||location.protocol==='file:')return {file,rate}
     const res=await fetch(file,{signal:run.controller.signal})
@@ -116,7 +125,8 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
         if(error){
           stop()
           el.querySelector('.listen').title='No se pudo reproducir. Pulsa para reintentar'
-        }else setTimeout(()=>next(i+1,upcoming),165)
+        }else if(upcoming)setTimeout(()=>next(i+1,upcoming),Cast.pause(el.dataset.actor,el.dataset.line))
+        else stop()
       }
       if(!take)return done(true)
       el.classList.add('speaking')

@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createHash } = require('node:crypto')
 const Game = require('./engine.js')
-const publicFiles = new Set(['index.html','voices.js','episodes.js','mobile.js','phone.js','phone.css','story.js','dialogues.js','narrator.js','story.css','welcome.js','welcome.css','cloud.css','cloud.js','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
+const publicFiles = new Set(['index.html','replies.js','voices.js','episodes.js','mobile.js','phone.js','phone.css','story.js','dialogues.js','narrator.js','story.css','welcome.js','welcome.css','cloud.css','cloud.js','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
   ...fs.readdirSync(path.join(__dirname,'assets/voces')).filter(f=>/^[a-f0-9]{8}\.mp3$/.test(f)).map(f=>'assets/voces/'+f),
   ...fs.readdirSync(path.join(__dirname,'assets')).filter(f=>f!=='voces').map(f=>'assets/'+f)])
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript; charset=utf-8',

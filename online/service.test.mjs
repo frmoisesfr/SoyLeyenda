@@ -325,3 +325,11 @@ test('La edición online sirve el reproductor y redirige solo las tomas de voz v
   assert.equal(code.status,200)
   assert.match(code.headers.get('content-security-policy'),/connect-src 'self' https:\/\/frmoisesfr\.github\.io;/)
 })
+
+test('La versión del doblaje evita audios antiguos sin propagar datos de la URL',async()=>{
+  const handle=service(Game,{'replies.js':'test'})
+  const read=path=>handle(new Request(base+path),{})
+  const path='/assets/voces/67129e30.mp3'
+  assert.equal((await read(path+'?v=16&other=value')).headers.get('location'),'https://frmoisesfr.github.io/SoyLeyenda'+path+'?v=16')
+  assert.equal((await read('/replies.js')).status,200)
+})

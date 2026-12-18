@@ -1121,3 +1121,50 @@ test('El servidor entrega MP3 de voz por rangos y restringe las rutas',async t=>
   assert.equal((await fetch(url+'assets/voces')).status,404)
   assert.equal((await fetch(url+'tools/dub.py')).status,404)
 })
+
+test('Las decisiones se pronuncian como respuestas sin modificar el historial de campaña',()=>{
+  const V=require('./voices.js'),replies=require('./replies.js')
+  const s=G.create(4)
+  const label=G.story(s)[2][0]
+  assert.equal(label,'Aprender con papá')
+  G.choose(s,0)
+  assert.equal(s.message,label)
+  const line=V.spoken('Yo',label)
+  assert.equal(line,'Me quedo contigo, papá. ¿Me enseñas?')
+  assert.equal(V.key('Yo',label,12).text,line)
+  assert.equal(V.spoken('Papá',label),label)
+  assert.equal(V.spoken('Yo','¿Y si mañana todos son más rápidos que yo?'),'¿Y si mañana todos son más rápidos que yo?')
+  assert.equal(G.restore(JSON.parse(JSON.stringify(s))).message,label)
+  const script=new Set(require('./tools/voice-lines.cjs')().filter(t=>t.who==='Yo').map(t=>t.text))
+  assert.equal(Object.keys(replies).length,298)
+  for(const [option,text] of Object.entries(replies)){
+    assert(!script.has(option),option)
+    assert(script.has(text),text)
+    assert.match(text,/[.!?…]$/)
+  }
+})
+
+test('La interpretación conserva su velocidad y las pausas respetan la intención',()=>{
+  const {delivery,pause}=require('./voices.js')
+  for(const actor of ['Yo','Papá','Mamá','Inés','Berto','Cruz']){
+    for(let age=12;age<=37;age++){
+      const {rate}=delivery(actor,age)
+      assert(rate>=.97&&rate<=1.035)
+    }
+  }
+  assert(pause('Papá','¿Vamos?')<pause('Papá','No te preocupes.'))
+  assert(pause('Yo','Lo siento, papá.')>pause('Yo','Aprender con papá'))
+})
+
+test('El reparto tiene referencias propias para cada personaje y registro',()=>{
+  const fs=require('node:fs'),roles=require('./tools/reparto/roles.json')
+  const needed=new Set(require('./tools/voice-lines.cjs')().map(t=>t.who+(t.young?'*':'')))
+  assert.deepEqual(new Set(Object.keys(roles)),needed)
+  assert.equal(new Set(Object.values(roles).map(([v])=>v)).size,needed.size)
+  for(const [v,line] of Object.values(roles)){
+    assert(line.length>20)
+    const audio=fs.readFileSync(__dirname+'/tools/reparto/'+v+'.wav')
+    assert.equal(audio.toString('ascii',0,4),'RIFF')
+    assert(audio.length>48000)
+  }
+})

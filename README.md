@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.15
+# Soy Leyenda · 0.16
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
@@ -6,7 +6,9 @@ Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equi
 
 ## Las voces de la historia
 
-[Escucha a papá y al piloto a los 12 y a los 36 años](doblaje-0.15.mp3) · [Ver el diálogo en móvil](dialogo-0.15.jpg)
+[Escucha a papá y al piloto a los 12 y a los 36 años](doblaje-0.16.mp3) · [Comparar con la versión anterior](doblaje-0.15.mp3)
+
+Cuando eliges **Aprender con papá**, el piloto le contesta «Me quedo contigo, papá. ¿Me enseñas?». La campaña contiene 298 respuestas escritas para que cada elección encaje en la conversación.
 
 Cada personaje tiene una voz sintética en español que cambia con la edad. El altavoz de cada frase permite volver a escucharla. En **Legado → Diario del piloto** los recuerdos conservan las voces de aquel momento. Puedes regular **Voces** en **Ajustes** y desactivar **Diálogos automáticos** para escuchar solo las frases que elijas.
 
