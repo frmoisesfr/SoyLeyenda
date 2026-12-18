@@ -1,15 +1,35 @@
 // El prólogo solo aparece en carreras nuevas o en la ficha de ejemplo intacta de versiones anteriores.
 const Prologue=(()=>{
-  function showFilm(){
+  const shorts=[
+    ['amanecer','La víspera de Valencia','Suena el reloj. Papá y yo llegamos al circuito el viernes.',()=>s.history.length||s.phase!=='event'&&s.beat!=='reply'],
+    ['parrilla','El primer semáforo','Se apagan las luces de salida y acelero por la recta.',()=>s.live||['chase','finale'].includes(s.phase)||s.history.some(r=>!r.skip)],
+    ['llave','La llave de latón','Papá me espera fuera del box con una llave en el bolsillo.',()=>s.history[0]?.reply!==undefined||s.history.length===1&&s.phase==='talk'],
+    ['podio','El primer podio','Busco a los míos entre el confeti. Están en primera fila.',()=>G.legacy(s).podiums>0],
+    ['despedida','El último domingo','Se vacía el circuito. Recuerdo mi primer día junto a papá.',()=>s.phase==='end']
+  ]
+  function library(){
+    return '<section class="panel journal">'+title('history','Escenas de mi carrera')+
+      shorts.map(([id,label,,available])=>available()?btn('film-'+id,'▶ &nbsp; '+label,'secondary full'):'').join('')+
+      '<p class="note">Cada escena se guarda en Legado al llegar a ese momento de tu historia.</p></section>'
+  }
+  function auto(id,after){
+    if(daily||Atmosphere.reduce.matches||!Atmosphere.settings.motion)return after?.()
+    showFilm(id,after)
+  }
+  function showFilm(id='intro',after){
+    const intro=id==='intro'
+    const clip=shorts.find(([key])=>key===id)
+    if($('film')||!intro&&!clip)return after?.()
     const cinema=document.createElement('dialog')
     cinema.id='film'
-    cinema.setAttribute('aria-label','Introducción de Soy Leyenda')
+    cinema.setAttribute('aria-label',intro?'Introducción de Soy Leyenda':clip[1])
     cinema.innerHTML=`<video muted playsinline preload="auto" aria-label="Papá y yo teníamos una moto y un sueño. Del taller a la parrilla, bajo la lluvia y hasta el podio. Ahora te toca a ti."></video>
       <div class="film-tools"><button id="film-audio"></button><button id="film-toggle">Pausar</button>
-      <button id="film-skip">Saltar intro ${icon('chevrons-right',17)}</button></div>`
+      <button id="film-skip">Saltar ${intro?'intro':'escena'} ${icon('chevrons-right',17)}</button></div>`
     document.body.append(cinema)
     Atmosphere.soundtrack()
     const v=cinema.querySelector('video'),toggle=$('film-toggle'),audio=$('film-audio')
+    if(!intro)v.setAttribute('aria-label',clip[2])
     const portrait=matchMedia('(orientation: portrait) and (max-width: 900px), (orientation: portrait) and (pointer: coarse)')
     let timer,position=0,verticalFailed=false,wantsPlay=true
     function finish(){
@@ -22,10 +42,11 @@ const Prologue=(()=>{
       Atmosphere.soundtrack()
       v.removeAttribute('src')
       v.load()
+      after?.()
     }
     function watch(){
       clearTimeout(timer)
-      timer=setTimeout(()=>{if(!v.paused||!v.readyState)finish()},9500)
+      timer=setTimeout(()=>{if(!v.paused||!v.readyState)fallback()},9500)
     }
     function sound(){
       audio.innerHTML=icon(v.muted?'muted':'audio',18)+(v.muted?'Activar sonido':'Silenciar')
@@ -46,7 +67,7 @@ const Prologue=(()=>{
     }
     function orient(){
       const vertical=portrait.matches&&!verticalFailed
-      const src=vertical?'assets/intro-vertical.mp4':'assets/intro.mp4'
+      const src='assets/'+id+(vertical?'-vertical':'')+'.mp4'
       if(v.getAttribute('src')===src)return
       if(v.readyState&&!v.seeking)position=v.currentTime
       cinema.classList.toggle('portrait-film',vertical)
@@ -68,7 +89,7 @@ const Prologue=(()=>{
     v.onwaiting=watch
     v.onplaying=()=>{clearTimeout(timer);toggle.textContent='Pausar'}
     v.onpause=()=>{clearTimeout(timer);toggle.textContent='Reproducir'}
-    v.muted=true
+    v.muted=intro||Atmosphere.silent()
     v.volume=(Atmosphere.settings.volume||32)/100
     sound()
     audio.onclick=()=>{v.muted=!v.muted;sound();if(v.paused)playVideo()}
@@ -150,9 +171,9 @@ const Prologue=(()=>{
       Atmosphere.cue('tap')
       play()
     }
-    $('replay-film').onclick=showFilm
+    $('replay-film').onclick=()=>showFilm()
     window.scrollTo(0,0)
     if(!Atmosphere.reduce.matches&&Atmosphere.settings.motion&&!dialog.open)showFilm()
   }
-  return {welcome,showFilm,applyProfile}
+  return {welcome,showFilm,applyProfile,library,auto}
 })()

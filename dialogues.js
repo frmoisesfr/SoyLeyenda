@@ -124,12 +124,10 @@ const Dialogue=(()=>{
     if(n===16&&s.history[3]?.decision==='Estar en primera fila')return [sis,'¿Recuerdas cuando aplaudiste de pie al árbol de la función?', 'Nadie más tenía tres frases y tantas ramas.', 'Esta vez somos veinte esperando para aplaudirte. ¿Vendrás?',...base.slice(4)]
     if(n===16&&s.history[3]?.decision==='Buscar la vuelta perfecta')return [sis,'Esta vez no he reservado sitio. Aquella butaca vacía me dio una rabia…','Me sé tus tres frases de memoria. Vi la función en el autobús.', 'Pues hoy hay tarta en casa. Me gustaría verte al otro lado de la mesa.',...base.slice(4)]
     if(n===35&&s.history[15]?.decision==='Acudir a la cena')return [sis,'Todavía tengo un trozo de tarta en el congelador.','¿La de limón? ¿De hace tantos años?','Sí. Ese día me prometiste un agosto entero contigo.',...base.slice(4)]
-    if(n===47&&script.echo(s)){
-      const live=s.history[34].reply===1
-      return [sis,live?'He probado el sonido tres veces. Me falta tu voz.':'Papá se ha puesto corbata. Está junto a tu butaca.',
-        live?'¿Y si se corta la llamada en mitad de la escena?':'No creía que te fueras a acordar del número.',
-        live?'Seguimos sin ti. Pero necesito saber si vas a intentarlo.':'Fila tres, asiento siete. Lo escribí el día que me dijiste que vendrías.',
-        base[4],'Gracias por decírmelo. Nos queda otra función el sábado.','Te esperé hasta que se apagaron las luces.']
+    const letter=script.echo(s)
+    if(letter){
+      const {thread,route,alternatives:a}=letter
+      return [thread.who,route.letter,route.say,route.later,route.after,a[1],a[3]]
     }
     if(n===49&&script.missedShow(s))return [sis,'¿De verdad quieres que me entere de tu retirada por la tele?', 'Inés, lo del estreno… No supe cómo decirte que no iba a ir.', 'Un mensaje habría bastado. Esta vez dime si quieres que esté contigo.',
       'Voy a ir. Y después vas a ver la obra entera, aunque tengamos que hacerla en el salón.','Lo veré cuando esté preparada.','Avísame tú cuando acabe.']

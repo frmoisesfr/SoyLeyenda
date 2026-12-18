@@ -76,23 +76,43 @@ const Story=(()=>{
   function echo(s){
     const thread=threads.find(x=>x.to===number(s))
     const route=thread&&path(s,thread)
-    if(route)return {thread,route}
+    if(route)return {thread,route,alternatives:returns[thread.from][thread.paths.indexOf(route)]}
+  }
+  // Cada respuesta lleva su propia continuación. Los costes de las dos alternativas
+  // proceden de la misma ronda para conservar el equilibrio deportivo.
+  const returns={
+    1:[
+      ['Pedir un adhesivo pequeño para el carenado','Me cabe justo al lado del dorsal.','Pasar el día ayudando en el taller','Dejo un mono limpio junto a la puerta.'],
+      ['Pedir que saquen el banco del anuncio','Han aceptado. Guardaré una foto para casa.','Ir con papá a despedirme del banco','Lleva un metro. Quiero ver cuánto has crecido.']],
+    6:[
+      ['Pedir una sesión a solas con el ingeniero','Te mando las dos vueltas por privado.','Revisar con mi compañero dónde pierde tiempo','Ha pedido dos sillas delante del monitor.'],
+      ['Negarme a apoyar al equipo con ese vídeo','Entendido. Voy a guardar una copia por si acaso.','Comparar la grabación con el otro piloto','Os dejo la tarjeta con la vuelta entera.']],
+    18:[
+      ['Pedir que el tráiler muestre solo las carreras','La revista tendrá treinta segundos de motor y ni un salón.','Ver el corto en casa antes de estrenarlo','Entonces el primer pase será en el sofá.'],
+      ['Pactar que solo hablaremos del rodaje en pista','Gracias. Me quedo tranquila.','Cancelar la entrevista y llamar a Inés','Dame un minuto. Me voy a sentar en la terraza.']],
+    27:[
+      ['Buscar apoyos para las becas en familia','Tu hermana ya ha conseguido dos cascos.','Aplazar la escuela hasta mi retirada','Te guardamos las llaves de la pista.'],
+      ['Presentar la minimoto en el taller de casa','¿Le avisamos a tu padre? Le va a encantar el asiento.','Guardar el prototipo hasta mi retirada','Para entonces ya tendremos la segunda versión.']],
+    35:[
+      ['Avisar a Inés y pedirle otra fecha','Gracias por decírmelo. Nos queda otra función el sábado.','Apagar el móvil y entrenar sin avisar','Te esperé hasta que se apagaron las luces.'],
+      ['Avisar a Inés y pedirle otra fecha','Hoy leeré yo el texto. El sábado probamos tu voz.','Apagar el móvil y entrenar sin avisar','Al final leí el texto con el teléfono en la mano.']],
+    46:[
+      ['Reservar la moto para mi último entrenamiento','Avisaré al alumnado. Hoy os toca a la moto y a ti.','Enviar mis notas y dejarles el banco libre','Tu carpeta ya está en la mesa del laboratorio.'],
+      ['Dejar la prueba en manos de su diseñador','Se ha puesto el casco antes de que terminara la frase.','Ir al taller a felicitar al aprendiz','Ha puesto la pieza bajo una lámpara para enseñártela.']]
   }
   function rewrite(s,event){
     const letter=echo(s)
     if(!letter)return event
-    const {route,thread}=letter
-    const options=thread.from===35?[
-      ['Avisar a Inés y pedirle otra fecha',{family:-3,mood:-4,energy:10}],
-      ['Apagar el móvil y entrenar sin avisar',{family:-14,mood:-7,setup:4,corner:1}]
-    ]:event.slice(3)
-    return [route.later,event[1],route.offer,...options]
+    const {route,thread,alternatives:a}=letter
+    const costs=thread.from===35?[{family:-3,mood:-4,energy:10},{family:-14,mood:-7,setup:4,corner:1}]:[event[3][1],event[4][1]]
+    return [route.later,route.letter,route.offer,[a[0],costs[0]],[a[2],costs[1]]]
   }
   function journal(s){
     return threads.flatMap(thread=>{
       const route=path(s,thread)
       if(!route)return []
-      const record=s.history[thread.from-1],receipt=record.receipt
+      const waiting=number(s)===thread.to&&(s.phase==='life'||s.beat==='personal')
+      const receipt=waiting?undefined:s.history[thread.from-1].receipt
       const result=s.history[thread.to-1]
       const decision=result?.decision||(number(s)===thread.to?s.message:'')
       return [{thread,route,receipt,decision,fulfilled:decision===route.offer[0]}]

@@ -5,7 +5,6 @@ function plan(s,tactic){
   if(s.phase==='life')return 0
   if(s.phase==='event'){
     if(managed){
-      if(!s.round)G.manage(s,'sponsor',0)
       const buy=s.health<72||s.energy<48?1:0
       if(s.cash>=G.upgrades[buy].cost*G.factor(s))G.manage(s,'upgrade',buy)
       if(s.level>=3)G.manage(s,'stance',adaptive&&s.tension<60?2:1)
@@ -20,6 +19,7 @@ function plan(s,tactic){
     })
     return values.indexOf(Math.max(...values))
   }
+  if(managed&&G.brandWindow(s))G.manage(s,'sponsor',0)
   if(s.phase==='practice')return s.health<65?0:adaptive&&s.energy<50?0:managed?1:2
   if(s.phase==='qualifying')return managed?1:0
   if(!s.daily&&G.segments.includes(s.phase)){

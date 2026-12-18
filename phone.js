@@ -5,7 +5,7 @@ const Phone=(()=>{
   const button=(key,text,cls='',attrs='')=>`<button type="button" class="${cls}" data-phone="${key}" ${attrs}>${text}</button>`
   const badge=n=>n?`<span class="phone-count">${n}</span>`:''
   const stamp=at=>Mobile.day(Math.floor(at/100))
-  const status=()=>s.phase==='end'?'La campaña ha terminado. Puedes releer tu historia.':'En pista solo puedes leer. Podrás responder después de la carrera.'
+  const status=()=>s.beat&&s.beat!=='office'?'Termina la escena para responder.':s.phase==='end'?'La campaña ha terminado. Puedes releer tu historia.':'En pista solo puedes leer. Podrás responder después de la carrera.'
   function shortcut(){
     if(daily)return ''
     const total=Mobile.unread(s).all
@@ -88,7 +88,7 @@ const Phone=(()=>{
   // Una misma mesa de negociación desde la bandeja, el paddock y las escenas.
   let selected,confirming,signedTeam,receipt
   const teamWindow=()=>s.phase==='contract'&&G.age(s)<36
-  const brandWindow=()=>!s.round&&s.sponsor===null&&G.openMarket(s)
+  const brandWindow=()=>G.brandWindow(s)
   const marketOpen=()=>teamWindow()||brandWindow()
   function quote(id,deal){
     const team=teamWindow()
@@ -114,7 +114,7 @@ const Phone=(()=>{
       ${goal?progress(goal):'<small>Sin objetivo adicional de equipo.</small>'}</section>
       ${brand?`<section class="deal-card"><b>${brand.name} · ${G.brandPackages[s.brandDeal][0]}</b>
       <p>${money(brand.base*G.factor(s))} por salida</p>${progress(brand)}</section>`:
-      brandWindow()?'':'<div class="deal-card">Sin patrocinio esta temporada.</div>'}`
+      brandWindow()?'':!s.round&&s.sponsor===null&&(s.phase==='event'||s.beat==='reply')?'<div class="deal-card">Las propuestas llegarán el viernes al circuito.</div>':'<div class="deal-card">Sin patrocinio esta temporada.</div>'}`
   }
   function market(){
     if(selected!=null)return negotiation(selected)
@@ -182,7 +182,7 @@ const Phone=(()=>{
       else G.brandBargain(s,id,+value)
     }else if(action==='sign'&&confirming){
       if(team){
-        G.advance(s,id)
+        G.choose(s,id)
         signedTeam=true
       }else G.manage(s,'sponsor',id)
       receipt='Contrato firmado con '+(team?G.teams[id][0]:G.sponsors[id].name)+' · T'+s.season

@@ -145,6 +145,7 @@ test('El reto no permite gestionar ni altera los resultados de 0.1',()=>{
 })
 test('Presupuesto, inversión limitada y patrocinio exclusivo con objetivo',()=>{
   const s=G.create(1)
+  G.advance(s,0)
   assert.throws(()=>G.manage(s,'sponsor',2))
   G.manage(s,'sponsor',0)
   assert.throws(()=>G.manage(s,'sponsor',1))
@@ -169,6 +170,7 @@ test('Una temporada sin podios no paga el objetivo de Voltia',()=>{
   const s=G.create(25)
   s.fans=800
   s.speed=s.control=s.corner=1
+  G.advance(s,0)
   G.manage(s,'sponsor',2)
   while(s.phase!=='contract')G.advance(s,0)
   assert.equal(s.history.at(-1).sponsorMet,false)
@@ -302,8 +304,9 @@ test('Las decisiones cambian la parrilla y el resultado sin cambiar de semilla',
 test('Las tres decisiones sobreviven a la recarga y solo se cobra una vez',()=>{
   const s=G.create(7)
   const before=s.cash
+  G.advance(s,0)
   G.manage(s,'sponsor',1)
-  for(const n of [0,1,1,1,1,1]){
+  for(const n of [1,1,1,1,1]){
     if(s.phase==='result')break
     assert.equal(s.cash,before)
     const copy=G.restore(JSON.parse(JSON.stringify(s)))
@@ -451,6 +454,7 @@ test('El prólogo identifica fichas nuevas y conserva carreras, personalizacione
   }
   for(const [op,id] of [['sponsor',0],['upgrade',0],['stance',1]]){
     const s=G.create()
+    if(op==='sponsor')G.advance(s,0)
     G.manage(s,op,id)
     assert(!G.needsProfile(s))
   }
@@ -458,7 +462,7 @@ test('El prólogo identifica fichas nuevas y conserva carreras, personalizacione
   assert(!G.needsProfile(base))
   assert(!G.needsProfile(G.challenge('2026-12-17')))
 })
-for(const file of ['intro.mp4','intro-vertical.mp4']){
+for(const name of ['intro','amanecer','parrilla','llave','podio','despedida'])for(const file of [name+'.mp4',name+'-vertical.mp4']){
   test('El reproductor puede solicitar '+file+' completo o por intervalos',async t=>{
     const server=makeServer()
     await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
@@ -613,12 +617,12 @@ test('Móvil de una partida anterior, sin efectos al abrir, lectura por contacto
   const original=structuredClone(s)
   const first=Mobile.timeline(s)
   assert.deepEqual(s,original)
-  assert.deepEqual(new Set(first.messages.map(x=>x.contact)),new Set(['dad','mates','team0','brand0']))
+  assert.deepEqual(new Set(first.messages.map(x=>x.contact)),new Set(['dad','mates','team0']))
   assert(first.messages.some(x=>x.text.includes('Rosa')))
-  assert.equal(Mobile.unread(s).messages,4)
+  assert.equal(Mobile.unread(s).messages,3)
   assert(Mobile.mark(s,'dad'))
   assert(!Mobile.mark(s,'dad'))
-  assert.equal(Mobile.unread(s).messages,3)
+  assert.equal(Mobile.unread(s).messages,2)
   G.advance(s,0)
   assert.equal(Mobile.unread(s).count.dad,1)
   assert(Mobile.timeline(s).messages.some(x=>x.text.includes('reglajes')))
@@ -669,6 +673,7 @@ test('Las decisiones de intimidad se quedan en el chat y la exposición pública
 })
 test('El móvil refleja contrato, objetivos, resultados y cambio de equipo sin inventar patrocinios',()=>{
   const s=G.create(22)
+  G.advance(s,0)
   assert.throws(()=>Mobile.send(s,'reply',1,'brand1'))
   G.manage(s,'sponsor',0)
   const first=Mobile.timeline(s)
@@ -729,6 +734,7 @@ test('Negociar con una marca no consume el turno de conversación ni cambia la p
   const answers=new Set()
   for(let seed=1;seed<=12;seed++){
     const s=G.create(seed)
+    G.advance(s,0)
     assert.throws(()=>G.brandBargain(s,2,1))
     G.brandBargain(s,0,2)
     const {accepted}=s.brandOffers[0]
@@ -751,6 +757,7 @@ test('Negociar con una marca no consume el turno de conversación ni cambia la p
 test('El fijo y la prima negociados se pagan por salida y al cierre, sin duplicados al leer el móvil',()=>{
   for(const deal of [1,2]){
     const s=G.create(2)
+    G.advance(s,0)
     G.brandBargain(s,0,deal)
     assert(s.brandOffers[0].accepted)
     G.manage(s,'sponsor',0)
@@ -772,11 +779,12 @@ test('El fijo y la prima negociados se pagan por salida y al cierre, sin duplica
 
 test('Una marca puede rechazar la oferta y una segunda aceptar la suya sin saltarse las ventanas',()=>{
   const s=G.create(4)
+  G.advance(s,0)
   G.brandBargain(s,0,2)
   assert.equal(s.brandOffers[0].accepted,false)
   G.brandBargain(s,1,1)
   assert.equal(Object.keys(s.brandOffers).length,2)
-  G.advance(s,0);G.advance(s,0);G.advance(s,0)
+  G.advance(s,0);G.advance(s,0)
   s.fans=9999
   assert.throws(()=>G.brandBargain(s,2,1))
   assert.throws(()=>G.manage(s,'sponsor',1))
@@ -919,4 +927,95 @@ test('La banda sonora sirve ambas pistas AAC por intervalos con tipo de audio',a
     assert.equal(res.status,206)
     assert.equal(await res.text(),'ftyp')
   }
+})
+
+test('Los cuatro debuts cierran la conversación antes del primer mensaje y de la negociación',()=>{
+  for(let seed=0;seed<4;seed++)for(let answer=0;answer<3;answer++){
+    let s=G.create(seed)
+    function locked(){
+      assert(!G.brandWindow(s))
+      assert(!Mobile.timeline(s).messages.some(m=>m.contact.startsWith('brand')))
+      assert.throws(()=>Mobile.send(s,'reply',0,'brand0'))
+      assert.throws(()=>G.manage(s,'sponsor',0))
+      assert.throws(()=>G.brandBargain(s,0,1))
+    }
+    locked()
+    const lines=require('./dialogues.js').scene(s)
+    G.choose(s,answer)
+    assert.equal(s.beat,'reply')
+    s=G.restore(JSON.parse(JSON.stringify(s)))
+    locked()
+    assert.equal(require('./dialogues.js').scene(s)[4+answer],lines[4+answer])
+    assert.throws(()=>G.choose(s,1))
+    G.resume(s)
+    assert.equal(s.beat,'office')
+    assert(G.brandWindow(s))
+    assert.equal(Mobile.timeline(s).messages.find(m=>m.contact==='brand0').at,122)
+    if(answer===0)G.manage(s,'sponsor',0)
+    G.resume(s)
+    assert.deepEqual(s.actions,[answer])
+    assert.equal(G.brandWindow(s),answer!==0)
+    G.choose(s,0)
+    assert.equal(G.brandWindow(s),answer!==0)
+    G.choose(s,0)
+    assert(!G.brandWindow(s))
+    assert.throws(()=>G.resume(s))
+  }
+})
+
+test('Los cierres se restauran sin consumir turnos ni anticipar otra historia durante 52 rondas',()=>{
+  for(const branch of [0,1]){
+    let s=G.create(27)
+    const reference=G.create(27)
+    let letters=0,answers=0,personal=0,offices=0
+    while(s.phase!=='end'){
+      const echo=G.script.echo(s)
+      if(s.phase==='event'&&echo){
+        assert.equal(G.story(s)[1],echo.route.letter)
+        assert.deepEqual(G.story(s).slice(3).map(o=>o[0]),[echo.alternatives[0],echo.alternatives[2]])
+        assert.deepEqual(require('./dialogues.js').scene(s).slice(5),[echo.alternatives[1],echo.alternatives[3]])
+        letters++
+      }
+      const choice=s.phase==='talk'?branch:0
+      G.advance(reference,choice)
+      G.choose(s,choice)
+      while(s.beat){
+        assert(G.validBeat(s))
+        s=G.restore(JSON.parse(JSON.stringify(s)))
+        if(s.beat==='answer'){
+          assert(Mobile.timeline(s).messages.every(m=>m.at<G.script.number(s)*100))
+          answers++
+        }
+        if(s.beat==='personal'){
+          if(echo)assert(!Mobile.timeline(s).messages.some(m=>m.text===echo.route.letter))
+          personal++
+        }
+        if(s.beat==='office')offices++
+        G.resume(s)
+      }
+      assert.deepEqual(JSON.parse(JSON.stringify(s)),JSON.parse(JSON.stringify(reference)))
+    }
+    assert.deepEqual([letters,answers,personal,offices],[6,6,10,13])
+  }
+})
+
+test('La carta con baja médica precede a la revisión y las firmas antiguas se mantienen',()=>{
+  const s=G.create(2)
+  while(s.phase!=='contract'||s.season!==2)G.advance(s,0)
+  s.health=15
+  G.choose(s,0)
+  assert.equal(s.beat,'letter')
+  const receipt=s.history[0].receipt
+  G.resume(s)
+  assert.equal(G.story(s)[2][1].health,38)
+  G.choose(s,0)
+  G.resume(s)
+  assert(!s.beat)
+  assert.deepEqual(s.history[0].receipt,receipt)
+  const old=G.restore({...G.create(2),sponsor:0,brandAt:8})
+  G.choose(old,0)
+  G.resume(old)
+  assert.equal(old.sponsor,0)
+  assert(!old.beat&&!G.brandWindow(old))
+  assert.equal(Mobile.timeline(old).messages.find(m=>m.contact==='brand0').at,108)
 })

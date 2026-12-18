@@ -215,7 +215,7 @@ async function setup(vertical){
   }
 }
 
-async function render(){
+async function render({setup,settings,outputFile,score,seconds,fps,rate}){
   const b=await chromium.launch({channel:'chrome',headless:true})
   let proc
   try{
@@ -227,7 +227,7 @@ async function render(){
       return route.fulfill({path:path.resolve(asset)})
     })
     await p.goto('http://render.local/')
-    await p.evaluate(setup,vertical)
+    await p.evaluate(setup,settings)
     proc=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-i','pipe:0','-f','f32le','-ar',String(rate),'-ac','1','-i','pipe:3','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','112k','-movflags','+faststart',outputFile],{stdio:['pipe','ignore','inherit','pipe']})
     const done=once(proc,'exit')
     proc.stdio[3].end(score())
@@ -237,7 +237,8 @@ async function render(){
     }
     proc.stdin.end()
     if((await done)[0])throw Error('FFmpeg')
-    console.log('Intro',fs.statSync(outputFile).size,'bytes')
+    console.log(outputFile,fs.statSync(outputFile).size,'bytes')
   }finally{if(proc && proc.exitCode===null)proc.kill();await b.close()}
 }
-render().catch(e=>{console.error(e);process.exitCode=1})
+module.exports=render
+if(require.main===module)render({setup,settings:vertical,outputFile,score,seconds,fps,rate}).catch(e=>{console.error(e);process.exitCode=1})

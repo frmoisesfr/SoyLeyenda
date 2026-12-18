@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.12
+# Soy Leyenda · 0.13
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -9,6 +9,26 @@ Simulador de estrategia de motociclismo en español para navegador, independient
 El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está abierto a cualquier jugador. Las clasificaciones diaria e histórica se pueden consultar sin sesión. Puedes [crear una cuenta con correo y contraseña](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/#registro) o entrar con ChatGPT. Cada jugador solo puede cargar y actualizar su propia partida. La base D1 guarda el identificador de la cuenta en este sitio, el alias, la revisión, el momento de guardado y el progreso. El alias es público, único sin distinguir mayúsculas y de 3 a 18 caracteres alfanuméricos ASCII o guiones bajos. La clasificación no muestra correos, credenciales ni datos de la partida privada.
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
+
+### Secuencia de escenas y cortos · Versión 0.13
+
+En la víspera de Valencia, el piloto conversa con su padre. Cada una de las cuatro aperturas ofrece tres decisiones. La pantalla de cierre muestra la elección, la respuesta del interlocutor y el efecto aplicado. Al pulsar **Llegar al circuito** pasa la noche y se abre la oficina el viernes a las 09:00. Marta, la coordinadora, presenta las propuestas de las marcas. El jugador puede revisarlas en el móvil o ir directamente al box para los libres de las 10:00.
+
+[Diálogo](dialogo-0.13.jpg) · [Respuesta](respuesta-0.13.jpg) · [Oficina](oficina-0.13.jpg)
+
+El motor bloquea la firma y las contraofertas de marca hasta completar la previa de la primera ronda. Brújula espera a ese momento para escribir. La visita a la oficina es opcional, se omite si ya hay firma o si la previa es médica y tiene en cuenta el contrato anterior. Firmar por una escudería al final de la temporada deja pendiente el capítulo de la temporada siguiente.
+
+Los cierres de conversación, la vida personal y la respuesta a cada carta tienen su propio espacio. En cada ruta de carta se elige entre la propuesta y dos alternativas relacionadas. Con baja médica, primero se lee la carta y después se decide cómo afrontar la recuperación. El acceso directo al móvil en el diálogo deportivo está disponible en libres y clasificación. Al cerrar el diálogo puedes consultar el móvil desde Inicio.
+
+| Corto | Cuándo aparece | Vertical | Panorámico |
+|---|---|---|---|
+| La víspera de Valencia | Tras la respuesta de papá y antes de las acreditaciones | [9:16](assets/amanecer-vertical.mp4) | [16:9](assets/amanecer.mp4) |
+| El primer semáforo | Al elegir la primera maniobra de salida. El mapa espera a que acabe el vídeo o se salte. | [9:16](assets/parrilla-vertical.mp4) | [16:9](assets/parrilla.mp4) |
+| La llave de latón | Al dejar el primer resultado y antes de hablar del banco de trabajo | [9:16](assets/llave-vertical.mp4) | [16:9](assets/llave.mp4) |
+| El primer podio | Al terminar por primera vez entre los tres primeros | [9:16](assets/podio-vertical.mp4) | [16:9](assets/podio.mp4) |
+| El último domingo | Entre el resultado de la ronda 52 y el lunes de la retirada | [9:16](assets/despedida-vertical.mp4) | [16:9](assets/despedida.mp4) |
+
+Cada corto dura seis segundos en MP4 H.264 a 24 fps con sonido AAC. Utiliza la misma selección de encuadre que la introducción. Se respeta el sonido del juego, se pausa la banda sonora y se puede saltar la escena. El vídeo se activa al alcanzar el momento de la historia. Cerrar y volver a abrir la partida conserva la decisión. En **Legado → Escenas de mi carrera** se pueden repetir los cortos desbloqueados, incluso si se ha desactivado la reproducción automática con movimiento reducido. El reto diario queda fuera de esta secuencia.
 
 ### Bienvenida y continuidad de la historia
 
@@ -80,7 +100,7 @@ En **Mi móvil → Contratos** puedes comparar ofertas y consultar los compromis
 
 ### Del primer mensaje a la firma
 
-1. **Comparar**. En la primera ronda puedes elegir una marca hasta confirmar la clasificación, incluido el momento previo a una baja médica. Si corres sin firmar, la próxima oportunidad llega en la temporada siguiente. Tras cerrar la cuarta ronda, salvo en la retirada, debes elegir una escudería. Los importes de equipo corresponden a la categoría de destino. Las ofertas bloqueadas indican los requisitos pendientes.
+1. **Comparar**. Al cerrar la previa de la primera ronda puedes elegir una marca hasta confirmar la clasificación, incluido el momento previo a una baja médica. Si corres sin firmar, la próxima oportunidad llega en la temporada siguiente. Tras cerrar la cuarta ronda, salvo en la retirada, debes elegir una escudería. Los importes de equipo corresponden a la categoría de destino. Las ofertas bloqueadas indican los requisitos pendientes.
 2. **Negociar**. Puedes firmar las condiciones iniciales o enviar una contraoferta por entidad y temporada. Antes de enviarla ves la probabilidad de aceptación, el cambio económico y el compromiso deportivo. Cada respuesta se guarda en el chat y en la ficha de la oferta. La negociación no consume la respuesta personal ni la publicación de la ronda.
 3. **Decidir**. Si aceptan, las nuevas condiciones sustituyen a las iniciales en esa oferta. Si rechazan, conservas la oferta base y pierdes 2 de ánimo por marca o 5 por equipo. Puedes seguir comparando. Las condiciones de acceso se comprueban de nuevo al firmar. **Revisar y firmar** muestra el compromiso y **Confirmar firma** lo hace efectivo. Solo puede haber una marca y un equipo por temporada.
 4. **Cumplir**. El móvil muestra el progreso en las cuatro pruebas. El equipo y la marca escriben después de cada una. La liquidación de ambas cláusulas se produce una vez al cerrar la cuarta carrera, aunque el objetivo se haya alcanzado antes. El resultado, el saldo y los movimientos del Paddock reflejan el cierre. Los objetivos contractuales no sustituyen los requisitos de ascenso.
@@ -127,7 +147,7 @@ El móvil forma parte de la campaña individual desde que se confirma la ficha d
 
 - La barra superior indica temporada y ronda. El rayo representa la energía del piloto. El contenido avanza con las decisiones y las sesiones de la carrera. No depende del reloj del dispositivo.
 - Por ronda se puede elegir una respuesta privada y una publicación propia. Son opcionales y tienen límites independientes. Cambiar de aplicación, cerrar una escena o recargar conserva las elecciones. Al pasar a la siguiente ronda se renuevan las dos oportunidades.
-- Se puede responder y publicar durante la previa, la vida personal, los libres, la preparación de la clasificación, el resultado, la conversación posterior y la negociación de contratos. Al confirmar la clasificación se bloquean las acciones que alteran atributos hasta que termina la carrera. El directo conserva sus controles propios. Una vez retirada la persona, el contenido sigue disponible para lectura.
+- Mientras se lee un cierre, el móvil queda en modo de consulta. Se puede responder y publicar durante la previa, la vida personal, los libres, la preparación de la clasificación, el resultado, la conversación posterior y la negociación de contratos. Al confirmar la clasificación se bloquean las acciones que alteran atributos hasta que termina la carrera. El directo conserva sus controles propios. Una vez retirada la persona, el contenido sigue disponible para lectura.
 - El contador suma los mensajes recibidos y los elementos nuevos de Redes y Noticias de la ronda actual. Abrir una conversación marca esa conversación como leída. **Marcar como leídas** limpia los avisos de todos los chats. Abrir Redes o Noticias marca la sección correspondiente. Lo anterior se conserva en el historial sin acumular avisos de temporadas pasadas.
 - La interfaz se adapta al escritorio y a la pantalla táctil. Los sonidos respetan el volumen y silencio del juego, y las transiciones respetan el movimiento reducido.
 
@@ -172,8 +192,8 @@ El hilo central es la relación del piloto con quienes hicieron posible su debut
 ### Cómo se juega una escena
 
 1. **Previa.** Cada una de las 52 rondas tiene un diálogo escrito. Las intervenciones muestran el nombre de quien habla. La voz del jugador lleva el nombre personalizado y una marca turquesa. En caso de lesión, la conversación de recuperación tiene prioridad.
-2. **Decisión.** Las tres opciones muestran el cambio neto de atributos tras aplicar límites y escala de seguidores. En libres se lee la reacción correspondiente. La decisión queda guardada aunque el jugador cierre la escena.
-3. **Resultado y conversación.** Después de seis resultados concretos, incluso tras caída o baja, el botón de avance abre una conversación adicional con dos respuestas. Puedes cerrar la ventana y retomarla desde Inicio. Confirmar una respuesta aplica el efecto inmediato y avanza a la ronda siguiente. Se conserva la contestación del interlocutor.
+2. **Decisión.** Las tres opciones muestran el cambio neto de atributos tras aplicar límites y escala de seguidores. La reacción aparece en el cierre de la misma escena, antes de los libres. La decisión queda guardada aunque el jugador cierre la escena.
+3. **Resultado y conversación.** Después de seis resultados concretos, incluso tras caída o baja, el botón de avance abre una conversación adicional con dos respuestas. Puedes cerrar la ventana y retomarla desde Inicio. Confirmar una respuesta aplica el efecto inmediato y avanza a la ronda siguiente. Antes del capítulo siguiente se lee la contestación del interlocutor.
 4. **Carta.** Años después, al preparar la ronda indicada, se aplica una sola vez el efecto diferido. La carta muestra la frase original, el mensaje actual y el cambio neto. Si hay alta médica, la primera de las tres opciones pasa a ser una propuesta específica de ese camino. Puede aceptarse o rechazarse. Con salud inferior a 65 se mantiene la carta, pero la decisión se dedica a la recuperación.
 5. **Diario.** En **Legado → Diario del piloto** se pueden desplegar las conversaciones desde la más reciente. Cada entrada muestra el interlocutor, la respuesta, la edad de reaparición y, cuando llega, la carta con la decisión tomada. El historial descargable incluye las conversaciones, los resultados y el epílogo confirmado. El reto diario conserva su formato y su clasificación originales.
 
@@ -227,12 +247,13 @@ En esta tabla, completar una ruta significa dar la respuesta indicada y aceptar 
 
 [engine.js](engine.js) resuelve las decisiones y [story.js](story.js) determina las rutas, las cartas y los finales. [dialogues.js](dialogues.js) contiene las conversaciones y [narrator.js](narrator.js) las vistas de campaña. El servidor empaqueta el mismo motor y valida el estado de las conversaciones y los finales. Los datos se guardan en la partida privada. No se requieren tablas nuevas.
 
+- El campo opcional `beat` identifica una réplica, una contestación tras la meta, un cierre personal, una carta antes de la revisión o la visita a la oficina. El servidor comprueba su compatibilidad con la fase. Avanzar estas pantallas no consume turnos. Las firmas previas de partidas antiguas se mantienen.
 - La fase `talk` mantiene el resultado actual hasta que el jugador responde. El historial de acciones de campaña admite 392 entradas como máximo. Las seis nuevas respuestas no forman parte del reto diario.
 - `scene` conserva la opción concreta y si correspondió a una recuperación o a la oferta de una carta. El registro de carrera guarda `reply`, el cambio inicial `replyEffect` y el cambio posterior `receipt` cuando procede. Leer una carta o recargar no vuelve a aplicar sus efectos.
 - `ending` identifica la despedida confirmada. La partida conserva el veredicto, los títulos y los resultados. Para jugar otro final hay que iniciar otra campaña.
 - Las partidas antiguas continúan desde la fase guardada. No se asignan respuestas retroactivas. Una carrera ya retirada sin epílogo puede elegir entre las opciones que justifiquen sus resultados y decisiones anteriores.
 
-### Equilibrio verificado en 0.11
+### Equilibrio verificado en 0.13
 
 Simulación reproducible con `node balance.js`, semillas 1 a 1.000 por estrategia. Cada estrategia automatizada toma la primera respuesta en las conversaciones posteriores a la meta. Las cifras son resultados de estas políticas concretas y no predicciones sobre los jugadores.
 
@@ -296,7 +317,7 @@ Cada importe base se multiplica por 1, 2, 4, 10, 25 o 100 según la categoría. 
 | Fisioterapia | 650 € | +16 de salud y +12 de energía, incluso antes de confirmar una baja |
 | Neumáticos de ensayo | 550 € | −5 puntos porcentuales de riesgo, con mínimo del 1 % |
 
-Hasta confirmar la primera clasificación de cada temporada puedes firmar una marca en exclusiva. La tabla muestra las ofertas iniciales antes de negociar. Cumplir el objetivo da seis puntos de prestigio adicionales y fallar resta cuatro. El fijo se paga por salida, incluso si hay caída. Las bajas no reciben ese fijo.
+Desde que termina la primera previa y hasta confirmar la primera clasificación de cada temporada puedes firmar una marca en exclusiva. La tabla muestra las ofertas iniciales antes de negociar. Cumplir el objetivo da seis puntos de prestigio adicionales y fallar resta cuatro. El fijo se paga por salida, incluso si hay caída. Las bajas no reciben ese fijo.
 
 | Marca | Seguidores base | Fijo | Prima | Objetivo |
 |---|---:|---:|---:|---|
@@ -337,3 +358,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 17/12/2026 | 0.10 | Contratos en el móvil, contraofertas a marcas y equipos, objetivos por escudería, seguimiento y liquidación. | 55 pruebas aprobadas, negociación y guardado privado en Chrome, comprobaciones de 320 a 1366 px, 52 rondas con ofertas y 5000 campañas de equilibrio. |
 | 17/12/2026 | 0.11 | Dos canciones por fase, cuatro debuts, sucesos aleatorios, diálogos y respuestas variables, interfaz adaptable y controles en horizontal. | 61 pruebas aprobadas, 5000 campañas, reproducción AAC por intervalos, recarga y guardado privado, Chrome de 320 a 1920 px. |
 | 18/12/2026 | 0.12 | Introducción vertical, encuadres propios, cambio de formato al girar y alternativa panorámica. | 62 pruebas aprobadas. Chrome con pantallas emuladas entre 320 y 1366 px, pausa, audio, giro, reproducción completa, repetición y fallo de carga. 420 fotogramas y audio AAC idéntico en ambos formatos. |
+| 18/12/2026 | 0.13 | Cierre de diálogos y vida personal, oficina de patrocinios, doce cartas con alternativas propias, cinco cortos en dos formatos y reproducción desde Legado. | 75 pruebas aprobadas, 5.000 campañas simuladas, diez archivos verificados con FFprobe y Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. Recarga, firma, giro en pausa, directo, podio, retirada, reducción de movimiento y fallo del vídeo vertical. |

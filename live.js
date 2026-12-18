@@ -227,7 +227,7 @@ const Live=(()=>{
     function resume(){
       cancelAnimationFrame(frame)
       last=0
-      if(!done&&!state.paused&&!document.hidden)frame=requestAnimationFrame(tick)
+      if(!done&&!state.paused&&!document.hidden&&!$('film'))frame=requestAnimationFrame(tick)
     }
     dialog.addEventListener('close',()=>{stop();save()},{signal})
     window.addEventListener('pagehide',save,{signal})
@@ -261,10 +261,15 @@ const Live=(()=>{
       stop()
       G.advance(s,state.choice)
       save();render();play()
-      if(s.phase==='result'&&s.week.pos===1)Atmosphere.cue('win')
+      if(s.phase==='result'){
+        if(s.week.pos===1)Atmosphere.cue('win')
+        if(s.week.pos>0&&s.week.pos<=3&&G.legacy(s).podiums===1)Prologue.auto('podio')
+      }
     }
-    controls();paint();resume()
+    controls();paint()
     ;(done?$('next-cut'):$('freeze')).focus({preventScroll:true})
+    if(choice!==undefined&&s.phase==='race'&&!s.history.some(r=>!r.skip))Prologue.auto('parrilla',resume)
+    else resume()
   }
   return {start,report}
 })()

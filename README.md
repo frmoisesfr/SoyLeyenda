@@ -1,8 +1,16 @@
-# Soy Leyenda · 0.12
+# Soy Leyenda · 0.13
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
 Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equipos y compite por una plaza en MotoGP. La familia, el presupuesto, la salud y los resultados condicionan tu próxima temporada.
+
+## De la víspera a la parrilla
+
+Termina la [conversación con papá](dialogo-0.13.jpg) y lee [su respuesta](respuesta-0.13.jpg). Cuando llegues al circuito el viernes a las 09:00, Marta te recibirá en la [oficina de acreditaciones](oficina-0.13.jpg). Allí podrás revisar las propuestas de las marcas o seguir hasta el box.
+
+Cinco cortos acompañan la historia en vertical y horizontal. En **Legado → Escenas de mi carrera** puedes volver a ver los que hayas desbloqueado.
+
+[La víspera de Valencia](assets/amanecer-vertical.mp4) · [El primer semáforo](assets/parrilla-vertical.mp4) · [La llave de latón](assets/llave-vertical.mp4) · [El primer podio](assets/podio-vertical.mp4) · [El último domingo](assets/despedida-vertical.mp4)
 
 ## Una historia distinta en cada campaña
 
@@ -14,7 +22,7 @@ Puedes debutar con la vieja furgoneta de papá o descubrir su cuaderno de reglaj
 
 ## Negocia desde el móvil
 
-Entra en **Mi móvil → Contratos**. Antes de confirmar la primera clasificación puedes firmar un patrocinio. Brújula te ofrece 260 € por salida y 520 € por terminar tres carreras. ¿Prefieres cobrar 364 € por salida o arriesgarte a exigir una prima de 910 € por acabar las cuatro?
+Entra en **Mi móvil → Contratos**. Desde el primer viernes y hasta confirmar la clasificación puedes firmar un patrocinio. Brújula te ofrece 260 € por salida y 520 € por terminar tres carreras. ¿Prefieres cobrar 364 € por salida o arriesgarte a exigir una prima de 910 € por acabar las cuatro?
 
 Al cerrar la temporada, compara las motos y los objetivos de las escuderías. Puedes enviar una contraoferta a cada una. Si te conceden más sueldo o prioridad técnica, tendrás que conseguir un resultado más para cobrar la prima de equipo. Consulta el progreso desde el móvil y los pagos en el Paddock.
 
@@ -22,7 +30,7 @@ Al cerrar la temporada, compara las motos y los objetivos de las escuderías. Pu
 
 ## El móvil del piloto
 
-Abre **Mi móvil** desde Inicio o toca el teléfono de la escena. Papá ya te ha escrito. También puedes leer el grupo de amigos, seguir las indicaciones del equipo y recibir noticias del patrocinador.
+Abre **Mi móvil** desde Inicio o toca el teléfono en libres o clasificación. Papá ya te ha escrito. También puedes leer el grupo de amigos, seguir las indicaciones del equipo y recibir noticias del patrocinador.
 
 Cada ronda puedes responder a una conversación y publicar una vez. Antes de decidir, verás qué cambia en tu energía, familia, ánimo, equipo o seguidores. Si prometes un podio en Redes, consulta Noticias después de la carrera para saber qué ha contado la prensa.
 

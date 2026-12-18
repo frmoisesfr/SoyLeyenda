@@ -54,7 +54,7 @@ const Episodes=(()=>{
       ['Pedir el panel de repuesto',{setup:4,rapport:-4},'Funciona. Guarda bien el viejo para el informe.'],
       ['Estudiar la grabación en el box',{corner:2,rapport:4},'Mira dónde cae la aguja. Ibas en segunda.']),
     card('travel','La habitación de al lado','Un grupo de aficionados ensaya cánticos bajo la ventana del hotel.',sis,
-      'Te han hecho una canción.','Sí. Ya me sé las doce estrofas.','¿Bajamos a decirles que mañana corres?',
+      'Te han hecho una canción.','Sí. Ya me sé las doce estrofas.','¿Bajamos a decirles que mañana sales a pista?',
       ['Cantar con ellos una vez',{fans:380,mood:7,energy:-12},'En la última estrofa desafinas hasta tú.'],
       ['Cambiar de habitación',{energy:20,health:5},'Te guardo el desayuno. Duerme.'],
       ['Invitar a Inés a pasear',{family:10,mood:6},'Hacía tiempo que no me contabas nada sin mirar la hora.']),

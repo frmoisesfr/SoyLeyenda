@@ -39,7 +39,7 @@ const Game = (() => {
       ['Grabar con el equipo',{fans:280,rapport:8,energy:-12,family:-6}],['Publicar solo la vuelta rápida',{fans:100,control:1}],['Reservar la tarde para casa',{family:9,mood:6,energy:10}]],
     ['Un cielo gris','Tu entrenador ofrece una sesión en mojado justo antes de competir.',
       ['Entrenar bajo la lluvia',{control:4,energy:-16,setup:3}],['Revisar la telemetría',{corner:2,rapport:5}],['Guardar fuerzas',{energy:20,health:9}]],
-    ['La final o el festival','La función de tu hermana coincide con los últimos entrenamientos libres.',
+    ['La final o el festival','La función de tu hermana coincide con el último test antes de la final.',
       ['Estar en primera fila',{family:14,mood:12,setup:-2}],['Buscar la vuelta perfecta',{speed:3,setup:4,family:-12,energy:-9}],['Llegar para el aplauso final',{family:3,corner:1,energy:-4}]],
     ['Una plaza lejos de casa','La academia te invita a pasar un mes fuera. Es la primera vez que viajarías sin tu familia.',
       ['Aceptar la beca',{speed:4,control:2,family:-14,mood:-6}],['Entrenar en la pista local',{family:6,corner:2}],['Viajar solo los fines de semana',{speed:2,rapport:6,energy:-10}]],
@@ -135,7 +135,7 @@ const Game = (() => {
       ['Releerla con papá',{family:12,mood:9}],['Publicar unas páginas',{fans:1000,rapport:-8}],['Compararla con mis datos',{control:2,setup:3}]],
     ['Una última petición','El equipo quiere que pruebes el prototipo del año que viene.',
       ['Ayudar al próximo piloto',{rapport:15,energy:-14,mood:6}],['Centrarme en el presente',{setup:4,rapport:-5}],['Despedirme de la fábrica',{health:8,mood:8}]],
-    ['La última vuelta','Hoy cuelgas el casco. Quedan unos minutos antes de salir a pista.',
+    ['La última vuelta','Empieza tu último fin de semana. Papá te espera a la entrada del box.',
       ['Abrazar a los míos',{family:14,mood:12}],['Saludar a la grada',{fans:1600,mood:6}],['Cerrar los ojos y trazar cada curva',{setup:6,control:2}]]
   ]
   const recovery = ['El regreso al circuito','Tras la caída aún te duele el hombro. Sin el alta tendrás que perderte esta ronda.',
@@ -214,7 +214,9 @@ const Game = (() => {
     if(!s.daily&&s.phase==='race'&&!s.week)restored.phase='practice'
     return restored
   }
-  const openMarket=s=>!s.daily&&['event','practice','qualifying','life'].includes(s.phase)
+  const openMarket=s=>!s.daily&&(!s.beat||s.beat==='office')&&['event','practice','qualifying','life'].includes(s.phase)
+  const brandWindow=s=>!s.daily&&!s.round&&s.sponsor===null&&(!s.beat||s.beat==='office')&&
+    ['practice','qualifying'].includes(s.phase)
   const rivalId=s=>[3,2,3,2,1,1][s.level]
   const rival=s=>rivals[rivalId(s)-1]
   function duelRecord(s){
@@ -247,14 +249,14 @@ const Game = (() => {
     return {...brandTerms(id,deal),chance:deal?chance:100}
   }
   function brandBargain(s,id,deal){
-    if(!openMarket(s)||s.round||s.sponsor!==null||!Number.isInteger(id)||!sponsors[id]||
+    if(!brandWindow(s)||!Number.isInteger(id)||!sponsors[id]||
       ![1,2].includes(deal)||brandLock(s,id)||s.brandOffers[id])throw Error('Contraoferta no disponible')
     const {chance}=brandProposal(s,id,deal)
     const accepted=roll(s,60+id)*100<chance
     s.brandOffers[id]={deal,accepted,chance,at:brandTime(s)}
     if(!accepted)apply(s,{mood:-2})
   }
-  const brandTime=s=>s.phase==='qualifying'?34:s.phase==='practice'?24:5
+  const brandTime=s=>s.phase==='qualifying'?34:24
   function sponsorProgress(s){
     const target=s.sponsor==null?null:brandTerms(s.sponsor,s.brandDeal)
     if(!target)return null
@@ -264,7 +266,7 @@ const Game = (() => {
   function manage(s,action,id){
     if(!openMarket(s)||!Number.isInteger(id)||id<0||id>2)throw Error('Gestión cerrada')
     if(action==='sponsor'){
-      if(s.sponsor!==null||s.round||brandLock(s,id))throw Error('Patrocinio no disponible')
+      if(!brandWindow(s)||brandLock(s,id))throw Error('Patrocinio no disponible')
       s.sponsor=id
       s.brandDeal=s.brandOffers[id]?.accepted?s.brandOffers[id].deal:0
       s.brandAt=brandTime(s)+3
@@ -679,7 +681,36 @@ const Game = (() => {
     record.rank=rank(s)
     s.phase='result'
   }
+  // El cliente intercala cierres sin gastar turnos ni realizar tiradas adicionales.
+  function choose(s,i){
+    const from=s.phase
+    advance(s,i)
+    if(s.daily)return
+    if(from==='event')s.beat='reply'
+    else if(from==='talk')s.beat='answer'
+    else if(from==='life')s.beat='personal'
+    else if(s.phase==='event'&&s.health<65&&script.echo(s))s.beat='letter'
+  }
+  function validBeat(s){
+    switch(s.beat){
+      case undefined:return true
+      case 'reply':return s.phase==='practice'&&[0,1,2].includes(s.scene?.choice)
+      case 'office':return s.phase==='practice'&&!s.round&&!!s.scene
+      case 'personal':return s.phase==='event'&&s.round===1&&s.lifeLog.at(-1)?.season===s.season
+      case 'answer':return ['life','event'].includes(s.phase)&&script.threads.some(t=>t.from===script.number(s)-1&&script.path(s,t))
+      case 'letter':return s.phase==='event'&&!!script.echo(s)
+      default:return false
+    }
+  }
+  function resume(s){
+    if(!s.beat||!validBeat(s))throw Error('Escena no disponible')
+    const previous=s.beat
+    delete s.beat
+    if(previous==='reply'&&brandWindow(s)&&s.health>=65&&!s.scene.recovery)s.beat='office'
+    else if(previous!=='letter'&&s.phase==='event'&&s.health<65&&script.echo(s))s.beat='letter'
+  }
   function advance(s,i){
+    if(s.beat)throw Error('Termina la escena actual')
     const limit=s.phase==='talk'?2:s.phase==='contract'?teams.length:s.phase==='life'?relationship(s).length-2:3
     if(!Number.isInteger(i)||i<0||i>=limit)throw Error('Elección incorrecta')
     if(s.phase==='talk'){
@@ -771,7 +802,7 @@ const Game = (() => {
   }
   return {script,endings,seal,needsProfile,practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,tactics,track,dates,changes,advance,
     restore,manage,relationship,proposal,bargain,teamLock,terms,nextLevel,packages,stances,rival,duelRecord,sponsors,sponsorProgress,upgrades,factor,promotion,openMarket,performance,
-    brandPackages,brandLock,brandTerms,brandProposal,brandBargain,teamProgress,teamGoal,
+    choose,resume,validBeat,brandWindow,brandPackages,brandLock,brandTerms,brandProposal,brandBargain,teamProgress,teamGoal,
     standings,seasonRaces,rank,targets,qualifies,premium,risk,legacy,challenge,replay}
 })()
 if(typeof module!=='undefined')module.exports=Game

@@ -249,6 +249,15 @@ test('La nube guarda ofertas, respuestas y objetivos privados en 52 rondas y des
     assert.equal(result.status,200)
     version=result.version
   }
+  Game.choose(s,0)
+  await save()
+  assert.equal((await send('market','me')).progress.career.beat,'reply')
+  const invalid=structuredClone(a)
+  invalid.progress.career.beat='answer'
+  assert.equal((await send('market','save',{...invalid,version})).status,400)
+  Game.resume(s)
+  assert.equal(s.beat,'office')
+  await save()
   Game.brandBargain(s,0,2)
   await save()
   for(const bad of [{accepted:!s.brandOffers[0].accepted},{chance:999},{deal:0},{at:30}]){
@@ -258,9 +267,10 @@ test('La nube guarda ofertas, respuestas y objetivos privados en 52 rondas y des
   }
   assert.deepEqual((await send('market','me')).progress.career.brandOffers,s.brandOffers)
   while(s.phase!=='end'){
-    if(!s.round&&s.phase==='event'){
+    if(Game.brandWindow(s)){
       if(!s.brandOffers[0])Game.brandBargain(s,0,1)
       Game.manage(s,'sponsor',0)
+      if(s.beat)Game.resume(s)
     }
     if(s.phase==='contract'){
       Game.bargain(s,2,2)

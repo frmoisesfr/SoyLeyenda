@@ -65,3 +65,9 @@ Para regenerarlo, desde la raíz de Soy Leyenda, ejecuta `node tools/intro.cjs` 
 ## El primer dorsal en vertical · 0.12
 
 Ejecuta `node tools/intro.cjs --vertical` para regenerar [intro-vertical.mp4](assets/intro-vertical.mp4) a 720 × 1280 sin modificar el original panorámico. El montaje conserva los 14 segundos, los cortes y el sonido. El taller encuadra a padre e hijo sobre el texto en tres líneas. El semáforo se centra sobre el piloto y las escenas de competición se presentan en tres viñetas diagonales. El velocímetro y el logotipo dejan libre la parte inferior para los controles táctiles.
+
+## Cortos de campaña · 0.13
+
+El [generador de cortos](tools/chapters.cjs) reutiliza el exportador del prólogo. Ejecuta `node tools/chapters.cjs` en la raíz con Chrome, Playwright y FFmpeg. Para exportar una sola pareja de vídeos, añade su nombre, por ejemplo `node tools/chapters.cjs llave`.
+
+Cada montaje tiene 144 fotogramas a 24 fps. Las ilustraciones de memoria, taller, box, duelo y vida se combinan con el cronómetro, la recta proyectada desde la moto, la caída y los rebotes de la llave de latón, el confeti y la luz del atardecer. Los encuadres, la tipografía y los controles dejan espacio para las pantallas altas. Las cinco pistas de audio se sintetizan durante la exportación y cada una es idéntica en sus dos formatos.

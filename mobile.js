@@ -4,7 +4,7 @@ const Mobile=(()=>{
   const game=typeof module==='undefined'?Game:require('./engine.js')
   const number=game.script.number
   const actions=new Set(['life','event','practice','qualifying','result','talk','contract'])
-  const canUse=s=>!s.daily&&!s.live&&actions.has(s.phase)
+  const canUse=s=>(!s.beat||s.beat==='office')&&!s.daily&&!s.live&&actions.has(s.phase)
   const day=n=>'T'+Math.ceil(n/4)+' · R'+((n-1)%4+1)
   const people={
     dad:['Papá','Familia','wrench','#ff995e'],
@@ -19,6 +19,10 @@ const Mobile=(()=>{
   game.sponsors.forEach(({name},i)=>people['brand'+i]=[name,'Patrocinador','handshake','#f6c459'])
   const threadContacts={1:'dad',6:'nico',18:'sis',27:'lia',35:'sis',46:'berto'}
   const replies={
+    eve:[
+      ['¿Me acompañas mañana al box?',{family:3,energy:-2},'Te espero a la salida del garaje. Cuando me veas, levanta el pulgar.'],
+      ['Necesito concentrarme. ¿Hablamos mañana?',{energy:2,family:-2},'Claro. Te dejo el desayuno preparado.']
+    ],
     first:[
       ['Estoy en el box. ¿Te quedas cerca?',{family:3,energy:-2},'Te espero a la salida del garaje. Cuando me veas, levanta el pulgar.'],
       ['Ya he llegado. Necesito concentrarme.',{energy:2,family:-2},'Lo entiendo. Esta noche dejo el teléfono junto a la cama.']
@@ -87,7 +91,7 @@ const Mobile=(()=>{
   function topic(s,id){
     const n=number(s),r=s.history[n-1]
     if(id==='dad'&&(r?.crash||r?.skip))return 'fall'
-    if(id==='dad'&&n===1&&!s.message)return 'first'
+    if(id==='dad'&&n===1&&!s.message)return 'eve'
     if(id==='mates'&&r?.pos>0&&r.pos<=3)return 'podium'
     const key=group(id)==='team'&&r?'finish':group(id)
     return s.narrativeFrom<=n&&variations[key]&&(n+s.seed+Math.floor(n/4))%2?key+'Alt':key
@@ -148,6 +152,7 @@ const Mobile=(()=>{
     if(s.daily)return {messages,social,news}
     const current=number(s),name=s.name,tag='#'+s.number
     for(let n=1;n<=current;n++){
+      if(n===current&&s.beat==='answer')break
       const r=s.history[n-1],prev=s.history[n-2]
       const b=n*100,round=(n-1)%4,season=Math.ceil(n/4)
       const id=r?.team??s.team,team='team'+id,teamName=game.teams[id][0]
@@ -164,7 +169,6 @@ const Mobile=(()=>{
         msg(1,'dad','¿Funciona esto, '+name.split(/\s+/)[0]+'? He puesto tu dorsal de fondo. Cuando estés en el box, mándame una señal.')
         msg(2,'mates','¡Ya estás en el grupo de la curva dos! Santi se ha pintado el '+tag+' en el brazo. Con rotulador permanente.')
         msg(3,team,'Bienvenido al box de '+teamName+'. Soy Berto. El caballete está listo. ¿Cómo llevas los nervios?')
-        msg(4,'brand0','Somos Brújula. Buscamos a alguien que termine tres carreras. En Contratos puedes revisar nuestra oferta o proponernos otras condiciones.')
         article(1,'Cantera','El '+tag+' debuta en Valencia',name+' da el salto a MotoMini 160 con '+teamName+'. La primera cita pondrá a prueba la trazada de la nueva promesa de doce años.','grid')
       }else{
         msg(1,round%2?'mates':'dad',round%2?mates[(season+round)%4]:family[(season+round)%4])
@@ -199,13 +203,16 @@ const Mobile=(()=>{
       feed(2,'@CurvaDos',tag+' · '+track+'. '+socialCopy[round],round===3?'flag':'grid','¡Nos vemos en la valla!')
       const t=game.script.threads.find(x=>x.to===n)
       const branch=t&&game.script.path(s,t)
-      if(branch)msg(6,threadContacts[t.from],branch.letter)
+      if(branch&&(r||s.phase!=='life'&&s.beat!=='personal'))msg(round===1?9:6,threadContacts[t.from],branch.letter)
       if(round===1){
         const life=s.lifeLog.find(x=>x.season===season)
-        if(life)msg(7,'sis',life.ended?'Me he enterado de la ruptura. ¿Quieres que pase a buscarte?':life.person?'¿Qué tal con '+life.person+'? Aquí hay una silla más si queréis venir a cenar.':'Tenemos una noche libre. ¿Nos escapamos a cenar en familia?')
+        if(life&&(r||s.beat!=='personal'))msg(7,'sis',life.ended?'Me he enterado de la ruptura. ¿Quieres que pase a buscarte?':life.person?'¿Qué tal con '+life.person+'? Aquí hay una silla más si queréis venir a cenar.':'Tenemos una noche libre. ¿Nos escapamos a cenar en familia?')
       }
       if(round===0){
-        if(n>1)msg(4,'brand0','Volvemos a tener presupuesto para tu dorsal. ¿Hablamos de las condiciones antes de la clasificación?')
+        const terms=r||s
+        const legacy=terms.brandAt===8||Object.values(terms.brandOffers||{}).some(o=>o.at===5)
+        if(r||legacy||brand||game.brandWindow(s)||game.segments.includes(s.phase))
+          msg(legacy?4:22,'brand0',n===1?'Somos Brújula. Buscamos a alguien que termine tres carreras. En Contratos puedes revisar nuestra oferta o proponernos otras condiciones.':'Volvemos a tener presupuesto para tu dorsal. ¿Hablamos de las condiciones antes de la clasificación?')
         for(const [key,o] of Object.entries((r?r.brandOffers:s.brandOffers)||{})){
           msg(o.at,'brand'+key,'Me interesa el acuerdo «'+game.brandPackages[o.deal][0]+'». ¿Os encaja?',true)
           msg(o.at+1,'brand'+key,o.accepted?'He hablado con dirección. Aceptamos tu propuesta. Solo falta la firma.':'Lo siento, no nos dan margen. Sigue en pie la oferta inicial.')
@@ -217,8 +224,12 @@ const Mobile=(()=>{
         feed(signedAt,'@'+brand.name.replaceAll(' ',''),'¡Bienvenido al equipo, '+tag+'! Nos vemos en '+category+'.','deal','Ese dorsal ya tiene una historia.')
         article(signedAt,'Patrocinios',brand.name+' apuesta por '+name,'La marca acompañará al piloto de '+teamName+' durante las cuatro pruebas de esta temporada. Su objetivo deportivo es '+brand.goal.toLowerCase()+'.','deal')
       }
-      if(decision){
+      if(decision&&(r||s.beat!=='reply')){
         if(r?.scene?.recovery||!r&&s.scene?.recovery)msg(20,'coach','Recuperarse también es entrenar. He marcado un hueco para hablar cuando salgas de la revisión.')
+        else if(n===1&&decision==='Aprender con papá'&&(r||s).scene?.intent){
+          const memory=['los reglajes','la curva de tiza','tus notas sobre el motor','la medida de las manetas'][s.seed%4]
+          msg(20,'dad','He guardado en la libreta de reglajes una foto de '+memory+'. Hoy te toca probarlo en pista.')
+        }
         else if(n===1)msg(20,decision==='Rodar con mis amigos'?'mates':'dad',decision==='Aprender con papá'?'He guardado los reglajes que anotamos. Me ha gustado trabajar contigo.':decision==='Rodar con mis amigos'?'¡Menuda tarde! Al final has clavado la frenada donde te dijimos.':'Descansa. Te aviso yo en cuanto abran la pista.')
         else if(n===4)msg(20,'sis',decision==='Estar en primera fila'?'¡He visto cómo aplaudías desde el escenario!':decision==='Buscar la vuelta perfecta'?'Dejé tu asiento vacío hasta la última frase. Te mando el vídeo.':'Llegaste justo para el aplauso. Te he visto al fondo.')
         else if(n===47&&decision==='Apagar el móvil y entrenar sin avisar')msg(20,'sis','Esperé hasta que cerraron las puertas. Me habría bastado un mensaje.')
@@ -336,7 +347,7 @@ const Mobile=(()=>{
   function active(s,id){
     if(!Object.hasOwn(people,id))return false
     if(id.startsWith('team'))return id==='team'+s.team
-    if(id.startsWith('brand'))return id==='brand'+s.sponsor||(id==='brand0'&&s.sponsor===null&&s.round===0)
+    if(id.startsWith('brand'))return id==='brand'+s.sponsor||(id==='brand0'&&game.brandWindow(s))
     return true
   }
   function send(s,kind,choice,id){

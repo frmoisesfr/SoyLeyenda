@@ -17,18 +17,60 @@ const Narrator=(()=>{
       <p><b>${html(thread.who)} · Hoy</b><br>${route.letter}</p><div class="effects">${effects(receipt||{})}</div>
       ${s.health<65?'<small>Con la baja médica tendrás que dejar pasar la oferta. Conservas los efectos de la carta.</small>':''}</div>`
   }
-  function lastAnswer(){
-    const from=Story.number(s)-1,thread=Story.threads.find(t=>t.from===from)
-    const reply=thread&&Story.path(s,thread)
-    if(!reply)return ''
-    return `<div class="letter"><div>${thread.who} · Después de la carrera</div>
-      <p>«${reply.answer}»</p><div class="effects">${effects(s.history[from-1].replyEffect||{})}</div></div>`
+  function beatInfo(){
+    if(s.beat==='office')return {title:s.sponsor===null?(s.season===1?'La primera oferta':'Patrocinios · Temporada '+s.season):'Acuerdo firmado',art:'deal',time:'Viernes · 09:00 · Oficina del circuito'}
+    if(s.beat==='answer'){
+      const thread=Story.threads.find(t=>t.from===Story.number(s)-1)
+      return {title:thread.title,art:thread.art,time:'Domingo · Después de la meta',thread}
+    }
+    if(s.beat==='personal')return {title:'Vida personal',time:G.age(s)+' años',art:'couple'}
+    const echo=Story.echo(s)
+    if(s.beat==='letter'||(echo&&!s.scene?.recovery))return {title:echo.route.later,time:'Carta de '+echo.thread.who,art:echo.thread.art}
+    const scene=Episodes.pick(s,s.scene.recovery)
+    const n=Story.number(s)
+    return {title:scene?.event[0]||(s.scene.recovery?'El regreso al circuito':G.story(s)[0]),
+      time:n===1?'Valencia · La víspera':'Capítulo '+n,art:scene?.art||(s.scene.recovery?'recovery':chapters[n-1])}
+  }
+  function closeScene(){
+    const {title,art,time,thread}=beatInfo()
+    let content,next='Continuar'
+    if(s.beat==='office'){
+      const signed=s.sponsor!==null
+      const speaker='Marta · Coordinadora del equipo'
+      const intro=s.season===1?'En la oficina de acreditaciones te entregan el pase de la temporada. Papá se sienta a tu lado. Vibra tu móvil. Es Brújula.':
+        s.history.at(-1)?.level!==s.level?'Marta te entrega el pase de '+category()+'. En la carpeta ya hay propuestas para tu nueva categoría.':
+        'Al recoger tu pase de '+G.teams[s.team][0]+', Marta te acerca la carpeta de las marcas.'
+      const line=s.season===1?'Tenemos una hora antes de los libres. Podemos revisar las ofertas juntos o ir al box y verlas más tarde.':
+        s.history.at(-1)?.sponsorMet===false?'El año pasado nos faltó cumplir un objetivo. Mira bien qué exige cada marca antes de firmar.':
+        s.history.at(-1)?.sponsorMet?'La prima del año pasado ya está en la cuenta. ¿Quieres buscar un fijo mejor esta vez?':
+        'Las marcas han visto tus resultados. Si alguna te interesa, podemos pedir otras condiciones.'
+      content=signed?speech(speaker,'Ya está firmado con '+G.sponsors[s.sponsor].name+'. Vamos al box.'):
+        '<p>'+intro+'</p>'+speech(speaker,line)+
+        '<p class="note">Puedes firmar en Mi móvil → Contratos hasta confirmar la clasificación.</p>'+
+        btn('phone-market',icon('phone',18)+'Revisar ofertas','primary full')
+      next='Ir a libres'
+    }else if(s.beat==='answer'){
+      const route=Story.path(s,thread)
+      content=speech(s.name,route.say,true)+speech(thread.who,route.answer)+'<div class="effects">'+effects(s.history.at(-1).replyEffect||{})+'</div>'
+      next='Siguiente capítulo'
+    }else if(s.beat==='personal'){
+      const r=s.lifeLog.at(-1)
+      content=speech(s.name,r.label,true)+(r.ended?'<p>La relación con '+html(r.person)+' ha terminado.</p>':'')+'<div class="effects">'+effects(r.effect)+'</div>'
+    }else if(s.beat==='letter'){
+      content=letter()
+      next='Ir a la revisión'
+    }else{
+      content=speech(s.name,s.message,true)+reaction()+'<div class="effects">'+effects(s.effect)+'</div>'
+      next=s.health<65?'Consultar el alta':!s.round&&!s.scene.recovery?'Llegar al circuito':'Ir al box'
+    }
+    modal(title,'<div class="exchange">'+content+'</div>'+btn('beat',next+icon('chevrons-right',18),s.beat==='office'&&s.sponsor===null?'secondary full':'primary full'),time,art)
   }
   function chapterText(desc){
     if(daily)return `<p>${desc}</p>`
     const n=Story.number(s)
-    const text=n===1&&!Episodes.pick(s)?`Papá escribe «${html(s.name)}» bajo el dorsal ${s.number}. Mañana debutas en Valencia. Fuera, tus amigos arrancan las motos.`:chapter(desc)
-    return lastAnswer()+letter()+`<p>${text}</p>`+exchange(Dialogue.scene(s))
+    const text=n===1&&s.health>=65&&!Episodes.pick(s)?`Papá escribe «${html(s.name)}» bajo el dorsal ${s.number}. Mañana debutas en Valencia. Fuera, tus amigos arrancan las motos.`:chapter(desc)
+    if(s.health>=65&&Story.echo(s))return '<div class="exchange">'+letter()+'</div>'
+    return `<p>${text}</p>`+exchange(Dialogue.scene(s))
   }
   function reaction(){
     if(!s.scene)return ''
@@ -101,5 +143,5 @@ const Narrator=(()=>{
       ${btn('seal-'+id,'Confirmar mi futuro '+icon('check',18),'primary full')}
       ${btn('continue','Ver los demás caminos','secondary full')}`,'Última decisión',e.art)
   }
-  return {exchange,chapterText,reaction,conversation,diary,transcript,finale,confirm}
+  return {exchange,chapterText,beatInfo,closeScene,conversation,diary,transcript,finale,confirm}
 })()
