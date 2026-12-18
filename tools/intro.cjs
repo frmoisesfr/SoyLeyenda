@@ -3,6 +3,8 @@ const {chromium}=require('playwright')
 const fs=require('node:fs'),path=require('node:path')
 const {spawn}=require('node:child_process')
 const {once}=require('node:events')
+const vertical=process.argv.includes('--vertical')
+const outputFile=vertical?'assets/intro-vertical.mp4':'assets/intro.mp4'
 const seconds=14,fps=30,rate=48000
 
 function score(){
@@ -35,9 +37,9 @@ function score(){
   return output
 }
 
-async function setup(){
+async function setup(vertical){
   const cv=document.createElement('canvas'),c=cv.getContext('2d',{alpha:false})
-  cv.width=1280;cv.height=720
+  cv.width=vertical?720:1280;cv.height=vertical?1280:720
   const files=['assets/taller.png','assets/box.png','assets/duelo.png','assets/pista.png','marca.svg']
   const imgs=await Promise.all(files.map(async file=>{const img=new Image();img.src=file;await img.decode();return img}))
   const font=new FontFace('Race','url(assets/barlow.woff2)',{style:'italic',weight:'800'})
@@ -99,20 +101,87 @@ async function setup(){
     }
     text(speed,640,610,99);text('KM/H',640,642,26,orange)
   }
-  window.frame=t=>{
-    rect(0,0,1280,720,dark)
+  // Versión vertical. Reservamos los laterales y el pie para pantallas altas y controles.
+  function crop(id,tile,center,y,height,zoom=1){
+    const img=imgs[id],n=tile==null?1:2,w=img.width/n,h=img.height/n
+    const sh=(h-6)/zoom,sw=sh*720/height
+    const left=Math.max(3,Math.min(w-sw-3,w*center-sw/2))
+    c.drawImage(img,(tile%2||0)*w+left,(tile>=2?h:0)+(h-sh)/2,sw,sh,0,y,720,height)
+  }
+  function portrait(id,tile,center,y,h,zoom){
+    c.save()
+    c.filter='blur(36px)'
+    crop(id,tile,center,-80,1440)
+    c.restore()
+    rect(0,0,720,1280,grad(0,1280,'#050813aa','#05081344',dark))
+    crop(id,tile,center,y,h,zoom)
+    rect(0,y,720,h,grad(y,h,'#0508138c','#05081300','#05081300','#050813ed'))
+    rect(0,y+h,720,1280-y-h,dark)
+    rect(0,y-6,720,6,orange)
+  }
+  function lights(t){
+    rect(345,56,590,154,'#0c1018')
+    for(let j=0;j<5;j++){
+      const on=t>=3+j*.35
+      c.shadowBlur=on?32:0;c.shadowColor='#ff2400'
+      dot(416+112*j,134,42,on?'#fa2712':'#331f25')
+      dot(416+112*j,134,32,on?'#ff5337':'#241b23')
+    }
+    c.shadowBlur=0
+  }
+  function verticalFrame(t){
     if(t<3){
+      portrait(0,null,.462,236,487,1+.014*t)
+      c.drawImage(imgs[4],290,91,140,90)
+      const u=clamp((t-.12)*3)
+      c.globalAlpha=u
+      text('PAPÁ Y YO',360,800+30*(1-u),78)
+      text('TENÍAMOS',360,893+30*(1-u),110)
+      text('UNA MOTO.',360,988+30*(1-u),110,orange)
+      c.globalAlpha=1
+    }else if(t<5){
+      portrait(1,2,.556,136,905,1+.02*(t-3))
+      c.save();c.translate(360,244);c.scale(.88,.88);c.translate(-640,-134)
+      lights(t);c.restore()
+      text('Y UN SUEÑO.',360,983,100)
+      rect(286,1015,148,6,orange)
+    }else if(t<7){
+      // La proyección conserva sus proporciones y el cuadro queda por encima de la barra.
+      c.save();c.translate(360,486);c.scale(1.48,1.48);c.translate(-640,-307)
+      straight(t-5)
+      c.restore()
+      rect(0,1000,720,280,grad(1000,280,'#070a1000',dark,dark))
+    }else if(t<11){
+      const k=Math.floor(t)-7,u=t%1
+      // Tres viñetas con cortes diagonales. El plano central cambia al ritmo del motor.
+      crop(1,[1,3,2,0][k],.5,0,380)
+      crop(1,[3,1,0,2][k],.5,882,398)
+      rect(0,0,720,1280,grad(0,1280,'#03061266','#050813aa','#040610de'))
+      c.save()
+      c.transform(1,-.12,0,1,0,48)
+      rect(0,275,720,730,dark)
+      rect(0,280,720,7,orange)
+      rect(0,993,720,6,orange)
+      crop(2,k,[.47,.38,.48,.54][k],292,696,1+.055*u)
+      c.restore()
+    }else{
+      portrait(3,null,.736,0,897,1.07-.02*(t-11))
+      rect(0,430,720,485,grad(430,485,'#05081300',dark))
+      const x=360-650*(1-clamp((t-11)*3))**4
+      c.drawImage(imgs[4],x-101,559,202,130)
+      text('SOY',x,787,125)
+      text('LEYENDA',x,925,147,orange)
+      if(t>11.45)text('AHORA TE TOCA A TI.',x,996,43)
+    }
+  }
+  window.frame=t=>{
+    rect(0,0,cv.width,cv.height,dark)
+    if(vertical)verticalFrame(t)
+    else if(t<3){
       plate(0,null,.48);line('PAPÁ Y YO TENÍAMOS UNA MOTO.',t-.12)
     }else if(t<5){
       plate(1,2,.61)
-      rect(345,56,590,154,'#0c1018')
-      for(let j=0;j<5;j++){
-        const on=t>=3+j*.35
-        c.shadowBlur=on?32:0;c.shadowColor='#ff2400'
-        dot(416+112*j,134,42,on?'#fa2712':'#331f25')
-        dot(416+112*j,134,32,on?'#ff5337':'#241b23')
-      }
-      c.shadowBlur=0;line('Y UN SUEÑO.',t-3)
+      lights(t);line('Y UN SUEÑO.',t-3)
     }else if(t<7)straight(t-5)
     else if(t<8)plate(2,0,.4)
     else if(t<9)plate(2,1,.4)
@@ -129,19 +198,19 @@ async function setup(){
     }
     for(let i=0;i<94;i++){
       const rain=t>=8&&t<9,fast=t>=5&&t<10
-      const x=((i*487+t*(fast?-1250:55)+20000)%1450)-50,y=(i*397+t*(rain?1900:-37)+4000)%720
+      const x=((i*487+t*(fast?-1250:55)+20000)%(cv.width+170))-50,y=(i*397+t*(rain?1900:-37)+4000)%cv.height
       c.save();c.translate(x,y);c.rotate(rain?-1.03:fast?-.12:-.61)
       rect(0,0,fast?i%50+12:i%6+1,1+i%2,rain?'#daecff66':'#ffb759a1');c.restore()
     }
     for(const at of [3,5,7,8,9,10,11]){
-      const x=640+(t-at)*9300
-      if(Math.abs(x-640)>1450)continue
-      c.save();c.translate(x,360);c.transform(1,0,-.43,1,0,0)
+      const x=cv.width/2+(t-at)*9300
+      if(Math.abs(x-cv.width/2)>1450)continue
+      c.save();c.translate(x,cv.height/2);if(vertical)c.scale(1,1.65);c.transform(1,0,-.43,1,0,0)
       rect(-415,-420,830,840,dark);rect(-390,-420,22,840,white);rect(225,-420,165,840,orange)
       c.restore()
     }
-    rect(0,0,1280,40,dark);rect(0,680,1280,40,dark)
-    c.globalAlpha=1-clamp(Math.min(t*3,(14-t)*2));rect(0,0,1280,720,dark);c.globalAlpha=1
+    if(!vertical){rect(0,0,1280,40,dark);rect(0,680,1280,40,dark)}
+    c.globalAlpha=1-clamp(Math.min(t*3,(14-t)*2));rect(0,0,cv.width,cv.height,dark);c.globalAlpha=1
     return cv.toDataURL('image/jpeg',.94).split(',')[1]
   }
 }
@@ -158,8 +227,8 @@ async function render(){
       return route.fulfill({path:path.resolve(asset)})
     })
     await p.goto('http://render.local/')
-    await p.evaluate(setup)
-    proc=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-i','pipe:0','-f','f32le','-ar',String(rate),'-ac','1','-i','pipe:3','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','112k','-movflags','+faststart','assets/intro.mp4'],{stdio:['pipe','ignore','inherit','pipe']})
+    await p.evaluate(setup,vertical)
+    proc=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(fps),'-i','pipe:0','-f','f32le','-ar',String(rate),'-ac','1','-i','pipe:3','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','112k','-movflags','+faststart',outputFile],{stdio:['pipe','ignore','inherit','pipe']})
     const done=once(proc,'exit')
     proc.stdio[3].end(score())
     for(let n=0;n<fps*seconds;n++){
@@ -168,7 +237,7 @@ async function render(){
     }
     proc.stdin.end()
     if((await done)[0])throw Error('FFmpeg')
-    console.log('Intro',fs.statSync('assets/intro.mp4').size,'bytes')
+    console.log('Intro',fs.statSync(outputFile).size,'bytes')
   }finally{if(proc && proc.exitCode===null)proc.kill();await b.close()}
 }
 render().catch(e=>{console.error(e);process.exitCode=1})

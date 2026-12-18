@@ -61,3 +61,7 @@ La banda de efectos se sintetiza en el navegador mediante osciladores, ruido fil
 El vídeo [intro.mp4](assets/intro.mp4) combina las ilustraciones de taller, box, duelo y pista con el casco de la marca. Entre el semáforo y el duelo se proyecta una pista en movimiento desde la moto. La música, el motor, los pulsos de salida y las transiciones se sintetizan durante la exportación.
 
 Para regenerarlo, desde la raíz de Soy Leyenda, ejecuta `node tools/intro.cjs` en un entorno con Chrome, Playwright para Node y FFmpeg con libx264 y AAC. El [generador](tools/intro.cjs) utiliza únicamente medios del proyecto. Exporta 420 fotogramas y prepara el MP4 para empezar a reproducir antes de terminar la descarga.
+
+## El primer dorsal en vertical · 0.12
+
+Ejecuta `node tools/intro.cjs --vertical` para regenerar [intro-vertical.mp4](assets/intro-vertical.mp4) a 720 × 1280 sin modificar el original panorámico. El montaje conserva los 14 segundos, los cortes y el sonido. El taller encuadra a padre e hijo sobre el texto en tres líneas. El semáforo se centra sobre el piloto y las escenas de competición se presentan en tres viñetas diagonales. El velocímetro y el logotipo dejan libre la parte inferior para los controles táctiles.

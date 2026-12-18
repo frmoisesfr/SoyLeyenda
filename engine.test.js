@@ -458,23 +458,25 @@ test('El prólogo identifica fichas nuevas y conserva carreras, personalizacione
   assert(!G.needsProfile(base))
   assert(!G.needsProfile(G.challenge('2026-12-17')))
 })
-test('El reproductor puede solicitar el MP4 completo o por intervalos',async t=>{
-  const server=makeServer()
-  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
-  t.after(()=>server.close())
-  const url='http://127.0.0.1:'+server.address().port+'/assets/intro.mp4'
-  const head=await fetch(url,{method:'HEAD'})
-  assert.equal(head.headers.get('content-type'),'video/mp4')
-  const size=+head.headers.get('content-length')
-  assert(size>0)
-  const read=range=>fetch(url,{headers:{range}})
-  const clip=await read('bytes=4-7')
-  assert.equal(clip.status,206)
-  assert.equal(clip.headers.get('content-range'),'bytes 4-7/'+size)
-  assert.equal(await clip.text(),'ftyp')
-  assert.equal((await (await read('bytes=-10')).arrayBuffer()).byteLength,10)
-  assert.equal((await read('bytes='+size+'-')).status,416)
-})
+for(const file of ['intro.mp4','intro-vertical.mp4']){
+  test('El reproductor puede solicitar '+file+' completo o por intervalos',async t=>{
+    const server=makeServer()
+    await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
+    t.after(()=>server.close())
+    const url='http://127.0.0.1:'+server.address().port+'/assets/'+file
+    const head=await fetch(url,{method:'HEAD'})
+    assert.equal(head.headers.get('content-type'),'video/mp4')
+    const size=+head.headers.get('content-length')
+    assert(size>0)
+    const read=range=>fetch(url,{headers:{range}})
+    const clip=await read('bytes=4-7')
+    assert.equal(clip.status,206)
+    assert.equal(clip.headers.get('content-range'),'bytes 4-7/'+size)
+    assert.equal(await clip.text(),'ftyp')
+    assert.equal((await (await read('bytes=-10')).arrayBuffer()).byteLength,10)
+    assert.equal((await read('bytes='+size+'-')).status,416)
+  })
+}
 
 test('Cada capítulo ofrece diálogo, réplica y tres reacciones, también en recuperación',()=>{
   const dialogue=require('./dialogues.js')

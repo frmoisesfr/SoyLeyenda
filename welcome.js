@@ -10,10 +10,12 @@ const Prologue=(()=>{
     document.body.append(cinema)
     Atmosphere.soundtrack()
     const v=cinema.querySelector('video'),toggle=$('film-toggle'),audio=$('film-audio')
-    let timer
+    const portrait=matchMedia('(orientation: portrait) and (max-width: 900px), (orientation: portrait) and (pointer: coarse)')
+    let timer,position=0,verticalFailed=false,wantsPlay=true
     function finish(){
       if(!cinema.isConnected)return
       clearTimeout(timer)
+      portrait.removeEventListener('change',orient)
       cinema.close()
       v.pause()
       cinema.remove()
@@ -29,17 +31,40 @@ const Prologue=(()=>{
       audio.innerHTML=icon(v.muted?'muted':'audio',18)+(v.muted?'Activar sonido':'Silenciar')
     }
     function playVideo(){
+      wantsPlay=true
+      const source=v.src
       watch()
       v.play().catch(e=>{
-        if(!cinema.isConnected)return
+        if(!cinema.isConnected||source!==v.src)return
         if(e.name==='NotAllowedError'){
+          wantsPlay=false
           clearTimeout(timer)
           toggle.textContent='Reproducir'
           toggle.focus()
-        }else if(e.name!=='AbortError')finish()
+        }else if(e.name!=='AbortError')fallback()
       })
     }
-    v.onended=v.onerror=finish
+    function orient(){
+      const vertical=portrait.matches&&!verticalFailed
+      const src=vertical?'assets/intro-vertical.mp4':'assets/intro.mp4'
+      if(v.getAttribute('src')===src)return
+      if(v.readyState&&!v.seeking)position=v.currentTime
+      cinema.classList.toggle('portrait-film',vertical)
+      v.src=src
+      v.onloadedmetadata=()=>{
+        if(position>0)v.currentTime=Math.min(position,v.duration)
+      }
+      if(wantsPlay)playVideo()
+      else toggle.textContent='Reproducir'
+    }
+    function fallback(){
+      if(!cinema.isConnected)return
+      if(!cinema.classList.contains('portrait-film'))return finish()
+      verticalFailed=true
+      orient()
+    }
+    v.onended=finish
+    v.onerror=()=>{if(v.error)fallback()}
     v.onwaiting=watch
     v.onplaying=()=>{clearTimeout(timer);toggle.textContent='Pausar'}
     v.onpause=()=>{clearTimeout(timer);toggle.textContent='Reproducir'}
@@ -47,12 +72,16 @@ const Prologue=(()=>{
     v.volume=(Atmosphere.settings.volume||32)/100
     sound()
     audio.onclick=()=>{v.muted=!v.muted;sound();if(v.paused)playVideo()}
-    toggle.onclick=()=>v.paused?playVideo():v.pause()
+    toggle.onclick=()=>{
+      if(v.paused)return playVideo()
+      wantsPlay=false
+      v.pause()
+    }
     $('film-skip').onclick=finish
     cinema.oncancel=e=>{e.preventDefault();finish()}
     cinema.showModal()
-    v.src='assets/intro.mp4'
-    playVideo()
+    portrait.addEventListener('change',orient)
+    orient()
   }
   function applyProfile(player,form,locked=false){
     const data=new FormData(form)

@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.11
+# Soy Leyenda · 0.12
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
@@ -40,7 +40,9 @@ La campaña tiene 52 capítulos con diálogos, seis conversaciones que vuelven a
 
 ## El primer dorsal
 
-[Ver la introducción](https://frmoisesfr.github.io/SoyLeyenda/assets/intro.mp4) · [Bienvenida](bienvenida-0.7.jpg) · [Vista móvil](bienvenida-movil-0.7.jpg)
+El vídeo se adapta a la orientación del móvil. Puedes girar el teléfono durante la introducción sin volver al principio. Para verla de nuevo, abre **Ajustes → Ver introducción**.
+
+[Vídeo vertical](https://frmoisesfr.github.io/SoyLeyenda/assets/intro-vertical.mp4) · [Vídeo panorámico](https://frmoisesfr.github.io/SoyLeyenda/assets/intro.mp4) · [Bienvenida](bienvenida-0.7.jpg) · [Vista móvil](bienvenida-movil-0.7.jpg)
 
 La primera vez verás una película de 14 segundos. Pulsa **Activar sonido** para escuchar el motor y la música. Puedes saltarla y volver a verla desde **Ajustes**. Si has reducido el movimiento, empieza directamente en la bienvenida.
 

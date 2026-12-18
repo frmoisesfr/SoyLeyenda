@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.11
+# Soy Leyenda · 0.12
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -12,7 +12,13 @@ El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgp
 
 ### Bienvenida y continuidad de la historia
 
-Al empezar una campaña nueva se reproduce [El primer dorsal](assets/intro.mp4), una introducción de 14 segundos en H.264 y AAC, a 1280 × 720 y 30 fotogramas por segundo. Empieza en silencio. Permite activar el audio, pausar, reanudar, salir con Escape o saltar la presentación. Si el navegador bloquea la reproducción se ofrece el control manual. Ante un fallo de carga se puede seguir jugando. Si se reduce el movimiento, la reproducción es manual. Se puede volver a ver desde la bienvenida y los ajustes.
+Al empezar una campaña nueva se reproduce **El primer dorsal**. Los dos montajes duran 14 segundos y comparten la pista de audio. Ambos se sirven en MP4 con vídeo H.264 a 30 fotogramas por segundo y sonido AAC.
+
+- El [montaje vertical](assets/intro-vertical.mp4) mide 720 × 1280. Se selecciona en orientación vertical con una ventana de hasta 900 píxeles de ancho o un dispositivo con puntero principal de baja precisión, como una pantalla táctil. Entre las proporciones 3:7 y 9:16 el vídeo llena la pantalla. Fuera de ese intervalo se mantiene el encuadre completo.
+- El [montaje panorámico](assets/intro.mp4) mide 1280 × 720. Se usa en horizontal, en escritorios grandes y como alternativa si el archivo vertical no se carga.
+- El reproductor solo solicita el formato elegido. Si cambia la orientación durante la reproducción, cambia de archivo y conserva el instante, la pausa y el estado del sonido. Esta regla se aplica al inicio y al repetir la introducción.
+
+El vídeo empieza en silencio. Permite activar el audio, pausar, reanudar, salir con Escape o saltar la presentación. Si el navegador bloquea la reproducción se ofrece el control manual. Ante un fallo de carga se puede seguir jugando. Si se reduce el movimiento, la reproducción es manual. Se puede volver a ver desde la bienvenida y los ajustes.
 
 La ficha pide nombre o apodo de hasta 24 caracteres, dorsal del 1 al 99, país y uno de cuatro estilos. La vista previa muestra las tres habilidades iniciales. Al confirmar se guarda el piloto y se abre la primera decisión. El alias de la clasificación sigue siendo independiente. Las fichas de ejemplo intactas de las versiones anteriores pasan por la bienvenida. Las partidas personalizadas, con decisiones o inversiones, y el reto diario mantienen su estado.
 
@@ -330,3 +336,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 17/12/2026 | 0.9 | Móvil de campaña, chats de familia, amigos, rivales, equipos y marcas, red social, prensa dinámica y guardado privado. | 49 pruebas aprobadas. Chrome de 320 a 1366 px, conversación dentro de una escena, publicación, reacción, archivos, patrocinio, campaña de 52 rondas, recuperación online, aislamiento entre perfiles y reto diario. |
 | 17/12/2026 | 0.10 | Contratos en el móvil, contraofertas a marcas y equipos, objetivos por escudería, seguimiento y liquidación. | 55 pruebas aprobadas, negociación y guardado privado en Chrome, comprobaciones de 320 a 1366 px, 52 rondas con ofertas y 5000 campañas de equilibrio. |
 | 17/12/2026 | 0.11 | Dos canciones por fase, cuatro debuts, sucesos aleatorios, diálogos y respuestas variables, interfaz adaptable y controles en horizontal. | 61 pruebas aprobadas, 5000 campañas, reproducción AAC por intervalos, recarga y guardado privado, Chrome de 320 a 1920 px. |
+| 18/12/2026 | 0.12 | Introducción vertical, encuadres propios, cambio de formato al girar y alternativa panorámica. | 62 pruebas aprobadas. Chrome con pantallas emuladas entre 320 y 1366 px, pausa, audio, giro, reproducción completa, repetición y fallo de carga. 420 fotogramas y audio AAC idéntico en ambos formatos. |
