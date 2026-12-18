@@ -1,10 +1,10 @@
 // Presentación de la campaña. La simulación y los desbloqueos viven en el motor.
 const Narrator=(()=>{
-  function speech(person,line,mine=false){
-    return `<div class="speech${mine?' mine':''}"><b>${html(person)}</b><span>${html(line)}</span></div>`
+  function speech(person,line,mine=false,age=G.age(s)){
+    return `<div class="speech${mine?' mine':''}"><b>${html(person)}</b>${Dubbing.mark(mine?'Yo':person,line,age)}</div>`
   }
-  function exchange([who,a,b,c]){
-    return `<div class="exchange">${speech(who,a)}${speech(s.name,b,true)}${c?speech(who,c):''}</div>`
+  function exchange([who,a,b,c],age=G.age(s)){
+    return `<div class="exchange">${speech(who,a,false,age)}${speech(s.name,b,true,age)}${c?speech(who,c,false,age):''}</div>`
   }
   const years=Story.ageAt
   function letter(){
@@ -13,8 +13,8 @@ const Narrator=(()=>{
     const {thread,route}=echo
     const receipt=s.history[thread.from-1].receipt
     return `<div class="letter"><div>Hace ${G.age(s)-years(thread.from)} años respondiste</div>
-      <blockquote>«${route.say}»</blockquote>
-      <p><b>${html(thread.who)} · Hoy</b><br>${route.letter}</p><div class="effects">${effects(receipt||{})}</div>
+      <blockquote>${Dubbing.mark('Yo',route.say,years(thread.from),'«'+route.say+'»')}</blockquote>
+      <p><b>${html(thread.who)} · Hoy</b><br>${Dubbing.mark(thread.who,route.letter,years(thread.to))}</p><div class="effects">${effects(receipt||{})}</div>
       ${s.health<65?'<small>Con la baja médica tendrás que dejar pasar la oferta. Conservas los efectos de la carta.</small>':''}</div>`
   }
   function beatInfo(){
@@ -97,10 +97,10 @@ const Narrator=(()=>{
       ${entries.length?'':'<p>Al volver de tu primera carrera tendrás una conversación con papá. Aquí podrás releer las respuestas que cambien tu futuro.</p>'}
       ${entries.reverse().map(({thread:t,route:r,receipt,decision,fulfilled},i)=>`
         <details ${i?'':'open'}><summary>${years(t.from)} años · ${t.title}<small>${receipt?'Carta recibida':'Pendiente'}</small></summary>
-        <div>${picture(t.art,'','memory-photo',years(t.from))}${speech(t.who,t.lines[2])}${speech(s.name,r.say,true)}${speech(t.who,r.answer)}
+        <div>${picture(t.art,'','memory-photo',years(t.from))}${speech(t.who,t.lines[2],false,years(t.from))}${speech(s.name,r.say,true,years(t.from))}${speech(t.who,r.answer,false,years(t.from))}
         ${receipt?`<div class="letter"><div>${years(t.to)} años · ${r.later}</div>
-          ${picture(t.art,'','memory-photo',years(t.to))}<p>${r.letter}</p><div class="effects">${effects(receipt)}</div>
-          ${decision?`<p>Tu decisión · <b>${html(decision)}</b></p>${fulfilled?`<p>${r.after}</p>`:''}`:'<small>Tu respuesta está pendiente.</small>'}</div>`:
+          ${picture(t.art,'','memory-photo',years(t.to))}<p>${Dubbing.mark(t.who,r.letter,years(t.to))}</p><div class="effects">${effects(receipt)}</div>
+          ${decision?`<p>Tu decisión · <b>${Dubbing.mark('Yo',decision,years(t.to))}</b></p>${fulfilled?`<p>${r.after}</p>`:''}`:'<small>Tu respuesta está pendiente.</small>'}</div>`:
           `<p>Esta historia continúa a los ${years(t.to)} años.</p>`}</div></details>`).join('')}
       </section>`
   }
@@ -119,7 +119,7 @@ const Narrator=(()=>{
     const e=options.find(x=>x.id===s.ending)
     const verdict=G.legacy(s).verdict
     if(e){
-      modal(e.title,`<p>${e.scene}</p>${exchange([e.who,e.line,e.response])}
+      modal(e.title,`<p>${e.scene}</p>${exchange([e.who,e.line,e.response],G.age(s)+1)}
         <p class="afterword">${e.close}</p><p>${html(Story.coda(s))}</p>
         <div class="finish-line">#${s.number} · ${html(s.name)} · ${verdict}</div>${summary()}
         ${btn('download','Descargar mi historia '+icon('download',17),'primary full')}${btn('legacy','Volver a Legado','secondary full')}`,

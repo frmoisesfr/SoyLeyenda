@@ -133,7 +133,7 @@ const Story=(()=>{
   function missedShow(s){
     return s.history[46]?.decision==='Apagar el móvil y entrenar sin avisar'
   }
-  function endings(s,legacy){
+  function endings(s,legacy,catalogue=false){
     const did=(...choices)=>s.history.some(r=>choices.includes(r.decision))
     const pair=(from,i)=>{
       const thread=threads.find(t=>t.from===from)
@@ -195,7 +195,7 @@ const Story=(()=>{
         'Inés','¿Y cómo vas a conseguir que venga gente?','Escucha.',
         'Del otro lado de la verja llegan las ruedas de una bicicleta. Luego otra. Abres veinte minutos antes de hora.']
     ]
-    return offers.filter(row=>row[4]).map(([id,title,action,art,,why,scene,who,line,response,close])=>
+    return offers.filter(row=>catalogue||row[4]).map(([id,title,action,art,,why,scene,who,line,response,close])=>
       ({id,title,action,art,why,scene,who,line,response,close}))
   }
   function coda(s){

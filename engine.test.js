@@ -1052,3 +1052,72 @@ test('El servidor local entrega los diez atlas de edad en WebP',async t=>{
     assert.equal(Buffer.from(await response.arrayBuffer()).toString('ascii',8,12),'WEBP')
   }
 })
+
+test('El catálogo de doblaje cubre 20 personajes, tomas infantiles y ramas completas',()=>{
+  const {key}=require('./voices.js')
+  const D=require('./dialogues.js')
+  const catalogue=require('./tools/voice-lines.cjs')()
+  const files=new Set(catalogue.map(x=>x.file))
+  const fs=require('node:fs')
+  assert.equal(new Set(catalogue.map(x=>x.who)).size,20)
+  assert.equal(new Set(catalogue.filter(x=>x.young).map(x=>x.who)).size,6)
+  assert.deepEqual(files,new Set(fs.readdirSync(__dirname+'/assets/voces').map(x=>'assets/voces/'+x)))
+  for(const file of files)assert(fs.statSync(__dirname+'/'+file).size>1000,file)
+  for(let seed=1;seed<=24;seed++){
+    const s=G.create(seed)
+    function check(actor,text){
+      const take=key(actor,text,G.age(s))
+      assert(files.has(take.file),JSON.stringify(take))
+    }
+    while(s.phase!=='end'){
+      const phase=s.phase
+      if(['event','life','talk'].includes(phase)){
+        const t=G.script.fork(s)
+        const [actor,a,b,c,...replies]=phase==='talk'?[t.who,...t.lines]:phase==='life'?D.life(s):D.scene(s)
+        check(actor,a)
+        check('Yo',b)
+        check(actor,c)
+        for(const reply of replies)check(actor,reply)
+        if(phase==='talk')for(const path of t.paths){
+          check('Yo',path.say)
+          check(actor,path.answer)
+        }
+        else for(const [choice] of (phase==='event'?G.story(s):G.relationship(s)).slice(2))check('Yo',choice)
+      }
+      G.advance(s,phase==='talk'?seed%2:['event','life'].includes(phase)?(seed+s.round)%3:0)
+    }
+    for(const entry of G.script.journal(s)){
+      const {thread,route,decision}=entry
+      for(const [person,line,n] of [['Yo',route.say,thread.from],[thread.who,route.letter,thread.to],['Yo',decision,thread.to]]){
+        if(line)assert(files.has(key(person,line,G.script.ageAt(n)).file),line)
+      }
+    }
+  }
+})
+
+test('El timbre sigue al personaje y la fecha, sin enviar nombres personalizados',()=>{
+  const {key,delivery}=require('./voices.js')
+  assert.equal(key('Ari · Piloto','Hola',19).file,key('Ari · Compañera','Hola',19).file)
+  assert.notEqual(key('Ari','Hola',19).file,key('Yo','Hola',19).file)
+  assert.notEqual(key('Yo','Hola',12).file,key('Yo','Hola',36).file)
+  assert.equal(key('Papá','¿Dónde estás, María?',37).text,'¿Dónde estás?')
+  assert.equal(delivery('Lía',24).age,10)
+  assert.equal(delivery('Inés',12).age,10)
+  for(const who of ['Yo','Papá','Inés','Mamá','Nico Weber','Cruz','Berto','Marta']){
+    const ages=[12,14,16,22,30,36,37].map(y=>delivery(who,y))
+    for(let i=1;i<ages.length;i++)assert(ages[i].rate<ages[i-1].rate&&ages[i].warmth>=ages[i-1].warmth)
+  }
+})
+
+test('El servidor entrega MP3 de voz por rangos y restringe las rutas',async t=>{
+  const server=makeServer()
+  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
+  t.after(()=>server.close())
+  const url='http://127.0.0.1:'+server.address().port+'/'
+  const clip=await fetch(url+'assets/voces/67129e30.mp3',{headers:{range:'bytes=0-31'}})
+  assert.equal(clip.status,206)
+  assert.equal(clip.headers.get('content-type'),'audio/mpeg')
+  assert.equal((await clip.arrayBuffer()).byteLength,32)
+  assert.equal((await fetch(url+'assets/voces')).status,404)
+  assert.equal((await fetch(url+'tools/dub.py')).status,404)
+})

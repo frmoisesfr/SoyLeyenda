@@ -118,14 +118,14 @@ export function service(game,files){
       const db=env.DB,now=Date.now(),day=new Date(now).toISOString().slice(0,10)
       if(!path.startsWith('/api/')){
         if(method!=='GET'&&method!=='HEAD')fail(405,'method')
-        if(/^\/assets\/[\w.-]+$/.test(path))return Response.redirect(home+path.slice(1),302)
+        if(/^\/assets\/(?:[\w.-]+|voces\/[a-f0-9]{8}\.mp3)$/.test(path))return Response.redirect(home+path.slice(1),302)
         const key=path==='/'?'index.html':path.slice(1)
         if(!Object.hasOwn(files,key))fail(404,'route')
         const type={'html':'text/html','js':'text/javascript','css':'text/css','svg':'image/svg+xml'}[key.split('.').pop()]
         return new Response(files[key],{headers:{
           'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache','Referrer-Policy':'no-referrer',
           'X-Content-Type-Options':'nosniff',
-          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' "+publicOrigin+"; media-src 'self' "+publicOrigin+"; font-src 'self' "+publicOrigin+"; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' "+publicOrigin+"; img-src 'self' "+publicOrigin+"; media-src 'self' "+publicOrigin+"; font-src 'self' "+publicOrigin+"; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
         }})
       }
       const who=await identity(request,db,now)

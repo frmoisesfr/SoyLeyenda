@@ -161,6 +161,6 @@ const Episodes=(()=>{
     if(recovering)return rehab[(s.seed+n)%rehab.length]
     return schedule(s.seed)[n]||null
   }
-  return {pick}
+  return {pick,...(typeof module==='undefined'?{}:{openings,second,rehab,deck})}
 })()
 if(typeof module!=='undefined')module.exports=Episodes

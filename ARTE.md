@@ -123,3 +123,21 @@ IMPORTANT override the pilot ages for THIS adult montage: top left he is 18, top
 #### [Marta](assets/acuerdo.webp)
 
 The helmetless rider is at the team contracts office in the paddock leaning over racing paperwork. Opposite him sits Marta, the team coordinator with Mediterranean complexion, short straight black bob hairstyle, white collared shirt, thin dark frame glasses, holding a pen. Marta is 33 in upper left and gets six years older in each successive image until she is 57 with a short grey bob in lower right. Father is visible only in the first two panels sitting behind the child. Realistic personal conversations, orange helmet on dark desk at bottom. No readable text.
+
+## Voces de la campaña · 0.15
+
+La [muestra de 23 segundos](doblaje-0.15.mp3) enlaza los capítulos 1 y 52. La pregunta de papá vuelve al final de la carrera con dos voces que han envejecido.
+
+Se generaron tomas sintéticas locales con [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) y [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). El reparto usa mezclas de estilos del modelo y velocidades distintas. Los perfiles de los 20 personajes y los seis infantiles se definen en [tools/dub.py](tools/dub.py). Las diferencias de edad y los ajustes de reproducción figuran en [voices.js](voices.js). No se emplearon muestras de personas aportadas por los jugadores.
+
+### Regenerar las voces
+
+Se necesitan Node, FFmpeg con libmp3lame y Python 3.12 con kokoro-onnx 0.4.9. Guarda los archivos kokoro-v1.0.onnx y voices-v1.0.bin de la [distribución v1.0](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) juntos fuera del repositorio. Desde la raíz del juego se puede listar el guion, generar solo las tomas que falten y comprobarlo.
+
+```sh
+node tools/voice-lines.cjs
+python3 tools/dub.py /ruta/a/los/modelos 2
+node --test engine.test.js online/service.test.mjs
+```
+
+El catálogo distingue personaje, texto y registro infantil o adulto. Si cambia un perfil de voz, aparta antes las tomas que necesiten una nueva interpretación. Al cambiar una frase, revisa los archivos que han quedado fuera del catálogo. Las pruebas comparan el inventario exacto y recorren 24 campañas. Solo se publican las tomas, el guion y las herramientas. El modelo queda fuera del juego.

@@ -85,6 +85,7 @@ const Live=(()=>{
     controller=null
   }
   function start(choice){
+    Dubbing.stop()
     stop()
     if(choice!==undefined){
       s.live={choice,at:0,speed,paused:false,selected:0,real:s.week.realScale||false}

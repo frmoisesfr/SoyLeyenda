@@ -314,3 +314,14 @@ test('Reiniciar la campaña en la nube conserva el reto y la puntuación y prote
   assert.deepEqual(restored.progress.challenge.actions,data.progress.challenge.actions)
   assert.equal((await send(null,'board')).rows[0].points,score.rows[0].points)
 })
+
+test('La edición online sirve el reproductor y redirige solo las tomas de voz válidas',async()=>{
+  const handle=service(Game,{'voices.js':'test'})
+  const read=path=>handle(new Request(base+path),{})
+  const path='/assets/voces/67129e30.mp3'
+  assert.equal((await read(path)).headers.get('location'),'https://frmoisesfr.github.io/SoyLeyenda'+path)
+  assert.equal((await read('/assets/voces/ejemplo.js')).status,404)
+  const code=await read('/voices.js')
+  assert.equal(code.status,200)
+  assert.match(code.headers.get('content-security-policy'),/connect-src 'self' https:\/\/frmoisesfr\.github\.io;/)
+})

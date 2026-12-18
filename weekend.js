@@ -136,7 +136,8 @@ function session(){
   let body=''
   if(phase==='practice'){
     const note=s.health<65?`<p>Salud ${s.health}/100. Necesitas 65 para tener el alta. Puedes intentar recuperarte con fisioterapia si aún no has invertido.</p>${go('Descansar esta ronda')}`:
-      `<p>${weather==='Lluvia'?'La primera tanda será en mojado. En el box han montado neumáticos de lluvia.':'Tu jefe técnico deja el cronómetro sobre el depósito.'} «${['Nos quedan seis vueltas. ¿Preparamos el sábado o pensamos ya en la carrera?','La goma tarda en entrar en temperatura. Elige qué quieres probar antes de volver al box.','Hoy nos interesa cómo responde la moto al frenar. ¿Qué probamos primero?','Hay una ventana sin tráfico. Dime en qué nos centramos esta tanda.'][s.round]}»</p>
+      `<p>${weather==='Lluvia'?'La primera tanda será en mojado. En el box han montado neumáticos de lluvia.':'Tu jefe técnico deja el cronómetro sobre el depósito.'}
+      ${Dubbing.mark('Berto',['Nos quedan seis vueltas. ¿Preparamos el sábado o pensamos ya en la carrera?','La goma tarda en entrar en temperatura. Elige qué quieres probar antes de volver al box.','Hoy nos interesa cómo responde la moto al frenar. ¿Qué probamos primero?','Hay una ventana sin tráfico. Dime en qué nos centramos esta tanda.'][s.round],G.age(s))}</p>
       ${G.practice.map(([label,detail],i)=>choice(i,label,detail)).join('')}`
     body=`<div class="session-facts">${icon(weather==='Lluvia'?'cloud-rain':'sun',17)} ${weather} · ${temp} °C <span>${G.labels[skill]} ${s[skill]}</span><span>Energía ${s.energy}</span></div>
       ${firstPractice()}${note}${preRaceTools()}`
@@ -179,9 +180,9 @@ function chronicle(r){
   if(!r.week)return r.pos===1?'¡Victoria! Tu equipo sale a recibirte.':'La bandera a cuadros cierra la ronda.'
   const past=s.history.slice(0,-1),last=r.week.log.at(-1)
   if(s.season===13&&s.round===3)return 'Cortas gas al cruzar la meta. Reconoces a tu familia al otro lado de la valla. Esta vez no vuelves al box hasta haber saludado a cada grada.'
-  if(!past.length&&(s.scene?.intent||s.message)==='Aprender con papá')return 'Papá espera junto a la báscula con la vieja libreta del taller. «Ya tenemos la primera página», te dice mientras apunta tu tiempo.'
+  if(!past.length&&(s.scene?.intent||s.message)==='Aprender con papá')return 'Papá espera junto a la báscula con la vieja libreta del taller. «'+Dubbing.mark('Papá','Ya tenemos la primera página',G.age(s))+'», te dice mientras apunta tu tiempo.'
   if(!past.length&&(s.scene?.intent||s.message)==='Rodar con mis amigos')return 'Tus amigos saltan junto a la valla de la curva dos. Les señalas la marca de frenada con el guante. También es su vuelta.'
-  if(!past.length&&(s.scene?.intent||s.message)==='Descansar en casa')return 'Al bajar de la moto, papá te acerca una botella de agua. «¿Te quedaban fuerzas?» Sonríes. Por fin sabes cuánto dura una carrera de verdad.'
+  if(!past.length&&(s.scene?.intent||s.message)==='Descansar en casa')return 'Al bajar de la moto, papá te acerca una botella de agua. «'+Dubbing.mark('Papá','¿Te quedaban fuerzas?',G.age(s))+'» Sonríes. Por fin sabes cuánto dura una carrera de verdad.'
   if(r.round===3&&r.rank===1&&s.level===4&&!G.qualifies(s))return 'El equipo te recibe con la copa de Moto2. Tu representante guarda el teléfono. Esta vez, el título no ha bastado para conseguir la plaza en MotoGP.'
   if(r.round===3&&r.rank===1)return 'Ves al equipo encaramado a la valla. En la pizarra solo han escrito una palabra. «¡CAMPEÓN!»'
   if(r.pos===1&&past.some(p=>p.crash)&&!past.slice(past.findLastIndex(p=>p.crash)).some(p=>p.pos===1))return 'En el parque cerrado buscas a quien te ayudó a recuperar el hombro. Es tu primera victoria desde aquella caída.'
@@ -190,7 +191,7 @@ function chronicle(r){
   if(last.from>r.pos&&r.pos<=3)return 'Tu última maniobra ha cambiado el podio. Hasta el último metro no sabías si habías llegado a tiempo.'
   if(r.duel?.won&&r.duel.other===r.pos+1)return r.duel.name+' cruza la meta justo detrás. En la vuelta de honor levanta el pulgar. La próxima vez no te dejará ese hueco.'
   if(r.pos===1)return 'Al cortar gas escuchas los gritos que el motor tapaba. Desde el muro ondea la bandera de tu equipo.'
-  if(s.partner&&s.love>=65)return 'Te espera un mensaje de '+s.partner+'. «He visto cada vuelta. Cuando vuelvas, cenamos y me cuentas esa última curva».'
+  if(s.partner&&s.love>=65)return 'Te espera un mensaje de '+s.partner+'. «'+Dubbing.mark(s.partner,'He visto cada vuelta. Cuando vuelvas, cenamos y me cuentas esa última curva',G.age(s))+'».'
   if(r.week.spoiled&&r.week.start>r.pos)return 'El sábado parecía perdido, pero hoy recuperaste terreno. El jefe técnico ya ha marcado dónde se puede mejorar la vuelta rápida.'
   if(r.pos<=3)return 'Te señalan el pasillo que lleva al podio. Guardas los guantes en el casco y sales a buscar a tu equipo.'
   return ['Tu padre te hace una seña desde el muro. En el box ya están comparando la salida con la última vuelta.',

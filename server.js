@@ -4,10 +4,11 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createHash } = require('node:crypto')
 const Game = require('./engine.js')
-const publicFiles = new Set(['index.html','episodes.js','mobile.js','phone.js','phone.css','story.js','dialogues.js','narrator.js','story.css','welcome.js','welcome.css','cloud.css','cloud.js','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
-  ...fs.readdirSync(path.join(__dirname,'assets')).map(f=>'assets/'+f)])
+const publicFiles = new Set(['index.html','voices.js','episodes.js','mobile.js','phone.js','phone.css','story.js','dialogues.js','narrator.js','story.css','welcome.js','welcome.css','cloud.css','cloud.js','live.css','live.js','timing.js','marca.svg','favicon.svg','atmosphere.js','weekend.js','cinema.css','style.css','engine.js','icons.js','app.js',
+  ...fs.readdirSync(path.join(__dirname,'assets/voces')).filter(f=>/^[a-f0-9]{8}\.mp3$/.test(f)).map(f=>'assets/voces/'+f),
+  ...fs.readdirSync(path.join(__dirname,'assets')).filter(f=>f!=='voces').map(f=>'assets/'+f)])
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript; charset=utf-8',
-  '.woff2':'font/woff2','.txt':'text/plain','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.mp4':'video/mp4','.m4a':'audio/mp4'}
+  '.woff2':'font/woff2','.txt':'text/plain','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg'}
 function makeServer(){
   const plans = new Map()
   let day=''
@@ -22,7 +23,7 @@ function makeServer(){
       const target=path.join(__dirname,file)
       const size=fs.statSync(target).size
       let start=0,end=size-1
-      if(file.endsWith('.mp4')||file.endsWith('.m4a')){
+      if(file.endsWith('.mp4')||file.endsWith('.m4a')||file.endsWith('.mp3')){
         res.setHeader('Accept-Ranges','bytes')
         const range=req.headers.range?.match(/^bytes=(\d*)-(\d*)$/)
         if(range&&(range[1]||range[2])){

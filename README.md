@@ -1,8 +1,14 @@
-# Soy Leyenda · 0.14
+# Soy Leyenda · 0.15
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
 Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equipos y compite por una plaza en MotoGP. La familia, el presupuesto, la salud y los resultados condicionan tu próxima temporada.
+
+## Las voces de la historia
+
+[Escucha a papá y al piloto a los 12 y a los 36 años](doblaje-0.15.mp3) · [Ver el diálogo en móvil](dialogo-0.15.jpg)
+
+Cada personaje tiene una voz sintética en español que cambia con la edad. El altavoz de cada frase permite volver a escucharla. En **Legado → Diario del piloto** los recuerdos conservan las voces de aquel momento. Puedes regular **Voces** en **Ajustes** y desactivar **Diálogos automáticos** para escuchar solo las frases que elijas.
 
 ## De la víspera a la parrilla
 

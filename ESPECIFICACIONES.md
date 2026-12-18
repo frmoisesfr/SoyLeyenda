@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.14
+# Soy Leyenda · 0.15
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -9,6 +9,22 @@ Simulador de estrategia de motociclismo en español para navegador, independient
 El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está abierto a cualquier jugador. Las clasificaciones diaria e histórica se pueden consultar sin sesión. Puedes [crear una cuenta con correo y contraseña](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/#registro) o entrar con ChatGPT. Cada jugador solo puede cargar y actualizar su propia partida. La base D1 guarda el identificador de la cuenta en este sitio, el alias, la revisión, el momento de guardado y el progreso. El alias es público, único sin distinguir mayúsculas y de 3 a 18 caracteres alfanuméricos ASCII o guiones bajos. La clasificación no muestra correos, credenciales ni datos de la partida privada.
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
+
+### Doblaje de personajes · Versión 0.15
+
+[Escuchar la primera y la última previa del piloto con papá](doblaje-0.15.mp3) · [Interfaz móvil](dialogo-0.15.jpg)
+
+Las conversaciones se reproducen por turnos en español. Se ilumina la intervención que está sonando. La lectura se puede detener o repetir completa y cada frase tiene su propio altavoz. Las opciones de decisión permanecen en silencio hasta elegir una. El jugador puede seguir avanzando sin esperar al audio.
+
+- **Reparto**. Hay 20 voces sintéticas con perfiles fijos. El piloto, Inés, Leo, Nico Weber, Ari y Lía disponen además de tomas infantiles. El nombre y el equipo elegidos no cambian la identidad de la voz. Los personajes con dos cargos, como Ari, mantienen la voz al cambiar de función.
+- **Edad**. El calendario de la campaña marca los 12 a 36 años y el epílogo transcurre a los 37. Para el reparto se usa una diferencia de edad fija respecto al protagonista. A los 24 del piloto, Lía tiene 10 en el doblaje. El motor calcula la afinación, la velocidad y los graves para cada intervención. Los personajes con grabación infantil pasan a la voz adulta al cumplir 16.
+- **Memoria**. Al recibir una carta se recupera la voz de la respuesta original y después se escucha al remitente con su edad en la fecha de entrega. El diario conserva ambas fechas al releerlo, incluso después de la retirada.
+- **Cobertura**. Se doblan las conversaciones de los 52 capítulos y sus variantes, las decisiones confirmadas, las respuestas, las conversaciones personales y de recuperación, las cartas y los nueve epílogos. También hay intervenciones en la bienvenida, la oficina, el box y la negociación de temporada. Los textos descriptivos, los chats escritos, las noticias y los rótulos siguen siendo de lectura. El nombre personalizado se conserva en pantalla y se omite en la toma de voz.
+- **Controles**. Los diálogos automáticos empiezan activados. El nivel inicial de voces es el 90 % del volumen general. El control de música es independiente y la pista baja al 21 % de su nivel mientras se habla. El silencio general tiene prioridad. Las preferencias se guardan en este navegador. Los vídeos conservan su propio audio y las conversaciones empiezan al terminar o saltar la escena. El móvil del piloto, un cambio de pantalla o esconder la pestaña interrumpen la reproducción.
+- **Distribución**. Las 1.127 tomas MP3 se generan antes de publicar y suman unos 21,4 MB. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Para la mezcla completa se recomienda jugar por HTTP o HTTPS. Al abrir el archivo local directamente se usa la reproducción de audio del navegador.
+- **Compatibilidad**. No cambia el formato de las partidas ni las reglas de puntuación. La elección de voz se obtiene al presentar cada escena. Los ajustes del dispositivo se guardan aparte de la carrera.
+
+La [guía de producción](ARTE.md#voces-de-la-campaña--015) recoge la generación de las tomas y las pruebas de cobertura.
 
 ### Reiniciar juego · Versión 0.14
 
@@ -98,7 +114,7 @@ El reto diario tiene cuatro carreras rápidas y una semilla común según la fec
 
 Los dos archivos se conservan completos, en AAC dentro de M4A. El servidor local admite peticiones parciales de audio. La edición online obtiene los archivos desde GitHub Pages. Se carga cada pista al necesitarla. La fase del piloto determina la música, incluso al consultar el móvil durante una sesión deportiva.
 
-La reproducción se activa con la primera interacción compatible del jugador en el juego. La introducción conserva su propio sonido. Ver el vídeo, ocultar la pestaña o silenciar el juego pausa la música. Cada pista se repite y conserva su posición durante la sesión. Al cambiar de fase se atenúa una pista y entra la otra mediante Web Audio. En **Ajustes**, el volumen general controla música y efectos. **Música** empieza al 65 % del nivel general y se puede bajar a cero manteniendo los efectos. Las preferencias se guardan por navegador.
+La reproducción se activa con la primera interacción compatible del jugador en el juego. La introducción conserva su propio sonido. Ver el vídeo, ocultar la pestaña o silenciar el juego pausa la música. Cada pista se repite y conserva su posición durante la sesión. Al cambiar de fase se atenúa una pista y entra la otra mediante Web Audio. En **Ajustes**, el volumen general controla voces, música y efectos. **Música** empieza al 65 % del nivel general y se puede bajar a cero manteniendo los efectos. Las preferencias se guardan por navegador.
 
 ### Cómo se eligen las historias
 
@@ -383,3 +399,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 18/12/2026 | 0.12 | Introducción vertical, encuadres propios, cambio de formato al girar y alternativa panorámica. | 62 pruebas aprobadas. Chrome con pantallas emuladas entre 320 y 1366 px, pausa, audio, giro, reproducción completa, repetición y fallo de carga. 420 fotogramas y audio AAC idéntico en ambos formatos. |
 | 18/12/2026 | 0.13 | Cierre de diálogos y vida personal, oficina de patrocinios, doce cartas con alternativas propias, cinco cortos en dos formatos y reproducción desde Legado. | 75 pruebas aprobadas, 5.000 campañas simuladas, diez archivos verificados con FFprobe y Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. Recarga, firma, giro en pausa, directo, podio, retirada, reducción de movimiento y fallo del vídeo vertical. |
 | 18/12/2026 | 0.14 | Introducción con audio, reinicio confirmado, cuatro etapas visuales, 40 viñetas, tres transiciones y primer podio según la edad. | 91 pruebas aprobadas. FFprobe verificó 24 MP4 con AAC. Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. Se probaron el giro, el bloqueo de audio simulado, el reinicio local, el reintento online simulado y la API de guardado con datos de prueba. |
+| 18/12/2026 | 0.15 | Doblaje por personaje y edad, recuerdos con fecha, repetición por frase y volumen de voces. | 95 pruebas aprobadas. 1.127 MP3 decodificados, 24 campañas de cobertura y pruebas de Chrome con pantallas emuladas de 320 × 568, 390 × 844, 844 × 390 y 1366 × 768. |

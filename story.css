@@ -66,3 +66,22 @@
 .age-caption{position:absolute;z-index:1;bottom:0;left:0;right:0;padding:52px 5% 16px;font:italic 800 clamp(18px,2.1vw,30px) Barlow;text-transform:uppercase;background:linear-gradient(transparent,#060a14e8);display:flex;align-items:center;gap:12px}
 .age-caption span{color:#ff9e59}
 .memory-photo{width:100%;max-width:760px;aspect-ratio:2.4;border-radius:10px;margin:12px 0}
+
+/* El botón de cada frase mantiene su sitio durante toda la toma. */
+.dialogue-audio{display:flex;align-items:center;margin:8px 0 -7px}
+.listen-all,.listen{border:1px solid #ffffff24;background:#141922;color:#e3e7ed;border-radius:20px;line-height:1;font:650 12px/1.2 system-ui,sans-serif}
+.listen-all{min-height:36px;padding:7px 13px}
+.listen-all[aria-pressed=false] span:last-child,.listen-all[aria-pressed=true] span:first-of-type{display:none}
+.listen-all[aria-pressed=true],.listen[aria-pressed=true]{color:#ffb06e;background:#462918;border-color:#ff955f80}
+.listen{width:36px;height:36px;margin:-4px 7px -4px 0;vertical-align:middle}
+.speech{position:relative;padding-right:56px;min-height:62px;transition:background-color .2s}
+.speech .listen{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}
+.speech:has(.speaking){background-color:#f980351c}
+.speech.mine:has(.speaking){background-color:#5cdcb71c}
+.mine .listen[aria-pressed=true]{color:#86eed3;background:#133632;border-color:#86eed368}
+.voice-note{display:block;color:#ffca9b;font:500 13px/1.5 system-ui,sans-serif}
+@media(pointer:coarse){
+  .listen{width:42px;height:42px}
+  .listen-all{min-height:42px}
+  .speech{padding-right:60px}
+}

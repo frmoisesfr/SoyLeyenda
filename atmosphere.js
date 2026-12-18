@@ -1,14 +1,23 @@
 // Señales originales sintetizadas en el navegador. Solo suenan tras un gesto.
 const Atmosphere=(()=>{
   let ctx,bus,buffer,frame=0,x=0,y=0
-  const settings={sound:true,motion:true,volume:32,music:65}
+  const settings={sound:true,motion:true,volume:32,music:65,voices:90,autoVoice:true}
   try{Object.assign(settings,JSON.parse(localStorage.getItem('leyenda-av')))}catch{}
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const silent=()=>!settings.sound||!settings.volume
   const still=()=>reduce.matches||!settings.motion
   // Se conservan las dos posiciones durante la sesión. El bus de efectos es independiente.
   const songs=new Map()
-  let track=null,unlocked=false
+  let track=null,unlocked=false,speaking=false
+  function duck(value){
+    if(speaking===value)return
+    speaking=value
+    soundtrack()
+  }
+  function output(){
+    wake()
+    return {ctx,bus}
+  }
   function channel(key){
     if(songs.has(key))return songs.get(key)
     const audio=new Audio()
@@ -50,7 +59,7 @@ const Atmosphere=(()=>{
     for(const entry of songs.values()){
       if(entry!==song&&!entry.audio.paused)mix(entry,0,.65)
     }
-    mix(song,settings.music/100,song.audio.paused ? .85 : .06)
+    mix(song,settings.music/100*(speaking ? .21 : 1),speaking ? .09 : .45)
     if(song.audio.paused)song.audio.play().catch(()=>{}) // Otro gesto puede desbloquear el audio.
   }
   function score(phase){
@@ -178,5 +187,5 @@ const Atmosphere=(()=>{
     else if(!silent())wake()
   })
   sync()
-  return {settings,score,soundtrack,cue,sparks,change,silent,reduce}
+  return {duck,output,settings,score,soundtrack,cue,sparks,change,silent,reduce}
 })()

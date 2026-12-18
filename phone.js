@@ -246,6 +246,7 @@ const Phone=(()=>{
   }
   function open(section='messages'){
     if(daily||device?.open)return
+    Dubbing.stop()
     device=document.createElement('dialog')
     device.id='mobile'
     device.setAttribute('aria-labelledby','phone-title')

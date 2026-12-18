@@ -208,7 +208,10 @@ function rivalry(){
 function contracts(){
   const info=G.promotion(s),next=G.classes[G.nextLevel(s)]
   modal(info.up?'¡Plaza en '+next+'!':s.level===5&&info.pos===1?'¡Campeonato ganado!':'Continúas en '+next,`
-    <p>${info.up?`Tu representante te pasa el teléfono. «${html(s.name)}, hay sitio para ti en ${next}. ¿Con quién quieres dar el salto?»`:s.level===5?'El jefe de equipo cierra la puerta. «Hablemos de la próxima temporada antes de que llegue la prensa».':'Tu representante abre la carpeta de ofertas. «Tenemos otra temporada para conseguir la plaza. Miremos qué nos falta antes de firmar».'}</p>
+    <p>${info.up?'Tu representante te pasa el teléfono.':s.level===5?'El jefe de equipo cierra la puerta.':'Tu representante abre la carpeta de ofertas.'}</p>
+    <p>${info.up?Dubbing.mark('Representante','Hay sitio para ti en '+next+'. ¿Con quién quieres dar el salto?',G.age(s)):
+      s.level===5?Dubbing.mark('Jefe de equipo','Hablemos de la próxima temporada antes de que llegue la prensa.',G.age(s)):
+      Dubbing.mark('Representante','Tenemos otra temporada para conseguir la plaza. Miremos qué nos falta antes de firmar.',G.age(s))}</p>
     <p>${info.pos}.ª posición · ${info.pts} pts · Prestigio ${s.prestige} · Confianza ${s.rapport}</p>
     ${objectives()}
     <p>${!info.up&&s.level<5?'Faltó cumplir los objetivos sin marcar. ':''}${s.level===4&&!info.up?'En Moto2, una moto rápida y los test de telemetría ayudan a recortar la distancia con Moretti. ':''}Abre Contratos para comparar las ofertas y elegir tu próxima moto.</p>
@@ -285,7 +288,7 @@ function render(){
     <nav>${nav.filter(([id])=>!daily||id!=='paddock').map(([id,i,t])=>btn(id,icon(i,18)+(['table','calendar'].includes(id)?`<span class="nav-long">${t}</span><span class="nav-short">${id==='table'?'Tabla':'Fechas'}</span>`:t),page===id?'active':'')).join('')}</nav>
     <div class="tools">${audioButton()}${daily?tool('news','bell','Notificaciones',s.read<=s.actions.length?'unread':''):Phone.shortcut()}${tool('options','settings','Ajustes')}<span></span>${btn('pilot','<span class="portrait-'+Story.stage(G.age(s))+'" aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
   $('main').innerHTML=Cloud.header()+(daily?`<div class="daily">Reto diario · ${s.daily}${btn('switch','Volver a mi carrera '+icon('arrow-right',16),'subtle')}</div>`:'')+({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.14</span>${daily?'':btn('news',icon('bell',16)+'Resumen')}${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${daily?'':btn('reset',icon('history',16)+'Reiniciar juego')}`
+  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.15</span>${daily?'':btn('news',icon('bell',16)+'Resumen')}${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${daily?'':btn('reset',icon('history',16)+'Reiniciar juego')}`
   Cloud.update()
 }
 const dialog=$('dialog')
@@ -309,6 +312,7 @@ function modal(name,body,sub=category()+' · Ronda '+(s.round+1),art=null){
     chapter.classList.add('chapter-columns')
   }
   if(!dialog.open)dialog.showModal()
+  Dubbing.scene(dialog)
   dialog.scrollTop=0
   dialog.querySelector('[data-do=close]')?.focus({preventScroll:true})
 }
@@ -387,6 +391,8 @@ function preferences(){
   const av=Atmosphere.settings
   return `<div class="prefs"><div>Sonido ${audioButton()}</div>
     <label>Volumen general <input id="volume" type="range" min="0" max="100" step="1" value="${av.volume}"></label>
+    <div>Diálogos automáticos ${btn('autoVoice',av.autoVoice?'Sí':'No','subtle')}</div>
+    <label>Voces <input id="voices" type="range" min="0" max="100" step="1" value="${av.voices}"></label>
     <label>Música <input id="music" type="range" min="0" max="100" step="1" value="${av.music}"></label>
     <small>Batman · Historia y paddock<br>Rush · Entrenamientos y carrera</small>
     <div>Movimiento ${btn('motion',av.motion?'Activado':'Reducido','subtle')}</div>
@@ -434,6 +440,7 @@ function showOptions(){
       ${preferences()}${btn('intro','Ver introducción','secondary full')}${btn('account','Cuenta online','secondary full')}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
       ${daily?btn('switch','Volver a mi carrera','secondary full'):btn('reset',icon('triangle-alert',17)+'Reiniciar juego','secondary full restart')}`,'Soy Leyenda')
 
+  $('voices').oninput=e=>Atmosphere.change('voices',Number(e.target.value))
   $('music').oninput=e=>Atmosphere.change('music',Number(e.target.value))
   $('volume').oninput=e=>{
     Atmosphere.change('volume',Number(e.target.value))
@@ -470,13 +477,15 @@ function showDaily(){
     ${Cloud.dailyActions(finished)}`,'Desafío · '+today())
 }
 function navigate(id){
+  Dubbing.stop()
   page=id;dialog.close();render();window.scrollTo(0,0)
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-do]')?.dataset.do
   if(!a)return
   if(Cloud.handle(a))return
-  if(a==='sound'||a==='motion'){
+  if(a==='sound'||a==='motion'||a==='autoVoice'){
+    Dubbing.stop()
     Atmosphere.change(a,!Atmosphere.settings[a])
     if(a==='sound'&&!Atmosphere.settings.volume)Atmosphere.change('volume',32)
     Atmosphere.cue('tap')
@@ -530,7 +539,7 @@ document.addEventListener('click',e=>{
     return
   }
   switch(a){
-    case 'close':dialog.close();break
+    case 'close':Dubbing.stop();dialog.close();break
     case 'continue':play();break
     case 'beat':{
       if(!s.beat)break

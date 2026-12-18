@@ -28,6 +28,7 @@ const Prologue=(()=>{
     const file=Story.filmFile(s,id)
     const clip=shorts.find(([key])=>key===id)
     if($('film')||!intro&&!clip)return after?.()
+    Dubbing.stop()
     const cinema=document.createElement('dialog')
     cinema.id='film'
     cinema.setAttribute('aria-label',intro?'Introducción de Soy Leyenda':clip[1])
@@ -56,6 +57,7 @@ const Prologue=(()=>{
       v.removeAttribute('src')
       v.load()
       after?.()
+      if(!after)Dubbing.auto(dialog.open?dialog:$('debut'))
     }
     function watch(){
       clearTimeout(timer)
@@ -153,7 +155,7 @@ const Prologue=(()=>{
       <form id="debut">
         <div class="eyebrow">Prólogo &nbsp; / &nbsp; El primer dorsal</div>
         <h1 id="welcome-title">Bienvenida <em>al box</em></h1>
-        <p>En el taller, papá despega unos números de una hoja de adhesivos. «Mañana corres tu primera carrera. ¿Qué ponemos en el carenado?»</p>
+        <p>En el taller, papá despega unos números de una hoja de adhesivos. ${Dubbing.mark('Papá','Mañana corres tu primera carrera. ¿Qué ponemos en el carenado?',12,'«Mañana corres tu primera carrera. ¿Qué ponemos en el carenado?»')}</p>
         <div class="debut-fields">
           <label>Nombre del piloto<input name="name" autocomplete="nickname" placeholder="Tu nombre o apodo" required maxlength="24" pattern=".*\\S.*" title="Escribe un nombre o apodo"></label>
           <label>Dorsal<input type="number" name="number" inputmode="numeric" min="1" max="99" required value="${s.number}"></label>
