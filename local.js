@@ -3,9 +3,10 @@
 const Partida=(()=>{
   const game=typeof module==='undefined'?Game:require('./engine.js')
   const phone=typeof module==='undefined'?Mobile:require('./mobile.js')
+  const vault=typeof window==="undefined"?null:Boveda
   const E=game.script.E,limit=9000000
   let slot=1
-  if(typeof window!=='undefined')try{slot=[2,3].includes(+localStorage.getItem('leyenda-slot'))?+localStorage.getItem('leyenda-slot'):1}catch{}
+  if(typeof window!=='undefined')try{slot=vault.slots.includes(+localStorage.getItem('leyenda-slot'))?+localStorage.getItem('leyenda-slot'):1}catch{}
   const slotKey=i=>'leyenda1-career'+(i===1?'':'-'+i)
   const key=slotKey(slot),backup=key+'-previous'
   // Compresión de diccionario para temporadas de hasta 550 grandes premios.
@@ -38,13 +39,13 @@ const Partida=(()=>{
   }
   function inspect(i){
     try{
-      const data=localStorage.getItem(slotKey(i))
+      const data=vault.io.getItem(slotKey(i))
       if(!data)return null
       return decode(data)
     }catch{return {damaged:true}}
   }
   function switchTo(i){
-    if(![1,2,3].includes(i)||i===slot)return
+    if(!vault.slots.includes(i)||i===slot)return
     if(!game.needsProfile(s)&&!state.write(s))return toast(state.issue)
     localStorage.setItem('leyenda-slot',i)
     location.reload()
@@ -75,6 +76,18 @@ const Partida=(()=>{
       Array.isArray(c.actions)&&c.actions.length<=E.total(c)*9+32&&c.actions.every(x=>int(x,0,4)))
     delete c.daily
     check(c)
+    if(c.visor){
+      const v=c.visor
+      requireValid(['threads','mem','rep','secrets','rare','posts','covers','lineage','public','media'].every(k=>Array.isArray(v[k]))&&
+        int(v.from,1,E.total(c)+1)&&v.rep.length===10&&v.public.length===7&&v.media.length===6&&
+        [...v.rep,...v.public,...v.media].every(x=>int(x,0,100))&&v.secrets.every(id=>int(id,0,39))&&v.rare.every(id=>int(id,0,49))&&
+        (!v.rareLog||Array.isArray(v.rareLog)&&v.rareLog.every(x=>Array.isArray(x)&&int(x[1],0,49)))&&
+        v.threads.every(t=>int(t.id,0,59)&&Array.isArray(t.picks)&&t.picks.length<=5)&&
+        v.mem.every(m=>int(m.id,0,59)&&int(m.j,0,4)&&int(m.i,0,4)&&Array.isArray(m.people))&&
+        v.posts.every(x=>Array.isArray(x)&&int(x[1],0,8))&&v.covers.every(x=>Array.isArray(x)&&int(x[1],0,5))&&
+        v.lineage.every(l=>typeof l.name==='string'&&typeof l.rival==='string')&&
+        (!v.day||Array.isArray(v.day.used)&&int(v.day.left,0,6)))
+    }
     requireValid(game.bonds.valid(c)&&game.lives.valid(c))
     const p=game.restore(c)
     requireValid(['energy','health','mood','family','speed','corner','control','rapport','prestige','love','tension'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100)&&
@@ -89,6 +102,7 @@ const Partida=(()=>{
     if(p.phase==='talk')requireValid(game.script.fork(p))
     if(p.phase==='life')requireValid(game.relationship(p))
     if(p.phase==='qualifying')requireValid(p.week&&typeof p.week==='object')
+    if(p.live)requireValid((p.live.cam==null||int(p.live.cam,0,7))&&(p.live.left==null||int(p.live.left,0,150)))
     if(p.live)requireValid(game.segments.includes(p.phase)&&int(p.live.choice,0,2)&&
       [1,2,4].includes(p.live.speed)&&int(p.live.selected,0,11)&&typeof p.live.paused==='boolean'&&
       Number.isFinite(p.live.at)&&p.live.at>=0&&p.live.at<=game.laps(p))
@@ -103,7 +117,7 @@ const Partida=(()=>{
     function load(fresh){
       try{
         last=io.getItem(key)
-        for(const candidate of [last,io.getItem(backup)]){
+        for(const candidate of [last,io.getItem(backup),...(vault?.copies(slot)||[])]){
           if(!candidate)continue
           try{
             const p=decode(candidate)
@@ -130,6 +144,7 @@ const Partida=(()=>{
           try{io.setItem(backup,good)}catch{io.removeItem(backup)}
         }
         io.setItem(key,data)
+        vault?.save(slot,data,replace)
         last=good=data
         issue=''
         if(replace){recovered=false;io.removeItem(backup)}
@@ -141,16 +156,17 @@ const Partida=(()=>{
     }
     return {load,write,get issue(){return issue},get recovered(){return recovered}}
   }
-  const state=storage({
+  const state=storage(vault?.io||{
     getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)
   })
   function indicator(){
     const node=document.querySelector('[data-save]')
     if(!node)return
-    node.classList.toggle('unsaved',!!state.issue)
-    node.innerHTML=icon(state.issue?'triangle-alert':'circle-check',16)+(state.issue?'Sin guardar · Exportar':'Guardado en este dispositivo')
+    const issue=state.issue||vault.blocked;node.classList.toggle('unsaved',!!issue)
+    node.innerHTML=icon(issue?'triangle-alert':'circle-check',16)+(issue?'Sin guardar · Exportar':'Guardado en este dispositivo')
   }
   function start(){
+    vault.watch(msg=>{toast(msg);indicator()})
     if(state.recovered)toast('Se ha recuperado el último guardado válido.')
     if(state.issue)toast(state.issue)
     addEventListener('pagehide',()=>{if(!game.needsProfile(s))save()})
@@ -175,7 +191,7 @@ const Partida=(()=>{
   function panel(){
     modal('Mi partida',card(s)+'<p>'+description()+'</p>'+
       btn("g-slots","Cambiar de partida · Ranura "+slot,"secondary full")+
-      btn('export',icon('download',18)+'Exportar partida','primary full')+
+      (vault.ready?btn('v-copies','Copias automáticas','secondary full'):'')+btn('export',icon('download',18)+'Exportar partida','primary full')+
       btn('import','Importar partida','secondary full')+
       '<p class="note">La copia incluye tus carreras, contratos, conversaciones y decisiones. Guarda el archivo JSON para continuar en otro dispositivo.</p>','Historia personal')
   }

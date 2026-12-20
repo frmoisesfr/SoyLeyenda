@@ -145,6 +145,38 @@ const Live=(()=>{
     controller=new AbortController()
     const {signal}=controller
     const headset=Gloria.visor(signal,run)
+    const cameras=Camara.director(signal,run)
+    const impulse=Pistas.flash(s,run,Era)
+    function interrupt(){
+      if(!impulse||state.at<impulse.at)return false
+      if($('flash21'))return true
+      state.at=impulse.at;state.paused=true;paint();controls();save()
+      const box=document.createElement('section'),[title,...options]=Pistas.incidents[impulse.id]
+      box.id='flash21'
+      box.innerHTML='<small>Vuelta '+(Math.floor(state.at)+1)+' · S'+((Math.round(state.at*3)%3)+1)+' · '+$('place').textContent+' · Goma '+$('rubber').textContent+'</small><h3>'+title+'</h3><div class="gl-tabs">'+options.map((t,i)=>'<button data-impulse="'+i+'">'+t+'</button>').join('')+'</div><small id="count21">De mayor a menor riesgo y desgaste</small>'
+      dialog.querySelector('.track-window').append(box)
+      $('next-cut').disabled=$('freeze').disabled=$('speed').disabled=true
+      function reply(i){
+        if(!box.isConnected||signal.aborted)return
+        Pistas.resolve(s,impulse,i,Era)
+        const ms=s.week.flashes[impulse.part].ms
+        state.paused=false;delete state.left;save();start()
+        $('comment').textContent=options[i]+' · '+(ms>0?'+':'')+(ms/1000).toFixed(3)+' s en este sector'
+      }
+      box.onclick=ev=>{const el=ev.target.closest('button');if(el)reply(+el.dataset.impulse)}
+      box.querySelector('button').focus({preventScroll:true})
+      if(Aventura.pref.timer){
+        state.left??=150
+        const timer=setInterval(()=>{
+          if(!dialog.open||!box.isConnected||signal.aborted)return clearInterval(timer)
+          if(document.hidden||$('film'))return
+          $('count21').textContent='En '+Math.ceil(state.left/10)+' s se elegirá la opción prudente'
+          if(--state.left<=0)reply(3)
+        },100)
+        signal.addEventListener('abort',()=>clearInterval(timer))
+      }
+      return true
+    }
     const draw=map(run,index),rows=[...dialog.querySelectorAll('.rider')]
     let last=0,lastSave=0,lastPaint=0,story=-1,previous,displayed,done=false
     const reduce=()=>!Atmosphere.settings.motion||Atmosphere.reduce.matches
@@ -157,7 +189,7 @@ const Live=(()=>{
       $('freeze').disabled=done
       $('freeze').innerHTML=state.paused&&!done?'▶ <span>Reanudar</span>':'Ⅱ <span>Pausar</span>'
       $('freeze').ariaLabel=state.paused&&!done?'Reanudar':'Pausar'
-      $('speed').disabled=done
+      $('speed').disabled=done||!!$('flash21')
       $('speed').textContent=state.speed+'×'
       $('speed').ariaLabel='Velocidad '+state.speed+'×'
       $('next-cut').className=done?'primary':''
@@ -202,7 +234,8 @@ const Live=(()=>{
       snap.paused=state.paused
       snap.reduced=reduce()
       draw(snap,watch,state.real)
-      headset.draw(snap)
+      headset.draw(snap,cameras.active())
+      cameras.paint(snap)
       for(const [id,row] of rows.entries()){
         const rank=order.indexOf(id)+1,prev=previous?.indexOf(id)+1
         row.style.setProperty('--pos',(rank||12)-1)
@@ -217,16 +250,25 @@ const Live=(()=>{
         }else if(snap.at>Number(row.dataset.until))row.children[2].textContent=''
       }
       previous=order
-      radio(snap)
+      if(snap.at===0&&dialog.querySelector('.lights20')){
+        $('call').textContent='Parrilla'
+        $('comment').textContent='Los motores suben de vueltas. Esperamos a que se apaguen los semáforos.'
+      }else radio(snap)
     }
+    const lights=dialog.querySelector('.lights20')
     function tick(now){
       if(!dialog.open||signal.aborted||done||state.paused||document.hidden)return
+      if(lights?.isConnected&&getComputedStyle(lights).visibility!=='hidden'&&getComputedStyle(lights).display!=='none'){
+        frame=requestAnimationFrame(tick)
+        return
+      }
       if(keyMoments){
         const focus=feed.some(x=>x.kind!=='Vuelta'&&x.kind!=='Adelantamiento'&&Math.abs(x.at-state.at)<.36)
         const rate=focus||run.end-state.at<.3?1:4
         if(rate!==state.speed){state.speed=rate;controls()}
       }
       if(last)state.at=Math.min(run.end,state.at+Math.min(now-last,250)*state.speed/7500)
+      if(interrupt())return
       last=now
       if(now-lastPaint>=(reduce()?650:25)||state.at===run.end){
         paint()
@@ -267,7 +309,9 @@ const Live=(()=>{
     }
     $('next-cut').onclick=()=>{
       if(!done){
+        lights?.remove()
         state.at=run.end
+        if(interrupt())return
         paint()
         return
       }
@@ -280,6 +324,7 @@ const Live=(()=>{
       }
     }
     controls();paint()
+    if(interrupt())return
     ;(done?$('next-cut'):$('freeze')).focus({preventScroll:true})
     if(choice!==undefined&&s.phase==='race'&&!s.history.some(r=>!r.skip))Prologue.auto('parrilla',resume)
     else resume()

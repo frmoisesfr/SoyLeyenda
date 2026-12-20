@@ -2,6 +2,7 @@
 importScripts('./archivos.js')
 const prefix='soy-leyenda-local-',key=prefix+build,scope=self.registration.scope
 const assets=new Set(files.map(x=>new URL(x,scope).href))
+self.addEventListener('install',ev=>ev.waitUntil(self.skipWaiting()))
 self.addEventListener('activate',ev=>ev.waitUntil(self.clients.claim()))
 self.addEventListener('message',ev=>{
  if(ev.data!=='precargar'||!ev.ports[0])return

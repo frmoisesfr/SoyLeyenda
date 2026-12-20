@@ -1,5 +1,31 @@
 # Dirección de arte
 
+## Detrás del visor · 0.21
+
+Las cuatro láminas originales de esta edición se generaron con ImageGen. [Escenarios](assets/visor21.png) reúne 25 viñetas horizontales. [Taller](assets/taller21.png) añade cuatro planos de mayor tamaño. [Edades](assets/edades21.png) reúne 90 retratos de diez personas. [Parejas](assets/parejas21.png) aporta 32 retratos basados en la lámina anterior del reparto.
+
+### Biblia visual del reparto
+
+| Persona | Referencia y gesto | Dirección de voz |
+|---|---|---|
+| Piloto | Rizo oscuro, ojos castaños, mono naranja, hombros hacia delante | Yo, con registro infantil. Pregunta antes de decidir |
+| Papá | Barba corta, pelo oscuro que encanece, camisa de trabajo, mira las manos | Papá. Explica con ejemplos del taller |
+| Mamá | Melena castaña, mirada directa, inclina la cabeza | Mamá. Pregunta por lo que queda fuera de pista |
+| Leo | Pelo revuelto, camiseta roja, sonrisa ladeada | Leo. Busca un lugar propio |
+| Ari | Coleta oscura, ropa deportiva, mirada cómplice | Ari. Registro juvenil y adulto, habla de igual a igual |
+| Inés | Flequillo recto, ojos oscuros, gesto irónico | Inés. Registro juvenil y adulto |
+| Berto | Espalda ancha, barba, uniforme azul, escucha antes de responder | Berto. Frases cortas sobre material y sensaciones |
+| Cruz | Cabello rubio recogido, chaqueta deportiva, barbilla levantada | Cruz. Deja una pausa antes de aconsejar |
+| Nico Weber | Rubio, ojos claros, mono azul, ceño marcado | Nico Weber. Joven y adulto, desafía al piloto |
+| Representante | Pelo peinado hacia atrás, gafas, americana | Representante. Ofrece alternativas y habla de plazos |
+| Alexis, Dani, Vega y Noa | Rubio de verde, moreno de azul, rizos con chaqueta amarilla y flequillo rojizo respectivamente | Cuatro voces diferenciadas y conversaciones en privado |
+
+Los primeros diez personajes siguen nueve etapas del protagonista, con cortes a los 14, 16, 18, 22, 26, 30, 34 y 37 años. Las parejas usan ocho referencias adultas. Los secundarios conservan el reparto visual anterior. La dirección utiliza once estados expresivos combinando retratos, variaciones de gesto, ritmo, movimiento y acotaciones. La lámina de edad y las de expresión se alternan según el tono. No existe una ilustración distinta para cada combinación de edad y gesto.
+
+Las voces son sintéticas, con las referencias ficticias locales del proyecto. Se exportan antes de publicar y el juego reproduce los archivos ya preparados. Las secuencias de la 0.21 usan ilustraciones con transiciones y textos situados en el tercio inferior. La simulación WebGL emplea geometría original y se calcula al reproducir la carrera.
+
+
+
 Ilustraciones originales realizadas con la herramienta integrada ImageGen. Los archivos PNG se conservan en el proyecto. Desde la edición 0.14 el avatar muestra la cara del piloto a la edad actual.
 
 ## [Pista](assets/pista.png)

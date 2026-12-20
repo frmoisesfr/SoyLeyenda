@@ -24,9 +24,14 @@ const Sectores=(()=>{
      s.energy=E.clamp(s.energy-[2,4,7][s.tour.day?.sprint??1])
    }
  }
- function run(s,entry,report,field,laps){
+ function bikeTeam(s,id){return E.guest(s,id-1)?.team??s.world.drivers[s.world.grid[id-1]].team%5}
+ function run(s,entry,report,field,laps,circuit){
    const w=s.week,t=s.tour,part=w.log.length,prev=w.log.at(-1),f=w.forecast
    const lo=[0,Math.ceil(laps/2)-1,laps-1][part],hi=[Math.ceil(laps/2)-1,laps-1,laps][part]
+   const flash=w.flashes?.[part]
+   if(flash)entry.flash=flash
+   const mate=field.find(o=>bikeTeam(s,o.id)===s.team)?.id||1
+   const comparison=[]
    const count=entry.crash?2:(hi-lo)*3
    const ids=w.grid.map(x=>x.id),gap=[],power=[w.base.total+report.day+report.practice+entry.pace,...field.map(o=>o.score)]
    ids.forEach((id,j)=>gap[id]=prev?prev.gaps[prev.order.indexOf(id)]:(id===0&&w.pit?4300:j*90))
@@ -60,16 +65,21 @@ const Sectores=(()=>{
          loss+=3000;flags.push([k,'Investigación por límites de pista · Vuelta larga +3 s'])
        }
        if(!j&&((!id&&swap)||(id&&part===1&&s.level===5&&f.change&&id%4!==0)))loss+=14500
+       if(!id&&j===flash?.index)loss+=flash.ms
+       if(circuit&&tow)loss+=(1-circuit.pass)*26
        const draft=tow?(k%3===0?-97:24):0
        const pace=(power[0]-power[id])*10+(random(0)-.5)*(wet?390:290)+rubberCost+loss+draft+fatigue-aero-(defend?23:0)+(f.heat-25)*(rubber===0?1:0)
        times[id]=flag==='Roja'?pos*105:Math.round(gap[id]+pace)
        if(flag==='Amarilla'&&pos)times[id]=Math.max(times[id],times[order[pos-1]]+21)
+       if(circuit&&id===mate)comparison.push(Math.round(w.grid.find(x=>!x.id).ms/3+pace))
        if(!id)splits.push(Math.round(w.grid.find(x=>!x.id).ms/3+pace))
      }
      order=ids.slice().sort((a,b)=>times[a]-times[b]||order.indexOf(a)-order.indexOf(b))
      for(const id of ids)gap[id]=times[id]-times[order[0]]
      frames.push({order,gaps:gap.slice(),wet})
    }
+   if(circuit){entry.comparison=comparison;entry.mate=mate;entry.reference=bikeTeam(s,mate)===s.team?'Compañero':'Rival de referencia'}
+   if(flash)entry.wear=Math.max(0,entry.wear+flash.wear)
    if(entry.crash)order=order.filter(Boolean)
    Object.assign(entry,{frames,flags,set,splits,order,pos:order.indexOf(0)+1,gaps:order.map(id=>gap[id]),gap:entry.crash?0:gap[0],grip:E.clamp(grip-entry.wear)})
    return {entry,report}

@@ -16,12 +16,12 @@ const Cast=(()=>{
     const rate=i<0 ? .97 : i===0 ? v : v+(w-v)*(age-a)/(b-a)
     return {age,rate,warmth:Math.max(-1.5,Math.min(2,(age-24)*.06))}
   }
-  function key(person,line,years){
+  function key(person,line,years,alt=false){
     const who=person.split(' · ')[0]
     const text=who==='Papá'&&line.startsWith('¿Dónde estás, ')?'¿Dónde estás?':line
-    const young=ageOf(who,years)<16
+    const young=who==='Leo'||(who!=='Piloto'&&ageOf(who,years)<16)
     let h=2166136261
-    for(const c of (young?'j|':'')+who+'|'+text)h=Math.imul(h^c.codePointAt(0),16777619)
+    for(const c of (alt?'bis|':'')+(young?'j|':'')+who+'|'+text)h=Math.imul(h^c.codePointAt(0),16777619)
     return {who,text:spoken(who,text),young,file:'assets/voces/'+(h>>>0).toString(16).padStart(8,'0')+'.mp3'}
   }
   function pause(person,line){
@@ -96,7 +96,7 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
   }
   async function load(el,run){
     const {actor,line,years}=el.dataset
-    const {file}=Cast.key(actor,line,Number(years))
+    const {file}=Cast.key(actor,line,Number(years),!!el.closest('[data-bis]'))
     const base=Cast.delivery(actor,Number(years))
     const [tempo,bass,presence]=Cast.moods[el.dataset.mood]
     const rate=base.rate*tempo,warmth=base.warmth+bass
@@ -230,5 +230,5 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
   window.addEventListener('pagehide',stop)
   document.addEventListener('close',e=>{if(!e.target.open&&current?.root===e.target)stop()},true)
   document.addEventListener('toggle',e=>{if(!e.target.open&&(current?.root===e.target||e.target.matches('.dossier')&&e.target.querySelector('.speaking')))stop()},true)
-  return {mark,scene,stop,auto,portraits}
+  return {readTake,mark,scene,stop,auto,portraits}
 })()

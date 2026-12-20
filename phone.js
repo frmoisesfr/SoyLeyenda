@@ -67,7 +67,7 @@ const Phone=(()=>{
         `<div class="phone-options"><small>Elige una publicación para esta ronda</small>
         ${Mobile.pitches(s).map(({label,text,delta},i)=>option('post-'+i,label,delta,text)).join('')}
         ${button('compose','Cancelar','older')}</div>`:button('compose',icon('plus',18)+'Crear publicación','primary')
-    return `<div class="network-intro"><div><strong>${num(s.fans)}</strong> seguidores</div>${composer}</div>
+    return btn('v-feed','Mi comunidad','secondary full')+`<div class="network-intro"><div><strong>${num(s.fans)}</strong> seguidores</div>${composer}</div>
       <p class="phone-note">Red social simulada. Nada sale del juego.</p>`+
       items.social.slice(0,limit).map(x=>{
         const liked=!!s.mobile?.likes?.[x.at]
@@ -79,7 +79,7 @@ const Phone=(()=>{
       }).join('')+more(items.social)
   }
   function news(){
-    return `<div class="paper"><div class="eyebrow">Prensa del campeonato</div>`+
+    return btn('v-press','Portadas y radio','secondary full')+`<div class="paper"><div class="eyebrow">Prensa del campeonato</div>`+
       items.news.slice(0,limit).map((article,i)=>`<details class="article" ${i?'':'open'}>
         <summary><span class="byline"><b>${html(article.source)}</b><small>${stamp(article.at)}</small></span>
         <span class="paper-title">${html(article.title)}${icon('chevron-down',16)}</span></summary>

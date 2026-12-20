@@ -1,6 +1,8 @@
 // Presentación. Solo Game.respond puede anotar una llamada y aplicar sus efectos.
 const Calls=(()=>{
   function face(who,age,mood='calma'){
+    const portrait=typeof Aventura!=='undefined'&&Aventura.face(who,age,mood)
+    if(portrait&&mood==='calma')return portrait
     const rows={'Yo':[0,age<18?0:1],'Papá':[0,age<26?2:3],
       'Inés':[1,age<18?0:1],Berto:[age<28?1:6,2],Cruz:[age<28?1:6,3],
       'Nico Weber':[2,age<18?0:1],'Mamá':[2,2],Marta:[2,3],

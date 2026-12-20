@@ -4,9 +4,9 @@ const {key}=require('../voices.js')
 function catalogue(){
   const takes=new Map()
   let years=12
-  function record(who,line){
+  function record(who,line,alt=false){
     if(!line)throw Error('Falta texto de '+who)
-    const v=key(who,line,years),prev=takes.get(v.file)
+    const v=key(who,line,years,alt),prev=takes.get(v.file)
     if(prev&&(prev.text!==v.text||prev.who!==v.who||prev.young!==v.young))throw Error('Colisión en '+v.file)
     takes.set(v.file,v)
   }
@@ -104,6 +104,7 @@ function catalogue(){
   for(const [who,line] of m.radio)record(who,line)
   for(const line of m.last)record('Yo',line)
   record('Papá','¿Y ahora qué vas a hacer con todo ese tiempo?')
+  require("../libreto").catalogue((who,text,age)=>{years=age;record(who,text);if(require("../libreto").scripts.some(p=>p.lines.includes(text)||p.question===text))record(who,text,true)})
   return [...takes.values()]
 }
 if(require.main===module)console.log(JSON.stringify(catalogue()))

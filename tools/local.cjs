@@ -26,7 +26,7 @@ for(const name of fs.readdirSync('assets/voces')){
   const file='assets/voces/'+name
   write(file+'.js',"document.currentScript.take='"+base64(file)+"'\n")
 }
-write('LEEME.txt',`Soy Leyenda · 0.20 · Campaña individual
+write('LEEME.txt',`Soy Leyenda · 0.21 · Campaña individual
 
 Extrae la carpeta completa y abre index.html con un navegador moderno.
 No muevas los archivos por separado. Todo el juego funciona sin Internet.
@@ -35,6 +35,6 @@ Continúa en el mismo navegador, perfil y carpeta. Evita la navegación privada.
 En Ajustes → Mi partida puedes guardar un archivo JSON. Hazlo antes de
 actualizar, cambiar de equipo, mover la carpeta o borrar datos del navegador.
 Para recuperarlo pulsa Importar partida en la bienvenida o en Mi partida.
-Hay tres ranuras. Importar o reiniciar sustituye
+Hay diez ranuras. Importar o reiniciar sustituye
 esa carrera previa confirmación. Conserva tus copias en un lugar privado.
 `)

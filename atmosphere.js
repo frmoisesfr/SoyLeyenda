@@ -157,6 +157,19 @@ const Atmosphere=(()=>{
     else if(key==='life'){note(330);note(494,.2,1.2)}
     else{voice('triangle',420,195,0,.086,.14,.003);voice('air',3500,1000,0,.058,.07,.002)}
   }
+  // Ruido filtrado, motores en el paddock y avisos en interiores. Nada se descarga.
+  setInterval(()=>{
+    if(!ctx||silent()||document.hidden||speaking||document.querySelector('dialog[open],#film')||
+       !document.querySelector('.scene21')||Aventura.pref.ambient||!Aventura.pref.quality)return
+    const i=Aventura.loc()
+    if(document.querySelector('.wet21'))voice('air',2400,1900,0,3.8,.036,.3)
+    if([9,10,11,12,13,20].includes(i)){
+      voice('triangle',65,290,.1,2.1,.022,.55);voice('air',280,800,0,3,.023,.55)
+    }else if([5,6].includes(i))voice('air',160,270,0,4,.059,.4)
+    else if(i===15)voice('sine',790,790,.2,.1,.036)
+    else if([14,18,24].includes(i))voice('air',450,980,0,3.5,.075,.65)
+    else {voice('air',720,380,0,3,.013,.4);voice('sine',1380,1260,1,.14,.006)}
+  },4100)
   function sparks(count){
     return '<div class="embers" aria-hidden="true">'+Array.from({length:count},(_,i)=>
       `<i style="left:${(i*17+13)%98}%;bottom:${(i*29+2)%72}%;animation-delay:-${(i*2.7)%7}s;animation-duration:${4+i%5}s"></i>`).join('')+'</div>'

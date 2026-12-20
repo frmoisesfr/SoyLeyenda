@@ -210,7 +210,7 @@ function contracts(){
 }
 
 function home(){
-  return hero()+Gloria.strip()+Paths.strip()+Phone.preview()+managementBar()+`<div class="grid">${status()}${nextCard()}${storyCard()}</div>`+road()
+  return (Aventura.pref.gestion?hero():Aventura.home())+Aventura.menu()+Gloria.strip()+Paths.strip()+Phone.preview()+managementBar()+`<div class="grid">${status()}${nextCard()}${storyCard()}</div>`+road()
 }
 const heading=(label,extra='')=>`<div class="heading"><div><div class="eyebrow">${'Temporada '+s.season} · ${category()}</div><h1>${label}</h1></div>${extra}</div>`
 const position=r=>!r?'':r.crash?'Caída':r.skip?'Baja médica':r.pos+'.º puesto'
@@ -274,12 +274,14 @@ function render(){
   if(G.needsProfile(s))return Prologue.welcome()
   if(!s.world)Lives.init(s,0,[],true)
   if(!s.tour)Era.init(s,0,4,null,true)
+  Director.init(s)
   Gloria.apply()
+  Aventura.apply()
   $('head').innerHTML=`<div class="wrap">${btn('home','<img src="marca.svg" alt=""> <span>Soy <em>Leyenda</em></span>','logo')}
     <nav>${nav.map(([id,i,t])=>btn(id,icon(i,18)+(['table','calendar'].includes(id)?`<span class="nav-long">${t}</span><span class="nav-short">${id==='table'?'Tabla':'Fechas'}</span>`:t),page===id?'active':'')).join('')}</nav>
     <div class="tools">${audioButton()}${Phone.shortcut()}${tool('options','settings','Ajustes')}${btn('pilot','<span class="portrait-'+Story.stage(G.age(s))+'" aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
   $('main').innerHTML=({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`${btn('backups','<span data-save></span>','save-access')}<small>v0.20</small>${btn('news',icon('bell',16)+'Resumen')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${btn('reset',icon('history',16)+'Reiniciar juego')}`
+  $('footer').innerHTML=`${btn('backups','<span data-save></span>','save-access')}<small>v0.21</small>${btn('news',icon('bell',16)+'Resumen')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${btn('reset',icon('history',16)+'Reiniciar juego')}`
   Partida.indicator()
 }
 const dialog=$('dialog')
@@ -317,6 +319,7 @@ function play(){
   const incoming=Bonds.pending(s)
   if(incoming)return Calls.ring(incoming)
   if(s.phase==='talk')return Narrator.conversation()
+  if(s.phase==='practice'&&Aventura.intercept())return
   if(weekendLabels[s.phase])return session()
   const [name,desc,...choices]=G.story(s)
   const [circuit,,skill,w]=G.track(s)
@@ -425,7 +428,7 @@ function confirmRestart(){
 function showOptions(){
   modal('Ajustes',`<p>${Partida.description()}</p>
       ${btn('backups',icon('download',17)+'Mi partida','secondary full')}
-      ${Gloria.options()}${Paths.themes()}${preferences()}${btn('intro','Ver introducción','secondary full')}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
+      ${Aventura.options()}${Gloria.options()}${Paths.themes()}${preferences()}${btn('intro','Ver introducción','secondary full')}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
       ${btn('reset',icon('triangle-alert',17)+'Reiniciar juego','secondary full restart')}`,'Soy Leyenda')
 
   $('voices').oninput=e=>Atmosphere.change('voices',Number(e.target.value))
@@ -460,11 +463,13 @@ function navigate(id){
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-do]')?.dataset.do
   if(!a)return
+  if(a.startsWith('v-'))return Aventura.handle(a)
   if(a.startsWith('g-'))return Gloria.handle(a)
   if(a.startsWith('path-'))return Paths.handle(a)
   if(a==='sound'||a==='motion'||a==='autoVoice'){
     Dubbing.stop()
     Atmosphere.change(a,!Atmosphere.settings[a])
+    if(a==='sound'&&Atmosphere.silent())Mundo.stop()
     if(a==='sound'&&!Atmosphere.settings.volume)Atmosphere.change('volume',32)
     Atmosphere.cue('tap')
     render()
@@ -497,7 +502,7 @@ document.addEventListener('click',e=>{
     save()
     render()
     Atmosphere.cue('end')
-    return Narrator.finale()
+    return Aventura.finale()
   }
   if(a.startsWith('pick')){
     const phase=s.phase
@@ -541,6 +546,8 @@ document.addEventListener('click',e=>{
     case 'intro':Prologue.showFilm();break
   }
 })
-s=Partida.load(fresh)
-render()
-Partida.start()
+Boveda.start().then(()=>{
+ s=Partida.load(fresh)
+ render()
+ Partida.start()
+})

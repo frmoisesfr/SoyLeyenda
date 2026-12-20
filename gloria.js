@@ -25,7 +25,7 @@ const Gloria=(()=>{
    return `<label>Duración de la carrera<select name="duration">${e.modes.map((v,i)=>`<option value="${i}">${v} · ${[13,20,25][i]} temporadas</option>`).join('')}</select></label>
     <label id="distance">Pruebas por temporada<select name="rounds"></select></label>
     ${legends.length?`<label>Universo deportivo<select name="past"><option value="">Nueva historia</option>${legends.map((p,i)=>`<option value="1-${i}">Mundo de ${html(p.name)}</option><option value="2-${i}">Dinastía de ${html(p.name)}</option>`).join('')}</select></label>`:''}
-    <button type="button" class="link" data-do="g-slots">Partida ${Partida.slot} de 3 · Cambiar</button>`
+    <button type="button" class="link" data-do="g-slots">Partida ${Partida.slot} de 10 · Cambiar</button>`
  }
  function listen(form){
    const f=form.elements
@@ -38,25 +38,27 @@ const Gloria=(()=>{
  function start(form){
    const f=form.elements,[gen,id]=(f.past?.value||'').split('-')
    e.init(s,+f.duration.value,+f.rounds.value,gen?{...gallery()[id],mode:+gen}:null)
+   Director.init(s,true)
  }
  function archive(){
    const a=gallery(),l=G.legacy(s)
-   const record={seed:s.seed,name:s.name.replace(/[<>"']/g,''),wins:l.wins,gp:l.gp,number:s.number,factories:s.tour.bikes,heirs:s.tour.pool.filter(p=>p.titles).map(p=>[p.id,p.name.split(" ")[0]+" Jr. "+p.name.split(" ").at(-1),Math.min(96,p.talent+2)]),ending:s.ending,child:!!s.tour.born}
+   const lineage=[...s.visor.lineage,{name:s.name.replace(/[<>"']/g,''),wins:l.wins,rival:G.rival(s),years:e.seasons(s),team:s.team,gp:l.gp}].slice(-30)
+   const record={lineage,seed:s.seed,name:s.name.replace(/[<>"']/g,''),wins:l.wins,gp:l.gp,number:s.number,factories:s.tour.bikes,heirs:s.tour.pool.filter(p=>p.titles).map(p=>[p.id,p.name.split(" ")[0]+" Jr. "+p.name.split(" ").at(-1),Math.min(96,p.talent+2)]),ending:s.ending,child:!!s.tour.born}
    write('legends',[record,...a.filter(p=>p.seed!==s.seed)].slice(0,12))
  }
  function slots(){
-   const body=[1,2,3].map(i=>{
+   const body=Boveda.slots.map(i=>{
      const x=Partida.inspect(i)
      const info=x?.damaged?'Revisar guardado':!x||G.needsProfile(x)?'Nueva historia':html(x.name)+' · T'+x.season+' · '+G.classes[x.level]
      return i===Partida.slot?row('Actual · '+i,info):button('slot-'+i,i+' · '+info)
    }).join('')
-   modal('Tres carreras',body+'<p>Al cambiar de ranura se guarda la carrera actual y se vuelve a abrir el juego. Cada ranura tiene su propia copia de seguridad.</p><h3>Salón de la fama</h3>'+gallery().map(x=>row(html(x.name),x.wins+' victorias · '+x.gp+' MotoGP')).join('')+'<p>Al confirmar un final podrás iniciar una dinastía o volver a ese universo en otra ranura de este dispositivo.</p>','Historias locales')
+   modal('Diez carreras',body+'<p>Al cambiar de ranura se guarda la carrera actual y se vuelve a abrir el juego. Cada ranura tiene su propia copia de seguridad.</p><h3>Salón de la fama</h3>'+gallery().map(x=>row(html(x.name),x.wins+' victorias · '+x.gp+' MotoGP')).join('')+'<p>Al confirmar un final podrás iniciar una dinastía o volver a ese universo en otra ranura de este dispositivo.</p>','Historias locales')
  }
  function strip(){
    return `<div class="gl-strip">${link('life','heart','Mi vida')}${link('world','flag','Mundial')}${link('garage','wrench','Box')}${link('museum','trophy','Museo')}${link('apps','phone','Aplicaciones')}</div>`
  }
  function apps(){
-   modal('Aplicaciones',`<div class="gl-apps">${[['messages','message-circle','Mensajes'],['circle','phone','Llamadas'],['social','users','Redes'],['news','bell','Noticias'],['market','handshake','Contratos']].map(([a,i,l])=>btn('phone-'+a,icon(i,23)+l,'gl-link')).join('')}${[['museum','trophy','Galería'],['bank','briefcase-business','Banco'],['agenda','calendar-days','Agenda'],['garage','wrench','Representante'],['health','heart','Salud'],['data','activity','Telemetría'],['slots','history','Partidas']].map(([a,i,l])=>link(a,i,l)).join('')}</div>`+s.tour.news.slice(0,4).map(n=>row(html(n.text),day(n.n))).join(''),'Mi móvil · #'+s.number)
+   modal('Aplicaciones',`<div class="gl-apps">${Aventura.apps()}${[['messages','message-circle','Mensajes'],['circle','phone','Llamadas'],['social','users','Redes'],['news','bell','Noticias'],['market','handshake','Contratos']].map(([a,i,l])=>btn('phone-'+a,icon(i,23)+l,'gl-link')).join('')}${[['museum','trophy','Galería'],['bank','briefcase-business','Banco'],['agenda','calendar-days','Agenda'],['garage','wrench','Representante'],['health','heart','Salud'],['data','activity','Telemetría'],['slots','history','Partidas']].map(([a,i,l])=>link(a,i,l)).join('')}</div>`+s.tour.news.slice(0,4).map(n=>row(html(n.text),day(n.n))).join(''),'Mi móvil · #'+s.number)
  }
  function options(){
    return `<h3>Retransmisión</h3>${group('mode',['Completa','Momentos clave','Rápida'],mode())}
@@ -123,6 +125,7 @@ const Gloria=(()=>{
  }
  function data(){
    const w=s.week?.log?.length?s.week:s.history.findLast(r=>r.week?.log[0]?.splits)?.week
+   if(w)return Camara.data(w)
    let htmlData=''
    if(w)for(const l of w.log)for(let i=0;i<(l.splits?.length||0);i+=3){
      const x=l.splits.slice(i,i+3)
@@ -163,7 +166,7 @@ const Gloria=(()=>{
     '<h3>Sala de proyección</h3><div class="gl-album">'+films.map(([title,pics],i)=>u[i]?button('film-'+i,atlas(pics.find(x=>x>=80)-80)+'<b>▶ '+title+'</b>',''):'').join('')+
     '</div><details class="gl-details"><summary>Objetos secretos · '+found.filter(Boolean).length+' de 25</summary><div class="gl-album">'+secrets.map((name,i)=>found[i]?button('relic-'+i,atlas(i%16)+'<b>'+name+'</b>',''):'<span>Por descubrir</span>').join('')+'</div></details>'+
     '<h3>Archivo de pista</h3>'+t.book.slice().reverse().map(x=>{const r=s.history[x.n-1];return r?button('record-'+x.n,day(x.n)+' · '+r.track+' · '+position(r)):''}).join('')+
-    '<h3>Conversaciones</h3>'+t.arcs.slice().reverse().map(([i,a,n])=>row(day(n)+' · '+m.arcs[i][1],m.arcs[i][0])).join('')+button('slots','Salón de la fama'),'Legado · Galería')
+    '<h3>Conversaciones</h3>'+t.arcs.slice().reverse().map(([i,a,n])=>row(day(n)+' · '+m.arcs[i][1],m.arcs[i][0])).join('')+btn('v-films','Cine de mi carrera','secondary full')+btn('v-book','Mi autobiografía','secondary full')+button('slots','Salón de la fama'),'Legado · Galería')
  }
  function record(n){
    const r=s.history[n-1]
@@ -246,17 +249,10 @@ const Gloria=(()=>{
    const el=dialog.querySelector('.track-window')
    const panel=document.createElement('div')
    panel.className='visor20'
-   panel.innerHTML='<canvas width="840" height="420" aria-label="Vista desde el casco"></canvas><div class="instrument"></div>'
+   panel.innerHTML='<div class="instrument"></div>'
    el.append(panel)
-   const canvas=panel.firstChild,c=canvas.getContext('2d')
    const switcher=$('helmet20')
-   function change(){
-     el.classList.toggle('helmet',!!prefs.helmet)
-     switcher.textContent=prefs.helmet?'Ver mapa':'Casco'
-     Dubbing.stop()
-   }
-   change()
-   switcher.onclick=()=>{prefs.helmet=!prefs.helmet;write('prefs',prefs);change()}
+   switcher.textContent=prefs.helmet?'Ver mapa':'Casco'
    let lastVoice=-20,lastPos,gear=1
    const {ctx,bus}=Atmosphere.output()
    const oscillators=[]
@@ -267,13 +263,13 @@ const Gloria=(()=>{
      oscillators.push([o,v])
    }
    signal.addEventListener('abort',()=>{Dubbing.stop();for(const [o,v] of oscillators){o.stop();v.disconnect()}})
-   function draw(x){
+   function draw(x,active){
      const u=x.at*3,turn=Math.sin((u+G.trackId(s))*Math.PI*2)*.7+Math.sin(u*3.13)*.3
      const speed=Math.floor((119+37*s.level)*(1-.59*Math.abs(turn)))
      const rpm=4600+speed%43*176
      const shift=Math.min(6,1+Math.floor(speed/43))
      const ahead=x.order[x.pos-2],dist=ahead===undefined?9999:x.gaps[0]-x.gaps[ahead]
-     const vol=prefs.helmet&&!x.done&&!x.paused&&!document.hidden&&!Atmosphere.silent()&&!$('film')
+     const vol=active&&!x.done&&!x.paused&&!document.hidden&&!Atmosphere.silent()&&!$('film')
      for(const [j,[o,v]] of oscillators.entries()){
        o.frequency.setTargetAtTime([rpm/54,86+speed/3,54,164+Math.sin(u*3)*12][j],ctx.currentTime,.065)
        const pulse=Math.max(0,Math.sin(x.at*69))**10
@@ -282,58 +278,6 @@ const Gloria=(()=>{
      }
      if(lastPos&&x.pos&&x.pos!==lastPos&&prefs.vibrate)navigator.vibrate?.(27)
      lastPos=x.pos;gear=shift
-     if(!prefs.helmet)return
-     const wet=x.wet,scroll=x.reduced?0:x.at*900
-     c.fillStyle=wet?'#485668':'#e7ab68';c.fillRect(0,0,840,420)
-     c.save();c.translate(420,210);c.rotate(x.reduced?0:turn*.22);c.translate(-420,-210)
-     const sky=c.createLinearGradient(0,0,0,144);sky.addColorStop(0,wet?'#202838':'#475a86');sky.addColorStop(1,wet?'#9ca8b1':'#ffdba2')
-     c.fillStyle=sky;c.fillRect(-120,-170,1080,330)
-     for(let i=-100;i<950;i+=4){c.fillStyle='#252f3d';c.fillRect(i,132+8*Math.sin(i/50+turn)-18*Math.cos(i/92),5,66)}
-     // Bandas contiguas en perspectiva. La pintura solo toca los arcenes.
-     const edge=(z,k)=>[420+turn*201*(1-z/320)**2+k*(19+2.32*z),160+z]
-     const mark=(a,b,k,l,color)=>{
-       c.fillStyle=color;c.beginPath();c.moveTo(...edge(a,k));c.lineTo(...edge(b,k))
-       c.lineTo(...edge(b,l));c.lineTo(...edge(a,l));c.closePath();c.fill()
-     }
-     c.fillStyle=wet?'#364843':'#868746';c.fillRect(-180,160,1220,470)
-     for(let j=0;j<390;j+=4){
-       mark(j,j+5,-1,1,wet?'#505b68':'#3e424b')
-       const stripe=((3000/(j+10)+scroll/8)%14)<7
-       for(const side of [-1,1]){
-         mark(j,j+5,side*.996,side*1.089,stripe?'#e46542':'#ece6d8')
-         mark(j,j+5,side*.98,side*.996,'#f5eddc')
-         mark(j,j+5,side*.61,side*.7,'#0c172316')
-         if(wet)mark(j,j+5,side*.17,side*.38,'#c0cfdb15')
-       }
-     }
-     for(const side of [-1,1])for(let i=0;i<16;i++){
-       const z=3500/(9+(i*9+144-scroll/14%144)%144)
-       const [p,y]=edge(z,side*1.34)
-       c.fillStyle='#192837';c.fillRect(p,y-z*.35,side*z*.53,z*.35)
-       c.fillStyle='#c8c9bd';c.fillRect(p,y-z*.33,side*z*.53,z*.09)
-     }
-     if(dist<2200&&x.pos){
-       const z=1/(1+dist/405),p=edge(13+132*z,0)[0]+Math.sin(u)*65
-       c.translate(p,173+132*z);c.scale(z,z);c.rotate(-turn*.49)
-       const oval=(x,y,w,h,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill()}
-       oval(0,0,65,10,'#0b111880')
-       for(const k of [-1,1]){
-         oval(30*k,-54,18,29,'#142234');oval(39*k,-47,11,16,'#e25329')
-         oval(26*k,-23,10,9,'#0c151c');oval(26*k,-23,7,7,'#9295a4');oval(26*k,-23,4,4,'#101722')
-       }
-       oval(0,-24,14,30,'#0c1015');oval(0,-24,9,29,'#202732')
-       oval(0,-73,37,29,'#e65d23');oval(0,-75,18,26,'#182633')
-       oval(0,-58,30,11,'#ebebeb');oval(0,-52,24,7,'#151921')
-       oval(0,-107,19,20,'#131d30');oval(1,-112,17,14,'#dc602c');oval(1,-117,11,7,'#f6cfaa')
-       c.fillStyle='#ff3030';c.fillRect(-15,-53,30,5)
-     }
-     c.restore()
-     c.fillStyle='#121722';c.beginPath();c.moveTo(0,320);c.lineTo(211,386);c.lineTo(291,349);c.lineTo(544,349);c.lineTo(629,386);c.lineTo(840,320);c.lineTo(840,420);c.lineTo(0,420);c.fill()
-     for(const x of [234,606]){c.beginPath();c.fillStyle='#a5afbe';c.arc(x,389,24,0,Math.PI*2);c.fill();c.fillStyle='#3b4152';c.beginPath();c.arc(x,389,16,0,Math.PI*2);c.fill()}
-     if(wet)for(let i=0;i<82;i++){c.fillStyle='#def1fa70';c.beginPath();c.ellipse((i*73)%840,(i*133+scroll*.14)%420,1+i%3,3+i%5,.3,0,Math.PI*2);c.fill()}
-     const shade=c.createRadialGradient(420,193,172,420,189,451);shade.addColorStop(0,'#0000');shade.addColorStop(1,'#06070cff')
-     c.fillStyle=shade;c.fillRect(0,0,840,420)
-     panel.lastChild.textContent=x.done?'FIN DEL TRAMO':'P'+x.pos+'   /   '+speed+' km/h   ·   '+gear+'ª   ·   '+(wet?'LLUVIA':'SECO')
    }
    function talk(v){
      if(prefs.helmet||s.live?.paused||v.at-lastVoice<.65&&!['Meta','Caída'].includes(v.kind))return

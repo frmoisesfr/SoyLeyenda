@@ -1,12 +1,61 @@
-# Soy Leyenda · 0.20
+# Soy Leyenda · 0.21 · Detrás del visor
 
-Campaña narrativa individual de motociclismo en español para ordenador, Android, iPhone y iPad.
+Campaña individual de motociclismo en español. Edición exclusivamente web para navegadores de ordenador y móvil. Este apartado sustituye las reglas de las ediciones anteriores cuando difieren. El resto del documento conserva el historial de diseño.
 
-## Jugar
+[Jugar](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar la web para jugar sin red](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.21) · [Instrucciones](README.md)
 
-La [versión web](https://frmoisesfr.github.io/SoyLeyenda/) usa GitHub Pages para servir los archivos estáticos. Necesita conexión para cargarlos. La campaña y los guardados se gestionan en el dispositivo. Los [paquetes descargables](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.20) incluyen todos los recursos para jugar sin red.
+## 0.21 · Vivir la historia
 
-En ordenador, extrae el paquete completo y abre `index.html`. En Android, instala el APK local. En iPhone y iPad, el proyecto de Xcode incluye los mismos recursos y requiere firma para instalarlo en un dispositivo. Consulta la [guía de instalación y copias](README.md).
+[Aventura](aventura.js) es la presentación inicial. Gestión mantiene el tablero anterior. El cambio en Ajustes conserva el piloto y las decisiones pendientes. El escenario depende de la fase, edad, vivienda, dinero, viaje, resultado y salud. Las zonas activas llevan al móvil, al paddock, a la estrategia, al box, a Berto y a la siguiente sesión. En casa se muestran la agenda y los vínculos. La luz, la lluvia, el movimiento, las partículas y los sonidos ambientales responden a la escena y a las preferencias. Ahorro, Media, Alta y Ultra regulan el lienzo y los efectos. Se respeta la reducción de movimiento.
+
+- Una ronda concede seis horas de libre disposición. El reloj dramatiza el día de 07:30 a 23:00. Cada actividad se puede realizar una sola vez. Entrenar requiere salud 65. Llamar a la pareja requiere tener una relación. Descansar, entrenar, caminar, analizar, hablar, cenar y atender a la prensa modifican energía, preparación, ánimo, relaciones o seguidores.
+- La rutina se puede cerrar a mano o resolver automáticamente, priorizando recuperación y preparación. Convalecencias y escenas en curso tienen prioridad. Los pensamientos usan los rasgos, el miedo, el cansancio, los resultados y la memoria del trazado.
+- Los ajustes de sonido, calidad, cronómetro y presentación pertenecen al navegador. No viajan dentro del JSON del piloto.
+
+## 0.21 · Personas y memoria
+
+[Director](director.js), [Libreto](libreto.js) e [Hilos](hilos.js) seleccionan las conversaciones por semilla, fecha, edad, personaje y estado de la relación. Hay tres propuestas como máximo, una conversación por ronda y una pausa cada siete rondas. Se favorece el retorno de historias pendientes. La primera ronda se reserva a la presentación. El modo suave aparta cuatro historias nuevas de especial intensidad.
+
+| Contenido añadido | Regla de producción |
+|---|---|
+| 350 situaciones | 60 historias de cinco etapas y 50 sucesos poco frecuentes sin reposición |
+| 100 encuentros especiales | Segunda y cuarta etapas de 50 historias, con interrupciones de grupo o encuentros privados de pareja |
+| 40 confidencias | Se revelan en la tercera etapa de las primeras 40 historias. Compartirlas deja memoria |
+| 15 epílogos adicionales | Diez ligados a personas y cinco a la conducta, el mundo heredado y el compromiso social |
+| 151 ilustraciones | 29 fondos y 122 retratos por etapas, empaquetados en cuatro láminas |
+| 25 secuencias | Montajes de tres planos con texto y transiciones en navegador. Se desbloquean por hitos |
+| 1.751 tomas nuevas | 5.764 MP3 en total, con registros jóvenes e interpretaciones alternativas |
+
+Se pueden iniciar preguntas, callar, disculparse, mentir, prometer y rectificar. La confianza varía por persona. Un ataque en carrera despierta diferentes reacciones en casa, el box y los rivales. Se guardan etapa, interlocutores, edad, ánimo, ausencias, promesa, respuesta, relevancia y posible divulgación. La biografía relaciona esos datos con cada gran premio. La memoria deportiva conserva además resultados, incidentes, bajas y lesiones.
+
+El epílogo de la minimoto utiliza la situación familiar, las promesas cumplidas, el mensaje del padre y el futuro elegido. El archivo visual y las limitaciones de las expresiones se detallan en [dirección de arte](ARTE.md).
+
+## 0.21 · Competición
+
+- [Pistas](pistas.js) amplía el conjunto a 22 trazados ficticios. El modo rápido conserva su calendario de cuatro citas. Los modos largos rotan sedes y admiten hasta 22 en una temporada. La ronda en curso al migrar mantiene su trazado. Se modelan longitud, curvas, desnivel, superficie, clima, adelantamiento y desgaste. Las dimensiones son parámetros de juego.
+- [Cámaras](camara.js) toma muestras de la misma curva SVG que el mapa. WebGL dibuja la pista y las motos en perspectiva con un modelo geométrico simplificado. Canvas ofrece una alternativa en ahorro o sin WebGL. Hay mapa, casco, trasera, onboard, televisión, aérea, boxes y selección automática con repetición breve. Boxes se representa mediante una escena ilustrada. Las cámaras no alteran la física.
+- [Sectores](sectores.js) conserva los tres tramos estratégicos y puede plantear hasta una decisión imprevista en cada uno durante el directo. Hay diez tipos y cuatro respuestas por incidente. El cronómetro opcional concede 15 segundos visibles y al agotarse elige la prudente. Saltar el tramo respeta la decisión. Quedan guardados el sector y el efecto en tiempo, agarre y, en su caso, relación. Resolver rápido omite la interacción en directo.
+- El muro recalcula la clasificación con el mismo sistema de puntos, Sprint y desempate que el resultado. En la última prueba simula los puestos necesarios para ser campeón con ese orden provisional de rivales.
+- La pantalla de datos compara tiempos de sector entre vueltas y con la otra moto del equipo o un rival de referencia. Los siete gráficos estiman velocidad, freno, gas, inclinación, marcha, temperatura y desgaste a partir del modelo de trazado y los parciales. Son estimaciones visuales. Berto identifica el sector que cede más tiempo y permite ir a la prueba de componentes.
+
+## 0.21 · El mundo que recuerda
+
+Seis medios y sus periodistas interpretan resultados y trayectoria. Se puede conceder o declinar una entrevista por ronda. La comunidad registra nueve acciones y siete grupos de opinión. Los programas de Radio Motor encadenan cuatro fragmentos entre Alma y Cruz según debut, victoria, recuperación, podio, resultado o despedida. Se pueden detener y se silencian al ocultar el juego.
+
+[Mi libro](mundo.js) ordena capítulos por ronda con fotografías, cartas, entrevistas, mensajes, decisiones, lesiones y estadísticas. El PDF se genera en el dispositivo con páginas de texto rasterizado. El álbum ilustrado se consulta dentro del juego. El salón guarda hasta doce carreras y el linaje transmite hasta treinta generaciones, las fábricas, los herederos y los récords. Los antiguos protagonistas pueden aparecer como directores o comentaristas. Valencia dedica una curva al predecesor y la relación con un rival influye en el acceso al equipo de fábrica.
+
+## 0.21 · Persistencia, distribución y pruebas
+
+[Bóveda](boveda.js) utiliza IndexedDB con diez ranuras, cuatro copias anteriores por ranura, transacciones con revisión y un diario de cierre en el almacenamiento local cuando hay espacio. El primer arranque recoge los guardados previos del mismo origen. Se conserva el formato JSON 1. Si IndexedDB no está disponible se usa el almacenamiento local con una copia anterior. Un reinicio o una importación confirmada sustituye la ranura seleccionada. Cambiar de origen, usar navegación privada o borrar datos del navegador puede dejar una historia inaccesible. Exportar antes de esos cambios.
+
+GitHub Pages sirve recursos estáticos. El ZIP abre desde archivo local e incorpora las fuentes y las voces. La instalación web opcional guarda los recursos de la compilación, incluidos los vídeos y las tomas de voz. La política de conexión del documento bloquea las peticiones de datos. No hay cuentas, clasificación remota, llamadas a IA ni descargas de voz bajo demanda desde terceros.
+
+| Revisión | Alcance | Verificaciones |
+|---|---|---|
+| 0.21 | Aventura, personas, competición y memoria local | 115 pruebas de Node, lectura de 738 estados de prueba de 0.19, migración de guardados de 0.20, copia dañada y recuperación, simulación de 550 rondas, PDF de 12 páginas, reinicio y dinastía, Chrome sin conexión a 320, 390 y 1.366 px, instalación web y verificación de ZIP |
+
+Las comprobaciones de móvil se hicieron mediante emulación en Chrome. No se verificaron teléfonos físicos. Los paquetes nativos descritos en el historial corresponden a versiones anteriores.
+
 
 ## El precio de la gloria · 0.20
 

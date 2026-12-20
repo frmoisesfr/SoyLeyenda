@@ -1,5 +1,7 @@
 // Motor local de la campaña.
 const Game = (() => {
+  const D=typeof module==='undefined'?Director:require('./director')
+  const P=typeof module==='undefined'?Pistas:require('./pistas')
   const E=typeof module==='undefined'?Era:require('./era')
   const sectors=typeof module==='undefined'?Sectores:require('./sectores')
   const lives=typeof module==='undefined'?Lives:require('./lives.js')
@@ -35,6 +37,7 @@ const Game = (() => {
     ['Circuito de Portimão','Portimão, Portugal','corner','Nublado',22],
     ['Circuito de Motegi','Motegi, Japón','control','Nublado',20]
   ]
+  tracks.push(...P.extra)
   const dates = ['12 de abril','7 de junio','6 de septiembre','8 de noviembre']
   const stats = ['speed','corner','control']
   const events = [
@@ -153,7 +156,8 @@ const Game = (() => {
       week:null,live:null,history:[], actions:[], message:'', read:0}
   }
   const age=s=>E.age(s)
-  const trackId=s=>E.rounds(s)>4?(s.round+(s.season-1)*3)%8:(s.level<2?[0,1,2,3]:s.level===2?[6,1,2,3]:[4,5,7,0])[s.round]
+  const trackId=s=>s.visor&&E.now(s)>=s.visor.from&&E.rounds(s)>4
+    ?(s.round+(s.season-1)*3)%22:E.rounds(s)>4?(s.round+(s.season-1)*3)%8:(s.level<2?[0,1,2,3]:s.level===2?[6,1,2,3]:[4,5,7,0])[s.round]
   const track=s=>tracks[trackId(s)]
   function story(s){
     if(E.extra(s))return E.event(s)
@@ -357,6 +361,8 @@ const Game = (() => {
   const nextLevel=s=>s.tour?.fallback==='lower'?Math.max(0,s.level-1):s.tour?.fallback==='test'?s.level:s.level+Number(qualifies(s))
   const premium=s=>(seasonRaces(s).length>0&&rank(s)<=3)||s.fans>=2000*factor(s)||s.rapport>=85
   function teamLock(s,id){
+    const mentor=s.visor?.lineage.at(-1)
+    if(mentor&&id===4&&nextLevel(s)===5&&s.visor.rep[7]<45)return mentor.rival+' exige respeto en pista para aceptar tu fichaje.'
     if(E.lock(s,id))return E.lock(s,id)
     if(id===1&&!premium(s))return 'Top 3, confianza 85 o '+(2000*factor(s)).toLocaleString('es-ES')+' seguidores.'
     if(id>=3){
@@ -620,6 +626,7 @@ const Game = (() => {
     const move=moves(s)[i]
     const from=w.pos,lap=[1,Math.ceil(laps(s)/2),laps(s)][part]
     const crash=roll(s,[101,102,1][part])*100<move.danger
+    if(s.visor&&E.now(s)>=s.visor.from)move.wear=Math.round(move.wear*P.info(trackId(s)).wear)
     const entry={lap,from,choice:i,...move,crash,grip:clamp(w.grip-move.wear),incident:incidentTitle}
     const opponents=field(s)
     const grid=(id)=>6.5-(w.grid.findIndex(o=>o.id===id)+1)
@@ -640,7 +647,7 @@ const Game = (() => {
     entry.gaps=opponents.map(o=>Math.round((opponents[0].score-o.score)*125*(part+1)))
     entry.gap=crash?0:entry.gaps[entry.pos-1]
     const report={...w.base,day,tactic,practice:practiceBoost,grid:grid(0)*influence,score,leader:opponents[0].score}
-    if(w.forecast)return sectors.run(s,entry,report,field(s),laps(s))
+    if(w.forecast)return sectors.run(s,entry,report,field(s),laps(s),s.visor&&E.now(s)>=s.visor.from?P.info(trackId(s)):null)
     return {entry,report}
   }
   function onTrack(s,i){
@@ -688,6 +695,7 @@ const Game = (() => {
     record.rank=rank(s)
     if(E.active(s)&&s.round===E.rounds(s)-1&&record.rank===1){const top=standings(s);record.winMargin=top[0].points-top[1].points}
     E.result(s,record)
+    D.race(s,record)
     s.phase='result'
   }
   // La campaña intercala cierres sin gastar turnos ni realizar tiradas adicionales.
@@ -800,7 +808,7 @@ const Game = (() => {
     const verdict=legend?'Leyenda':gp?'Campeón de MotoGP':s.level===5?'Piloto de élite':s.level>=3?'Mundialista':titles.length?'Campeón de cantera':'Promesa'
     return {titles,gp,wins,podiums,verdict}
   }
-  const endings=s=>script.endings(s,legacy(s)).concat(lives.endings(s,legacy(s)),E.endings(s))
+  const endings=s=>script.endings(s,legacy(s)).concat(lives.endings(s,legacy(s)),E.endings(s),D.endings(s))
   function seal(s,id){
     if(s.phase!=='end'||s.ending||!endings(s).some(e=>e.id===id))throw Error('Final no disponible')
     s.ending=id

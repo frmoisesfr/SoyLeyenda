@@ -1,14 +1,29 @@
-# Soy Leyenda · 0.20
+# Soy Leyenda · 0.21 · Detrás del visor
 
-[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargas de la versión 0.20](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.20)
+[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.21/Soy-Leyenda-0.21.zip) · [Especificaciones](ESPECIFICACIONES.md)
 
-La web carga el juego desde GitHub Pages y guarda tu carrera en el navegador. Para jugar sin conexión desde el primer arranque, descarga el paquete de tu dispositivo.
+![El garaje familiar en el modo Aventura](garaje-0.21.jpg)
+
+A los doce años, la llave del diez apenas te cabe en la mano. Tu padre espera en el garaje. Lo que le prometas hoy puede volver a la conversación muchos años después.
 
 ## Jugar sin conexión
 
-- **Ordenador.** Descomprime `Soy-Leyenda-0.20.zip` en una carpeta estable y abre `index.html` con un navegador moderno. Conserva todos los archivos juntos. Si estás en el proyecto fuente, también puedes [abrir el juego](index.html).
-- **Android.** Copia `Soy-Leyenda-0.20.apk` al móvil e instala la aplicación. Necesitas Android 8 o posterior y un WebView actualizado. El APK tiene firma local y funciona en modo avión.
-- **iPhone y iPad.** Descomprime `Soy-Leyenda-0.20-iOS.zip` en un Mac y abre `SoyLeyenda.xcodeproj`. Sigue [las instrucciones de firma](platforms/ios/LEEME.txt) para instalarlo en un dispositivo con iOS o iPadOS 17 o posterior.
+- **Ordenador.** Extrae la carpeta completa de `Soy-Leyenda-0.21.zip` y abre `index.html`. Vídeos, música, voces, gráficos y motor de juego están incluidos.
+- **Navegador móvil o de escritorio.** Abre la web y elige **Ajustes → Preparar juego sin conexión**. Espera al aviso de disponibilidad antes de desconectar. Puedes añadirla a la pantalla de inicio. Vuelve a preparar los recursos tras actualizar de versión.
+- **Partidas de la 0.20.** Abre la misma dirección con el mismo navegador y perfil. Si cambias de carpeta, navegador o dispositivo, exporta antes cada historia en **Ajustes → Mi partida → Exportar partida** e importa el JSON en una ranura vacía. La web y la carpeta descargada tienen almacenamientos distintos.
+
+El juego es individual y funciona en el dispositivo. GitHub distribuye archivos estáticos. No necesitas una cuenta ni un servidor de juego.
+
+## Primer día en el garaje
+
+1. Pulsa **Continuar historia** para hablar con tu familia. Las opciones de **Mi día** se abren al resolver las escenas pendientes. Reparte las seis horas libres, haz una pregunta personal o deja la rutina en automático.
+2. En **Vínculos** puedes seguir las historias abiertas y consultar confidencias. **Medios** reúne portadas, comunidad y Radio Motor. Los programas se pueden escuchar mientras navegas.
+3. Pulsa **Berto** o **Moto** para preparar la prueba. En el directo, cambia de **Mapa** a **Casco**, **Televisión** o **Automática**. Algunas decisiones interrumpen la carrera. El cronómetro de respuesta es opcional.
+4. Abre **Aplicaciones → Telemetría** para comparar vueltas. Sigue tu historia en **Mi libro**, descarga tu PDF y, tras elegir un final, crea otra carrera en el mismo universo.
+5. En **Ajustes** puedes volver a **Gestión**, cambiar el tema y la calidad gráfica, reducir el drama y desactivar el ambiente.
+
+[Vista móvil](garaje-movil-0.21.jpg) · [Desde el casco](casco-0.21.jpg) · [Decisión en carrera](decision-0.21.jpg) · [Telemetría](datos-0.21.jpg)
+
 
 ## Conservar tu historia
 
@@ -18,9 +33,11 @@ La carrera se guarda automáticamente en este dispositivo. Para continuar en el 
 2. Copia el archivo al otro dispositivo, por ejemplo por cable. Abre el juego y elige **Importar partida** en la bienvenida o en **Ajustes → Mi partida**.
 3. Revisa el piloto, la temporada y la ronda. Si ya juegas una campaña, puedes exportarla antes de confirmar la sustitución.
 
-Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación mantiene tres ranuras independientes. Los datos locales de las versiones 0.17, 0.18 y 0.19 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
+Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación mantiene diez ranuras independientes. Los datos locales de las versiones 0.17, 0.18, 0.19 y 0.20 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
 
-## El precio de la gloria · 0.20
+## Historial de versiones
+
+### El precio de la gloria · 0.20
 
 ![Pantalla principal de Soy Leyenda](inicio-0.20.jpg)
 
@@ -30,7 +47,7 @@ Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada in
 - En **Mi vida** consulta el parte médico, la presión, el miedo y tus proyectos familiares. Abre **Mundial** para seguir a las demás generaciones y **Box** para probar componentes o reservar una plaza.
 - Elige neumáticos y sigue los parciales en el mapa o pulsa **Casco**. En MotoGP también decides cómo afrontar el Sprint. En Ajustes puedes acelerar los momentos menos disputados o resolver cada tramo al instante.
 - El **Museo** recupera los recuerdos y abre escenas según tu trayectoria. Al confirmar tu epílogo, el salón local permite empezar otra historia en ese universo o una dinastía.
-- En la web, **Ajustes → Preparar juego sin conexión** descarga los recursos de la edición actual. Espera al aviso de disponibilidad antes de desconectarte. La versión descargable para ordenador también se ofrece en edición **Ligera** con los vídeos a menor resolución.
+- En la web, **Ajustes → Preparar juego sin conexión** descarga los recursos de la edición actual. Espera al aviso de disponibilidad antes de desconectarte.
 
 [Mi vida](vida-0.20.jpg) · [Vista del casco](casco-0.20.jpg) · [Aplicaciones](movil-0.20.jpg) · [Especificaciones completas](ESPECIFICACIONES.md)
 
@@ -144,7 +161,5 @@ Ejecuta `node tools/cache.cjs` después de cambiar archivos del juego para actua
 El juego no requiere herramientas de desarrollo para jugar en ordenador. Para recrear los paquetes desde el código se usa Node.js 24.
 
 - **Ordenador.** Ejecuta `node tools/local.cjs salida` con una carpeta de destino que todavía no exista. Comprime su contenido completo.
-- **Android.** Ejecuta `bash platforms/android/build.sh` con `ANDROID_HOME`, `JAVA_HOME`, `KEYSTORE` y `PASSFILE` definidos. Se usan el SDK 36, Build Tools 36.0.0, JDK 17 y una clave privada externa. Para actualizar una instalación conserva el mismo identificador y firma.
-- **iOS.** Genera los recursos con `node tools/local.cjs platforms/ios/Juego` antes de abrir el proyecto de Xcode. En el ZIP de entrega ya están incluidos.
 
-Ejecuta `node --test engine.test.js narrative.test.js gloria.test.js` para comprobar el motor y las partidas. Ejecuta `node balance.js` para simular cinco estrategias. Consulta las [especificaciones](ESPECIFICACIONES.md) y la [guía de arte y licencias](ARTE.md).
+Ejecuta `node --test *.test.js` para comprobar el motor y las partidas. Ejecuta `node balance.js` para simular cinco estrategias. Consulta las [especificaciones](ESPECIFICACIONES.md) y la [guía de arte y licencias](ARTE.md).

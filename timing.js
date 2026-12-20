@@ -12,6 +12,8 @@ const Timing=(()=>{
     'M26 98H111Q123 98 118 84L111 68Q106 56 120 56H150Q160 56 160 68L158 89Q157 102 171 99L186 94Q194 92 194 78L188 32Q187 22 174 22H93Q80 22 80 37L82 57Q83 68 70 67L51 64Q41 62 43 51L47 33Q48 21 33 23Q19 25 19 38L16 84Q14 98 26 98Z'
   ]
   const line=[[97,103],[79,95],[76,96],[77,91],[71,100],[72,99],[79,101],[74,98]]
+  paths.push(...(typeof module==='undefined'?Pistas:require('./pistas')).paths)
+  while(line.length<paths.length)line.push([74,103])
   // Cada punto de control guarda la diferencia respecto al líder en ms.
   // Los tramos ya disputados en 0.3 solo conservaban la del jugador.
   function checkpoint(entry,grid){
