@@ -17,14 +17,16 @@ fs.mkdirSync(path.join(dest,'assets/voces'),{recursive:true})
 for(const name of fs.readdirSync('assets')){
   if(!/^[\w.-]+\.(m4a|mp4|png|jpg|webp|svg|txt)$/.test(name))continue
   const file='assets/'+name
-  fs.copyFileSync(file,path.join(dest,file))
+  if(process.argv.includes('--ligera')&&name.endsWith('.mp4')){
+    require('node:child_process').execFileSync('ffmpeg',['-v','error','-i',file,'-vf','scale=640:640:force_original_aspect_ratio=decrease:force_divisible_by=2','-crf','30','-preset','veryfast','-threads','2','-c:a','aac','-b:a','80k','-movflags','+faststart',path.join(dest,file)])
+  }else fs.copyFileSync(file,path.join(dest,file))
 }
 for(const name of fs.readdirSync('assets/voces')){
   if(!/^[0-9a-f]{8}\.mp3$/.test(name))continue
   const file='assets/voces/'+name
   write(file+'.js',"document.currentScript.take='"+base64(file)+"'\n")
 }
-write('LEEME.txt',`Soy Leyenda · 0.19 · Campaña individual
+write('LEEME.txt',`Soy Leyenda · 0.20 · Campaña individual
 
 Extrae la carpeta completa y abre index.html con un navegador moderno.
 No muevas los archivos por separado. Todo el juego funciona sin Internet.
@@ -33,6 +35,6 @@ Continúa en el mismo navegador, perfil y carpeta. Evita la navegación privada.
 En Ajustes → Mi partida puedes guardar un archivo JSON. Hazlo antes de
 actualizar, cambiar de equipo, mover la carpeta o borrar datos del navegador.
 Para recuperarlo pulsa Importar partida en la bienvenida o en Mi partida.
-Cada instalación mantiene una sola carrera activa. Importar o reiniciar sustituye
+Hay tres ranuras. Importar o reiniciar sustituye
 esa carrera previa confirmación. Conserva tus copias en un lugar privado.
 `)

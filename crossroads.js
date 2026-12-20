@@ -55,7 +55,7 @@ const Paths=(()=>{
   const talk=first===undefined?speech(c.who,line,age):a.done?speech('Yo',answers[last.second],age):
     (first===2?'<p class="pause-line">No contestas. Se hace un silencio.</p>':speech('Yo',options[first],age))+speech(c.who,follow,age)
   const list=first===undefined?[...options,'Guardar silencio']:answers.slice(0,L.bonus(s.world)?3:2)
-  let caption=intro?L.origins[c.id][2]:a.echo?'A los '+Story.ageAt(prior.n)+' años, '+(prior.first===2?'dejaste la pregunta en el aire.':'dijiste «'+c.answers[prior.pick]+'»'):''
+  let caption=intro?L.origins[c.id][2]:a.echo?'A los '+Era.age(s,prior.n)+' años, '+(prior.first===2?'dejaste la pregunta en el aire.':'dijiste «'+c.answers[prior.pick]+'»'):''
   if(c.id===93&&!a.echo&&first===undefined)caption='Recuperar la moto cuesta '+num(Math.min(s.cash,300))+' €.'
   const head=a.echo?'Tiempo después · '+age+' años':(c.id>=85?'Historia secreta':intro?origin():'Entre carreras')+' · '+age+' años'
   const note=last?.trust>0?'La conversación os acerca.':'Algo queda sin decir.'
@@ -82,14 +82,14 @@ const Paths=(()=>{
     const update=w.news.filter(x=>x.who===name&&!x.deleted).at(-1)
     return `<details class="person"><summary>${Calls.face(name,G.age(s))}<span><b>${name}</b><small>${p[3]>15?'Cuenta pendiente':p[0]>=70?'Confianza plena':p[4]>=60?'A tu lado':'En contacto'}</small></span></summary>
      ${meters(L.axes,p)}${update?'<p>'+name+' '+html(update.text)+'.</p>':''}
-     ${log.map(x=>'<small>Con '+Story.ageAt(x.n)+' años · '+C.deck[x.id].title+(x.echo?' · Reencuentro':'')+'</small>').join('')}</details>`
+     ${log.map(x=>'<small>Con '+Era.age(s,x.n)+' años · '+C.deck[x.id].title+(x.echo?' · Reencuentro':'')+'</small>').join('')}</details>`
    }).join(''),'Mi círculo · '+G.age(s)+' años')
  }
  function grid(){
    const w=s.world,t=s.season
    const list=w.drivers.map((d,i)=>({...d,i})).sort((a,b)=>Number(w.grid.includes(b.i))-Number(w.grid.includes(a.i)))
-   modal('Tu generación','<p>Once rivales compiten contigo esta temporada. Toca cada nombre para seguir su historia.</p>'+list.map(d=>{
-    const here=w.grid.includes(d.i),status=d.retired?'Retirada · T'+d.retired:d.out===t?'Lesión':here?'En pista':G.classes[d.level]
+   modal('Tu generación','<p>Toca cada nombre para seguir su historia.</p>'+(s.tour?.invited||[]).map(id=>'<p>Invitación · '+html(s.tour.pool[id].name)+'</p>').join('')+list.map(d=>{
+    const here=w.grid.includes(d.i)&&!Era.guest(s,w.grid.indexOf(d.i)),status=d.retired?'Retirada · T'+d.retired:d.out===t?'Lesión':here?'En pista':G.classes[d.level]
     const duels=s.history.filter(r=>r.field?.includes(d.i)&&r.pos)
     const won=duels.filter(r=>r.pos<r.order.indexOf(r.field.indexOf(d.i)+1)+1).length
     return `<details class="person"><summary><span><b>${d.name}</b><small>${L.teams[d.team]} · ${L.specialties[d.spec]}</small></span><i>${status}</i></summary>
@@ -108,14 +108,14 @@ const Paths=(()=>{
   const messages=w.news.filter(x=>Object.hasOwn(w.people,x.who)).map(x=>{
     const invitation=!x.invite?'':x.answer!==undefined?'<small>'+(!x.answer?'Aceptaste la invitación':'Rechazaste la invitación')+'</small>':
       x.n<n?'<small>Invitación caducada</small>':'<p>¿Te vienes esta tarde a tomar algo?</p>'+(active?'<div class="dial"><button class="secondary" data-phone="meet-0">Ir · −4 energía</button><button class="secondary" data-phone="meet-1">Descansar</button></div>':'<small>Responde antes de salir a pista.</small>')
-    return [x.n,`<div class="circle-msg"><b>${x.who} · T${Math.ceil(x.n/4)}</b><p>${x.deleted?'Mensaje eliminado':x.who+' '+html(x.text)+'.'}</p>${invitation}</div>`]
+    return [x.n,`<div class="circle-msg"><b>${x.who} · T${Math.ceil(x.n/Era.rounds(s))}</b><p>${x.deleted?'Mensaje eliminado':x.who+' '+html(x.text)+'.'}</p>${invitation}</div>`]
   })
   for(const l of w.log){
     if(l.n>=n)continue
     const c=C.deck[l.id]
-    messages.push([l.n+1,`<div class="circle-msg"><b>${c.who} · Foto y nota de voz</b>${photo(c.pic,'circle-shot')}<p>${Dubbing.mark(c.who,c.branch[l.trust>0?6:7],Story.ageAt(l.n+1))}</p></div>`])
+    messages.push([l.n+1,`<div class="circle-msg"><b>${c.who} · Foto y nota de voz</b>${photo(c.pic,'circle-shot')}<p>${Dubbing.mark(c.who,c.branch[l.trust>0?6:7],Era.age(s,l.n+1))}</p></div>`])
   }
-  for(const l of w.out.slice(0,call?-1:undefined))messages.push([l.n,`<div class="circle-msg"><b>${l.who} · Videollamada</b><p>${Dubbing.mark(l.who,l.line,Story.ageAt(l.n))}</p></div>`])
+  for(const l of w.out.slice(0,call?-1:undefined))messages.push([l.n,`<div class="circle-msg"><b>${l.who} · Videollamada</b><p>${Dubbing.mark(l.who,l.line,Era.age(s,l.n))}</p></div>`])
   return '<div class="circle-feed">'+contact+messages.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('')+'</div>'
  }
  function library(){
@@ -125,7 +125,7 @@ const Paths=(()=>{
     ${btn('path-bio','Ver mi documental','primary')}${btn('path-people','Mis relaciones','secondary')}
     <div class="reel-index">${w.films.map(i=>btn('path-reel-'+i,photo(Reel.films[i][1][0])+'<b>'+Reel.films[i][0]+'</b>')).join('')}</div>
     ${w.events.slice().reverse().map(l=>{
-      const c=C.deck[l.id],e=w.log.find(x=>x.id===l.id),age=Story.ageAt(l.n)
+      const c=C.deck[l.id],e=w.log.find(x=>x.id===l.id),age=Era.age(s,l.n)
       const question=l.echo?(e.first===2?c.branch[7]:c.echo[e.pick]):c.line
       const answer=l.first===2?'Guardé silencio.':l.echo?c.branch[3+l.first]:c.answers[l.first]
       return `<details class="person"><summary>${photo(c.pic)}<span><b>${c.title}</b><small>${age} años · ${c.who}${l.echo?' · El recuerdo vuelve':''}</small></span></summary>
@@ -135,7 +135,7 @@ const Paths=(()=>{
  function transcript(){
   return [origin(),L.nickname(s),...s.world.events.map(l=>{
    const c=C.deck[l.id]
-   return Story.ageAt(l.n)+' años · '+c.who+' · '+c.title+' — '+(l.first===2?'Silencio':l.echo?c.branch[3+l.first]:c.answers[l.first])
+   return Era.age(s,l.n)+' años · '+c.who+' · '+c.title+' — '+(l.first===2?'Silencio':l.echo?c.branch[3+l.first]:c.answers[l.first])
   })]
  }
  function handle(key){
@@ -155,7 +155,7 @@ const Paths=(()=>{
     }
     save();render();scene()
   }else if(cmd==='next'&&a.done){
-    const movie=Reel.forEvent(a)
+    const movie=Reel.forEvent({...a,n:Era.core(s,a.n)||Math.round(a.n*52/Era.total(s))})
     L.finish(s)
     const replay=s.world.films.includes(movie)
     if(!replay)s.world.films.push(movie)

@@ -1,12 +1,83 @@
-# Soy Leyenda · 0.19
+# Soy Leyenda · 0.20
 
 Campaña narrativa individual de motociclismo en español para ordenador, Android, iPhone y iPad.
 
 ## Jugar
 
-La [versión web](https://frmoisesfr.github.io/SoyLeyenda/) usa GitHub Pages para servir los archivos estáticos. Necesita conexión para cargarlos. La campaña y los guardados se gestionan en el dispositivo. Los [paquetes descargables](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.19) incluyen todos los recursos para jugar sin red.
+La [versión web](https://frmoisesfr.github.io/SoyLeyenda/) usa GitHub Pages para servir los archivos estáticos. Necesita conexión para cargarlos. La campaña y los guardados se gestionan en el dispositivo. Los [paquetes descargables](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.20) incluyen todos los recursos para jugar sin red.
 
 En ordenador, extrae el paquete completo y abre `index.html`. En Android, instala el APK local. En iPhone y iPad, el proyecto de Xcode incluye los mismos recursos y requiere firma para instalarlo en un dispositivo. Consulta la [guía de instalación y copias](README.md).
+
+## El precio de la gloria · 0.20
+
+Las reglas de este apartado sustituyen a las históricas cuando difieren. [Mi vida](vida-0.20.jpg) · [Dentro del casco](casco-0.20.jpg) · [Aplicaciones](movil-0.20.jpg).
+
+### 1 · Vida y calendario
+
+[Era](era.js) distingue el número de gran premio del capítulo de guion. Los 52 hitos se reparten por la carrera, con las conversaciones anteriores al cierre de un contrato. Las llamadas, las cartas y sus respuestas consultan el mismo calendario. El paso del tiempo depende de las decisiones.
+
+| Modalidad al crear | Temporadas | Rondas por temporada | Edad inicial y final |
+|---|---:|---:|---|
+| Historia rápida | 13 | 4 | 12 a 36, de dos en dos |
+| Carrera profesional | 20 | 8 a 12 | 12 a 31, de año en año |
+| Simulación completa | 25 | 12 a 22 | 12 a 36, de año en año |
+
+El jugador fija la distancia al crear la partida. Se rotan ocho trazados, que pueden reaparecer en la misma temporada. Los mínimos de ascenso de puntos, podios, victorias y duelos se multiplican por el número de rondas dividido entre cuatro y se redondean hacia arriba. Se mantiene la exigencia de puesto, edad y título de Moto2. La modalidad rápida es la de las partidas antiguas.
+
+**Mi vida** separa confianza, miedo, presión, concentración, motivación, felicidad, agotamiento y obsesión de los ocho rasgos de personalidad de Vidas cruzadas. Todos intervienen en el rendimiento. La concentración afecta a los errores y el miedo al riesgo. Hay compromisos familiares, prensa, entrenamiento, galas y viajes. En Patrimonio se puede comprar una furgoneta, un piso, una vitrina, una casa o una colección, financiar una escuela o contratar representación. Formar una familia exige pareja, vínculo de 65 y al menos 23 años. El saldo y la edad limitan los proyectos.
+
+**Centro médico** distingue contusión, fractura de clavícula, muñeca, rodilla, hombro y conmoción. El parte recoge circuito, cirugía simulada si procede, baja inicial de cero a dos pruebas y un turno extra por reincidencia. En recaídas pueden quedar secuelas que restan rendimiento. La fisioterapia no elimina la baja obligatoria. La recuperación continúa entre rondas, con alta desde 65 de salud cuando ha terminado la baja. El sustituto aparece en el relato. El titular no recibe puntos de domingo durante la ausencia.
+
+### 2 · Campeonato y mercado
+
+Los 24 pilotos de la generación conviven con 96 fichas en seis copas paralelas. El motor calcula estas copas por resultados de ronda. En la parrilla del protagonista se simulan doce motos por sectores. A partir de la segunda temporada se pueden invitar hasta dos pilotos de las copas. Compiten en lugar de dos plazas rotativas y sus resultados cuentan en su clasificación. La parrilla es estable durante el campeonato. Las incorporaciones juveniles cubren vacantes tras ascensos y retiradas. La sección Mundial muestra las clasificaciones, títulos, equipos, bajas y relaciones.
+
+Cinco equipos desarrollan motor, chasis, frenos, electrónica, aerodinámica, suspensión, fiabilidad y gestión de goma. Una prueba técnica por ronda cuesta cuatro de energía, eleva el ritmo y mejora la pieza elegida a costa de otra. Las fábricas evolucionan entre temporadas. Desde los 16 años pueden llegar órdenes internas. Es posible compartir la pieza, reservarla o filtrar la decisión.
+
+En las dos últimas rondas se puede reservar una plaza elegible desde Box. El preacuerdo protege de la ocupación de la plaza y da confianza si se cumple. Las temporadas dobles permiten exigir una rescisión al cambiar de equipo. Una renovación de otro piloto puede cerrar una oferta. Si la confianza es baja puede haber despido. En ese caso cabe negociar, bajar de categoría o aceptar media temporada de pruebas en Horizonte. El representante mejora en diez puntos la probabilidad de contraoferta antes de aplicar los límites.
+
+### 3 · Competición y retransmisión
+
+[Los sectores](sectores.js) calculan primero los tiempos y después las posiciones. Q1 ordena a doce pilotos. Los ocho primeros disputan la Q2 automáticamente con la estrategia elegida. Puede haber salida desde boxes. MotoGP añade un Sprint de doce vueltas simulado el sábado, con estrategia independiente y 12, 9, 7, 6, 5, 4, 3, 2 y 1 puntos. La tabla suma Sprint y domingo.
+
+El domingo conserva tres pausas de decisión y de 8 a 24 vueltas. Cada vuelta completa tiene tres sectores. La semilla, la posición previa, la moto, la goma, el rebufo, la defensa, la fatiga, el viento, el calor y los errores modifican los tiempos relativos. Una avería puede hacer perder tiempo. Hay amarillas sin adelantamiento, rojas con reagrupamiento y reinicio, e investigación con sanción de vuelta larga representada por tres segundos. Los formatos y la puntuación son reglas propias de esta simulación.
+
+Se elige blando, medio, duro o lluvia. Si el pronóstico anuncia un cambio, a mitad de carrera puede llover o secarse la pista. En MotoGP, con bandera blanca, cambiar la moto cuesta 14,5 segundos y renueva la goma. La crónica conserva los incidentes y la telemetría muestra parciales y tiempos de vuelta. Al pasar de ronda se conservan los parciales y un máximo de seis adelantamientos destacados. Los fotogramas de la carrera anterior se descartan para reducir el guardado.
+
+**Directo** ofrece el mapa y la tabla. **Momentos clave** acelera hasta 4× y baja a 1× cerca de los acontecimientos destacados. **Rápida** calcula los mismos sectores al instante. **Casco** alterna con el mapa y representa en perspectiva la moto de delante, la inclinación, la lluvia y los instrumentos. Velocidad, marchas y paisaje son indicaciones gráficas aproximadas. El sonido se sintetiza localmente. La retransmisión usa las voces de Mara y Berto en momentos seleccionados. La rueda de prensa afecta a la confianza y a la audiencia.
+
+### 4 · Historia, teléfono y legado
+
+[El guion](motivos.js) incorpora 40 historias de cinco intervenciones, con [200 respuestas específicas](respuestas20.js) además de alternativas de carácter. El director elige por edad, lesión, familia, relación con el equipo y conversaciones previas. Una historia no avanza dos rondas seguidas. La modalidad rápida ofrece encuentros opcionales antes de libres. En las campañas largas ocupan también rondas intermedias. Hay 30 sucesos excepcionales y 25 objetos secretos. Las cifras son del catálogo conjunto. La partida muestra la selección que corresponde a su trayectoria.
+
+**Aplicaciones** conecta el teléfono, la agenda, el banco, el representante, la galería, la salud y la telemetría. El Museo conserva hitos, relatos, resultados, proyecciones y adelantamientos. Se añaden doce secuencias de tres planos con ilustraciones, subtítulos y ambiente, compuestas en tiempo real para horizontal y vertical. Se mantienen los vídeos y cortos anteriores. Hay 700 tomas sintéticas nuevas y 4.013 en total. Los títulos dinámicos, avisos y parte de la narración se leen en pantalla.
+
+Quince opciones de futuro se suman a las veinte anteriores. Se desbloquean por patrimonio, desarrollo, lesiones, familia, prensa, estado mental y procedencia. Al sellar un epílogo, el salón local recuerda las últimas doce leyendas. Una nueva carrera puede heredar la evolución técnica y sucesores de campeones. En Dinastía hay además una conexión familiar o de mentoría, 300 seguidores extra y más presión. Los campeonatos de la nueva generación empiezan desde cero.
+
+**Ajustes** conserva los cinco temas. Añade el encuadre cinematográfico, lectura ampliada, ocultación de efectos numéricos, vibración opcional cuando el dispositivo la soporta, modo casco y velocidad de retransmisión.
+
+### Guardados, distribución y pruebas
+
+- La ranura 1 conserva la clave de la 0.19. Las ranuras 2 y 3 tienen claves y respaldos independientes. La ronda en curso de la 0.19 termina con sus reglas originales. El nuevo simulador entra en la siguiente. No se asignan lesiones ni compras retroactivas. Cambiar de modalidad requiere otra historia.
+- Los guardados extensos se comprimen en el dispositivo. El JSON de intercambio sigue siendo legible y se valida antes de confirmar la sustitución. Es individual por ranura. El salón, la caché y las preferencias de este dispositivo no viajan en la copia. Cambiar de navegador, ruta o aplicación requiere exportar antes e importar después.
+- La web puede preparar la caché completa desde Ajustes. El [trabajador de servicio](sw.js) descarga únicamente los archivos estáticos del mismo origen por petición del usuario. Admite rangos de vídeo. El navegador puede liberar espacio y eliminar la caché. Los paquetes permiten arrancar desconectado desde el primer uso. La edición Ligera reduce el lado largo del vídeo a 640 píxeles. La distribución principal conserva el vídeo original. No hay telemetría externa, servidor de juego, cuenta ni sincronización.
+- Se cargaron y volvieron a guardar 738 estados de una carrera generada con la versión publicada 0.19. Se probaron diálogos, mercado, tramos en directo y retirada. Las campañas de 52, 160, 300 y 550 rondas completaron el ciclo de guardado y lectura. Se probó Chrome en escritorio, móvil emulado y sin red, incluida la recarga desde caché.
+- El APK tiene el mismo certificado que en la 0.19. El proyecto de iOS se compiló para ARM64 sin firma. Las pruebas de navegador y compilación no cubren la instalación física. No se escuchó individualmente cada voz.
+
+### Simulación de equilibrio
+
+Resultados de 400 semillas por estrategia en Historia rápida. Cada estrategia usa las mismas semillas. El ensayo compara automatismos, por lo que las cifras no predicen la probabilidad de éxito de un jugador.
+
+| Estrategia | Llegan a MotoGP | Ganan MotoGP | Leyendas |
+|---|---:|---:|---:|
+| Conservar | 0 | 0 | 0 |
+| Constante | 1 | 0 | 0 |
+| Al límite | 0 | 0 | 0 |
+| Gestión | 253 | 129 | 58 |
+| Adaptativa | 226 | 112 | 27 |
+
+Para repetirlo, ejecuta `node -e 'for(let i=0;i<5;i++) console.log(require("./balance").simulate(i,400))'`. La agresividad permanente acumula caídas. Invertir en preparación y cuidar el estado del piloto tiene un peso considerable.
+
 
 ## Vidas cruzadas · 0.19
 
@@ -73,8 +144,8 @@ La bienvenida y **Ajustes → Aspecto del juego** permiten cambiar entre Oscuro,
 
 El juego empieza con el prólogo y la ficha del piloto. Las siguientes sesiones recuperan la carrera activa. Todos los rivales y personajes pertenecen a la simulación. La clasificación de temporada decide ascensos y títulos. Se han retirado el acceso online, las cuentas, el guardado remoto, los retos diarios y la clasificación entre jugadores.
 
-- **Autonomía.** La distribución incluye el motor, las fuentes, las ilustraciones, 24 vídeos, 3.313 tomas de voz y dos canciones. La política de contenido prohíbe conexiones por script con `connect-src 'none'`. El APK carece de permiso de Internet y bloquea la carga de red. El proyecto de iOS abre la carpeta local del paquete y limita la navegación a archivos.
-- **Guardado.** [El gestor de la partida](local.js) conserva una carrera activa por perfil y ubicación en `leyenda1-career`. Guarda al confirmar decisiones, al ocultar el juego y periódicamente durante el directo. El indicador al pie muestra el estado. Los ajustes audiovisuales se conservan aparte en `leyenda-av`.
+- **Autonomía.** La distribución incluye el motor, las fuentes, las ilustraciones, 24 vídeos, 4.013 tomas de voz y dos canciones. La política de contenido prohíbe conexiones por script con `connect-src 'none'`. El APK carece de permiso de Internet y bloquea la carga de red. El proyecto de iOS abre la carpeta local del paquete y limita la navegación a archivos.
+- **Guardado.** [El gestor de la partida](local.js) conserva la primera de las tres ranuras de cada perfil y ubicación en `leyenda1-career`. Guarda al confirmar decisiones, al ocultar el juego y periódicamente durante el directo. El indicador al pie muestra el estado. Los ajustes audiovisuales se conservan aparte en `leyenda-av`.
 - **Recuperación.** En los guardados ordinarios se intenta conservar el estado anterior en `leyenda1-career-previous`. Si falla la lectura se intenta recuperar ese estado. Si ambos son ilegibles, se avisa y se evita sobrescribir la partida automáticamente. Si otra ventana ha cambiado la carrera o falla el almacenamiento, se muestra un aviso y se puede exportar.
 - **Copias.** En **Ajustes → Mi partida** se exporta un archivo JSON legible sin cifrar. El formato `soy-leyenda`, versión 1, contiene la campaña y excluye las preferencias. Se acepta también el estado local de las versiones 0.17 y 0.18 en JSON. Se comprueban tamaño, versión, estructura, fase, historial, móvil, llamadas y final. La importación muestra una ficha y pide confirmación antes de reemplazar la partida. Se puede importar desde la bienvenida. El informe de Legado en texto sirve para leer la historia y no restaura el progreso.
 - **Límites.** El navegador separa los datos por perfil y ubicación. Mover archivos, cambiar de aplicación, desinstalar o borrar datos puede dejar la partida inaccesible. Antes de hacerlo, exporta la carrera. La edición local no accede al progreso almacenado en otros sitios.
@@ -116,7 +187,7 @@ Las conversaciones se reproducen por turnos en español. Se ilumina la intervenc
 - **Memoria**. Al recibir una carta se recupera la voz de la respuesta original y después se escucha al remitente con su edad en la fecha de entrega. El diario conserva ambas fechas al releerlo, incluso después de la retirada.
 - **Cobertura**. Se doblan las conversaciones de los 52 capítulos y sus variantes, las decisiones confirmadas, las respuestas, las conversaciones personales y de recuperación, las cartas y los veinte epílogos. También hay intervenciones en la bienvenida, la oficina, el box y la negociación de temporada. Los textos descriptivos, los chats escritos, las noticias y los rótulos siguen siendo de lectura. El nombre personalizado se conserva en pantalla y se omite en la toma de voz.
 - **Controles**. Los diálogos automáticos empiezan activados. El nivel inicial de voces es el 90 % del volumen general. El control de música es independiente y la pista baja al 21 % de su nivel mientras se habla. El silencio general tiene prioridad. Las preferencias se guardan en este navegador. Los vídeos conservan su propio audio y las conversaciones empiezan al terminar o saltar la escena. El móvil del piloto, un cambio de pantalla o esconder la pestaña interrumpen la reproducción.
-- **Distribución**. Las 3.313 tomas MP3 se generan antes de publicar en mono a 24 kHz y 80 kb/s. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Los paquetes locales encapsulan cada toma en un archivo de JavaScript para que Web Audio aplique los filtros de voz al abrir el juego desde el disco. El directorio fuente reproduce los MP3 directamente.
+- **Distribución**. Las 4.013 tomas MP3 se generan antes de publicar en mono a 24 kHz y 80 kb/s. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Los paquetes locales encapsulan cada toma en un archivo de JavaScript para que Web Audio aplique los filtros de voz al abrir el juego desde el disco. El directorio fuente reproduce los MP3 directamente.
 - **Compatibilidad**. Se admiten las partidas anteriores sin el registro de llamadas. Se mantienen las reglas de puntuación. La elección de voz se obtiene al presentar cada escena. Los ajustes del dispositivo se guardan aparte de la carrera.
 
 La [guía de producción](ARTE.md#voces-de-la-campaña--016) recoge la generación de las tomas y las pruebas de cobertura.
@@ -131,7 +202,7 @@ Reiniciar o importar sustituye el guardado activo y descarta el respaldo anterio
 
 ### Edades y recuerdos
 
-La edad se calcula a partir de la temporada. Cambia cada cuatro rondas aunque el piloto permanezca en su categoría. Las [40 viñetas de personajes](ARTE.md#el-paso-de-los-años--014) se distribuyen en diez láminas. Los cambios se ven en el avatar, **Mi piloto**, las escenas, el móvil, el diario y los vídeos. Los planos de circuito con casco y las imágenes de objetos se comparten entre etapas.
+La edad se calcula a partir de la temporada. Cambia cada temporada aunque el piloto permanezca en su categoría. Las [40 viñetas de personajes](ARTE.md#el-paso-de-los-años--014) se distribuyen en diez láminas. Los cambios se ven en el avatar, **Mi piloto**, las escenas, el móvil, el diario y los vídeos. Los planos de circuito con casco y las imágenes de objetos se comparten entre etapas.
 
 | Temporadas | Edad del piloto | Transición | Vídeo vertical | Vídeo horizontal |
 |---|---|---|---|---|
@@ -309,7 +380,7 @@ El hilo central es la relación del piloto con quienes hicieron posible su debut
 
 ### Cómo se juega una escena
 
-1. **Previa.** Cada una de las 52 rondas tiene un diálogo escrito. Las intervenciones muestran el nombre de quien habla. La voz del jugador lleva el nombre personalizado y una marca turquesa. En caso de lesión, la conversación de recuperación tiene prioridad.
+1. **Previa.** Cada uno de los 52 hitos tiene un diálogo escrito. Las intervenciones muestran el nombre de quien habla. La voz del jugador lleva el nombre personalizado y una marca turquesa. En caso de lesión, la conversación de recuperación tiene prioridad.
 2. **Decisión.** Las tres opciones muestran el cambio neto de atributos tras aplicar límites y escala de seguidores. La reacción aparece en el cierre de la misma escena, antes de los libres. La decisión queda guardada aunque el jugador cierre la escena.
 3. **Resultado y conversación.** Después de seis resultados concretos, incluso tras caída o baja, el botón de avance abre una conversación adicional con dos respuestas. Puedes cerrar la ventana y retomarla desde Inicio. Confirmar una respuesta aplica el efecto inmediato y avanza a la ronda siguiente. Antes del capítulo siguiente se lee la contestación del interlocutor.
 4. **Carta.** Años después, al preparar la ronda indicada, se aplica una sola vez el efecto diferido. La carta muestra la frase original, el mensaje actual y el cambio neto. Si hay alta médica, la primera de las tres opciones pasa a ser una propuesta específica de ese camino. Puede aceptarse o rechazarse. Con salud inferior a 65 se mantiene la carta, pero la decisión se dedica a la recuperación.
@@ -383,13 +454,13 @@ Simulación reproducible con `node balance.js`, semillas 1 a 1.000 por estrategi
 | Gestión | 20 | 1 | 0 |
 | Adaptativa | 238 | 89 | 25 |
 
-## Reglas
+## Reglas de referencia de Historia rápida
 
-- Se juegan trece temporadas de cuatro rondas. Cada temporada representa dos años. Se empieza a los 12 y se termina a los 36. Las plazas de ascenso y los requisitos de Leyenda están en el [análisis de diseño](ANALISIS.md).
+- En Historia rápida se juegan trece temporadas de cuatro rondas. Cada temporada representa dos años. Se empieza a los 12 y se termina a los 36. Las plazas de ascenso y los requisitos de Leyenda están en el [análisis de diseño](ANALISIS.md).
 - Las habilidades permanentes son velocidad, trazada y control. Los cuatro estilos reparten la misma suma inicial. En cada pista la habilidad destacada pesa tres veces más que cada una de las otras dos.
 - El rendimiento parte de esa media ponderada. Se añade el reglaje de la ronda, el bono de moto, el efecto del estado del piloto y la confianza del equipo. Las tácticas aportan −3, +1 o +5. La variación de carrera está entre −6 y +6. La dificultad de los once rivales aumenta con la categoría y la edad.
 - Se muestran los efectos netos de las decisiones. Los indicadores están acotados entre 0 y 100 salvo dinero, seguidores y ritmo de la ronda. El apoyo familiar favorece la energía y el ánimo. La audiencia crece con la categoría y puede atraer una oferta de Vértice. Las redes sociales son simuladas.
-- La probabilidad de caída se muestra antes de salir. Depende de táctica, lluvia, energía, salud, control, escudería, inversión y rivalidad. Una caída supone cero puntos y resta 62 de salud. Con menos de 65 se activa la recuperación. Si no alcanza el umbral, se pierde la siguiente salida y se recuperan 40 de salud.
+- La probabilidad de caída se muestra antes de salir. Depende de táctica, lluvia, energía, salud, control, escudería, inversión y rivalidad. Una caída anula los puntos de domingo. La pérdida de salud depende del diagnóstico en la 0.20. Con menos de 65 se activa la recuperación. Si no alcanza el umbral, se pierde la siguiente salida y se recuperan 40 de salud.
 - Se otorgan 25, 20, 16, 13, 11, 10, 9, 8, 7, 6, 5 y 4 puntos. A igualdad se comparan las frecuencias de cada puesto desde el primero. Si persiste el empate decide el orden de inscripción.
 - Las escuderías, pilotos de la parrilla, carreras y esquemas de trazado pertenecen a la simulación. Los nombres de las categorías y los homenajes son referencias deportivas. No se representan pilotos reales. Las ilustraciones y licencias están documentadas en [Arte](ARTE.md).
 
@@ -405,7 +476,7 @@ En cada ronda se juega la previa y, si el piloto tiene el alta, cinco decisiones
 | Media carrera | Se muestran los puestos ganados o perdidos, la diferencia respecto al líder, los rivales próximos y una situación contextual. La lluvia, el desgaste, el liderazgo y la proximidad del rival pueden cambiar las opciones. Algunas permiten preparar la última vuelta. |
 | Última vuelta | Elegir entre conservar, mantener el ritmo o atacar. Forzar más de lo que permite la goma reduce el ritmo y aumenta el riesgo de caída. La posición se actualiza al cruzar la meta. |
 
-Los circuitos tienen entre 8 y 24 vueltas según la categoría. Se simulan tres tramos decisivos. La ventaja de salida se reduce en cada uno y las maniobras se acumulan en una media. El riesgo indicado en pantalla corresponde a esa maniobra. Una caída termina la carrera en el acto. El registro de puntuación, sueldos, gastos, patrocinio y duelo se resuelve una sola vez. El historial de Legado permite consultar la parrilla de salida, la estrategia y el cambio de posición por tramo. Los episodios sin alta médica se resuelven como baja.
+Los circuitos tienen entre 8 y 24 vueltas según la categoría. Se simula cada sector con tres momentos de decisión. La ventaja de salida se reduce en cada uno y las maniobras se acumulan en una media. El riesgo indicado en pantalla corresponde a esa maniobra. Una caída termina la carrera en el acto. El registro de puntuación, sueldos, gastos, patrocinio y duelo se resuelve una sola vez. El historial de Legado permite consultar la parrilla de salida, la estrategia y el cambio de posición por tramo. Los episodios sin alta médica se resuelven como baja.
 
 ### Retransmisión en carrera
 
@@ -413,7 +484,7 @@ En la campaña, la decisión de salida inicia el [directo](directo-0.4.jpg). El 
 
 Los ocho trazados son esquemáticos. Se usan tanto en la portada como en el [mapa móvil](directo-movil-0.4.jpg). Los números indican puestos. Grupo ampliado intercala un espacio adicional entre marcadores para facilitar la lectura. Escala real usa las diferencias simuladas divididas por el tiempo de vuelta de referencia. Los puntos representan a todos los participantes y se rotulan el jugador y el piloto seleccionado. La tabla muestra los segundos respecto a la cabeza, con una flecha temporal al cambiar de posición.
 
-Cada decisión fija el orden y las diferencias al terminar el tramo. El motor calcula controles intermedios por sector a partir de la semilla, el clima y el ritmo de los pilotos. Los cruces entre los tiempos interpolados determinan los adelantamientos. La crónica registra cada vuelta y los cruces aunque el jugador acelere o salte el tramo. La llamada en pantalla prioriza los duelos propios. La crónica completa se puede consultar al ver el resultado.
+En el simulador inicial cada decisión fijaba el orden y las diferencias al terminar el tramo. Desde la 0.20, los sectores determinan ese resultado. El motor calcula controles intermedios por sector a partir de la semilla, el clima y el ritmo de los pilotos. Los cruces entre los tiempos interpolados determinan los adelantamientos. La crónica registra cada vuelta y los cruces aunque el jugador acelere o salte el tramo. La llamada en pantalla prioriza los duelos propios. La crónica completa se puede consultar al ver el resultado.
 
 Una vuelta dura 7,5 segundos de pantalla a velocidad 1×. Se puede pausar, acelerar a 2× o 4× y saltar el tramo. Al ocultar la pestaña se detiene el reloj. El instante, la maniobra y los controles se guardan periódicamente y al cerrar el directo. La recarga no permite repetir una elección. En las partidas de 0.3 que quedaron a media carrera se conserva el orden y se estiman las diferencias de rivales que no se guardaban. El movimiento reducido actualiza el mapa a intervalos discretos.
 
@@ -459,7 +530,7 @@ Desde los 18 años hay una decisión personal adicional en la segunda ronda de c
 
 ## Verificación y mantenimiento
 
-Desde esta carpeta, `node --test engine.test.js narrative.test.js` comprueba la campaña, el guardado y los recursos. `node balance.js` compara cinco estrategias con las mismas mil semillas. `node tools/local.cjs destino` crea una carpeta local nueva para distribuir. La [guía](README.md) detalla cómo generar los paquetes móviles.
+Desde esta carpeta, `node --test engine.test.js narrative.test.js gloria.test.js` comprueba la campaña, el guardado y los recursos. `node balance.js` compara cinco estrategias con las mismas mil semillas. `node tools/local.cjs destino` crea una carpeta local nueva para distribuir. La [guía](README.md) detalla cómo generar los paquetes móviles.
 
 ### Historial de versiones
 
@@ -487,3 +558,4 @@ Las entradas anteriores describen la versión de su fecha. Las funciones de red 
 | 20/12/2026 | 0.17 | Personajes vivos, 18 llamadas en seis historias, notas de voz, relaciones, recuerdos, doblaje emocional y 112 retratos. | 104 pruebas del motor y servidor. Chrome con móvil emulado y escritorio, recarga, audio por edad, buzón, temporizador y transición al cerrar el móvil. |
 | 20/12/2026 | 0.18 | Campaña individual sin servicios externos. Guardado automático, recuperación y copias JSON. Paquetes de ordenador, Android e iOS. | 90 pruebas, 3.252 estados simulados de la 0.17. Chrome sin red en escritorio y móvil emulado, llamada, carrera, recarga, reinicio e importación. APK firmado y verificado sin permisos. Compilación iOS sin firma. Sin pruebas en dispositivos físicos. |
 | 20/12/2026 | 0.19 | Vidas cruzadas, ocho orígenes, evolución personal y deportiva, móvil ampliado, 20 cortos, documental, 20 finales y cinco temas. | 98 pruebas, cobertura de los 100 inicios de escena, 20 cortos y 20 finales. Chrome sin red en escritorio y móvil emulado, importación, reinicio, carrera y documental. Firma APK compatible, iOS compilado sin firma y 3.408 archivos idénticos entre paquetes. Sin pruebas en dispositivos físicos. |
+| 20/12/2026 | 0.20 | El precio de la gloria. Vida, mercado, campeonatos, sectores, casco, historias, museo, dinastías, tres ranuras y caché opcional. | 108 pruebas, 738 estados de 0.19, 2.000 campañas, Chrome sin conexión y móvil emulado, 4.115 archivos por paquete, APK firmado y compilación iOS ARM64 sin firma. |

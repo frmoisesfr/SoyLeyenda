@@ -91,7 +91,7 @@ const Mobile=(()=>{
   function topic(s,id){
     const n=number(s),r=s.history[n-1]
     if(id==='dad'&&(r?.crash||r?.skip))return 'fall'
-    if(id==='dad'&&n===1&&!s.message)return 'eve'
+    if(id==='dad'&&game.script.E.core(s,n)===1&&!s.message)return 'eve'
     if(id==='mates'&&r?.pos>0&&r.pos<=3)return 'podium'
     const key=group(id)==='team'&&r?'finish':group(id)
     return s.narrativeFrom<=n&&variations[key]&&(n+s.seed+Math.floor(n/4))%2?key+'Alt':key
@@ -109,7 +109,7 @@ const Mobile=(()=>{
     const texts=[
       intro+' Gracias a quienes estáis al otro lado de la valla. Os leo al volver a casa.',
       intro+' Esta foto es para la gente de '+game.teams[s.team][0]+' que cierra el box de madrugada.',
-      intro+(r&&n===52?' Mi último reto es encontrar a quien lleve este dorsal después de mí.':r?.skip||r?.crash?' Cuando vuelva a tener el alta, quiero pelear por la victoria.':r?.pos===1?' Que se preparen. Voy a por otra.':' Guárdame un sitio en el podio. Voy a por él.')
+      intro+(r&&n===game.script.E.total(s)?' Mi último reto es encontrar a quien lleve este dorsal después de mí.':r?.skip||r?.crash?' Cuando vuelva a tener el alta, quiero pelear por la victoria.':r?.pos===1?' Que se preparen. Voy a por otra.':' Guárdame un sitio en el podio. Voy a por él.')
     ]
     return themes.map(([label,delta],i)=>({label,delta,text:texts[i]}))
   }
@@ -153,7 +153,7 @@ const Mobile=(()=>{
     for(let n=1;n<=current;n++){
       if(n===current&&s.beat==='answer')break
       const r=s.history[n-1],prev=s.history[n-2]
-      const b=n*100,round=(n-1)%4,season=Math.ceil(n/4)
+      const b=n*100,round=(n-1)%game.script.E.rounds(s),season=Math.ceil(n/game.script.E.rounds(s))
       const id=r?.team??s.team,team='team'+id,teamName=game.teams[id][0]
       const level=r?.level??s.level,category=game.classes[level]
       const sponsor=r?r.sponsor:s.sponsor
@@ -164,7 +164,7 @@ const Mobile=(()=>{
       const msg=(step,contact,text,mine=false,delta)=>messages.push({at:b+step,contact,text,mine,delta})
       const feed=(step,author,text,art,comment,likes=8+level*108+n*3)=>social.push({at:b+step,author,text,art,comment,likes})
       const article=(step,source,title,text,art)=>news.push({at:b+step,source,title,text,art})
-      if(n===1){
+      if(game.script.E.core(s,n)===1){
         msg(1,'dad','¿Funciona esto, '+name.split(/\s+/)[0]+'? He puesto tu dorsal de fondo. Cuando estés en el box, mándame una señal.')
         msg(2,'mates','¡Ya estás en el grupo de la curva dos! Santi se ha pintado el '+tag+' en el brazo. Con rotulador permanente.')
         msg(3,team,'Bienvenido al box de '+teamName+'. Soy Berto. El caballete está listo. ¿Cómo llevas los nervios?')
@@ -178,8 +178,8 @@ const Mobile=(()=>{
             'Tras cerrar el curso en la posición '+prev.rank+' de '+game.classes[prev.level]+', el dorsal '+tag+' correrá con '+teamName+' en '+category+'. El primer examen será en '+track+'.','deal')
         }else msg(3,team,prev.crash?'Antes de preparar '+track+' queremos saber cómo llevas el hombro.':prev.skip?'Hemos dejado la moto a punto para tu regreso. ¿Cómo estás?':'Próxima cita en '+track+'. '+['','Vamos a estudiar las salidas.','Queremos comparar las presiones.','Nos queda una carrera para cerrar el año.'][round])
         if(prev.reply!==undefined){
-          const t=game.script.threads.find(t=>t.from===n-1)
-          if(t)msg(4,threadContacts[t.from],t.paths[prev.reply].answer)
+          const t=game.script.calendar(s).find(t=>t.from===n-1)
+          if(t)msg(4,threadContacts[t.original||t.from],t.paths[prev.reply].answer)
         }
         const before=s.mobile?.rounds?.[n-1]
         if(before?.reply){
@@ -199,10 +199,10 @@ const Mobile=(()=>{
           msg(5,'mates',fulfilled?'¡Dijiste podio y subiste al cajón! Ya circula la captura.':'La grada sigue hablando de tu reto. Cuando vuelvas a salir, estaremos allí.')
         }
       }
-      feed(2,'@CurvaDos',tag+' · '+track+'. '+socialCopy[round],round===3?'flag':'grid','¡Nos vemos en la valla!')
-      const t=game.script.threads.find(x=>x.to===n)
+      feed(2,'@CurvaDos',tag+' · '+track+'. '+socialCopy[round%4],round===game.script.E.rounds(s)-1?'flag':'grid','¡Nos vemos en la valla!')
+      const t=game.script.calendar(s).find(x=>x.to===n)
       const branch=t&&game.script.path(s,t)
-      if(branch&&(r||s.phase!=='life'&&s.beat!=='personal'))msg(round===1?9:6,threadContacts[t.from],branch.letter)
+      if(branch&&(r||s.phase!=='life'&&s.beat!=='personal'))msg(round===1?9:6,threadContacts[t.original||t.from],branch.letter)
       if(round===1){
         const life=s.lifeLog.find(x=>x.season===season)
         if(life&&(r||s.beat!=='personal'))msg(7,'sis',life.ended?'Me he enterado de la ruptura. ¿Quieres que pase a buscarte?':life.person?'¿Qué tal con '+life.person+'? Aquí hay una silla más si queréis venir a cenar.':'Tenemos una noche libre. ¿Nos escapamos a cenar en familia?')
@@ -211,7 +211,7 @@ const Mobile=(()=>{
         const terms=r||s
         const legacy=terms.brandAt===8||Object.values(terms.brandOffers||{}).some(o=>o.at===5)
         if(r||legacy||brand||game.brandWindow(s)||game.segments.includes(s.phase))
-          msg(legacy?4:22,'brand0',n===1?'Somos Brújula. Buscamos a alguien que termine tres carreras. En Contratos puedes revisar nuestra oferta o proponernos otras condiciones.':'Volvemos a tener presupuesto para tu dorsal. ¿Hablamos de las condiciones antes de la clasificación?')
+          msg(legacy?4:22,'brand0',game.script.E.core(s,n)===1?'Somos Brújula. Buscamos a alguien que termine tres carreras. En Contratos puedes revisar nuestra oferta o proponernos otras condiciones.':'Volvemos a tener presupuesto para tu dorsal. ¿Hablamos de las condiciones antes de la clasificación?')
         for(const [key,o] of Object.entries((r?r.brandOffers:s.brandOffers)||{})){
           msg(o.at,'brand'+key,'Me interesa el acuerdo «'+game.brandPackages[o.deal][0]+'». ¿Os encaja?',true)
           msg(o.at+1,'brand'+key,o.accepted?'He hablado con dirección. Aceptamos tu propuesta. Solo falta la firma.':'Lo siento, no nos dan margen. Sigue en pie la oferta inicial.')
@@ -221,28 +221,28 @@ const Mobile=(()=>{
         const signedAt=(r?r.brandAt:s.brandAt)||9
         msg(signedAt,'brand'+sponsor,'¡Contrato firmado con '+brand.name+'! Este año tu objetivo es '+brand.goal.toLowerCase()+'. Te escribiremos después de cada prueba.')
         feed(signedAt,'@'+brand.name.replaceAll(' ',''),'¡Bienvenido al equipo, '+tag+'! Nos vemos en '+category+'.','deal','Ese dorsal ya tiene una historia.')
-        article(signedAt,'Patrocinios',brand.name+' apuesta por '+name,'La marca acompañará al piloto de '+teamName+' durante las cuatro pruebas de esta temporada. Su objetivo deportivo es '+brand.goal.toLowerCase()+'.','deal')
+        article(signedAt,'Patrocinios',brand.name+' apuesta por '+name,'La marca acompañará al piloto de '+teamName+' durante las pruebas de esta temporada. Su objetivo deportivo es '+brand.goal.toLowerCase()+'.','deal')
       }
       if(decision&&(r||s.beat!=='reply')){
         if(r?.scene?.recovery||!r&&s.scene?.recovery)msg(20,'coach','Recuperarse también es entrenar. He marcado un hueco para hablar cuando salgas de la revisión.')
-        else if(n===1&&decision==='Aprender con papá'&&(r||s).scene?.intent){
+        else if(game.script.E.core(s,n)===1&&decision==='Aprender con papá'&&(r||s).scene?.intent){
           const memory=['los reglajes','la curva de tiza','tus notas sobre el motor','la medida de las manetas'][s.seed%4]
           msg(20,'dad','He guardado en la libreta de reglajes una foto de '+memory+'. Hoy te toca probarlo en pista.')
         }
-        else if(n===1)msg(20,decision==='Rodar con mis amigos'?'mates':'dad',decision==='Aprender con papá'?'He guardado los reglajes que anotamos. Me ha gustado trabajar contigo.':decision==='Rodar con mis amigos'?'¡Menuda tarde! Al final has clavado la frenada donde te dijimos.':'Descansa. Te aviso yo en cuanto abran la pista.')
-        else if(n===4)msg(20,'sis',decision==='Estar en primera fila'?'¡He visto cómo aplaudías desde el escenario!':decision==='Buscar la vuelta perfecta'?'Dejé tu asiento vacío hasta la última frase. Te mando el vídeo.':'Llegaste justo para el aplauso. Te he visto al fondo.')
-        else if(n===47&&decision==='Apagar el móvil y entrenar sin avisar')msg(20,'sis','Esperé hasta que cerraron las puertas. Me habría bastado un mensaje.')
-        else if(n===27)msg(20,'lia',decision==='Ser su mentor'?'He practicado tu consejo de recitar las curvas. ¿Puedo enseñártelo?':'Gracias por escucharme. Ya he conseguido salir sin mirar el guante.')
-        else if(n===2&&decision==='Reservar la tarde para casa'||decision==='Proteger mi intimidad')msg(20,'sis','Gracias por apagar las cámaras. Por fin podemos comer sin repetir la toma.')
-        else if(n===6)msg(20,'nico',decision==='Hablar antes con mi rival'?'Gracias por llamarme antes de subir nada.':decision==='Subir mi cámara a bordo'?'He visto la grabación. Mira lo que están diciendo en los comentarios.':'Cuando enciendas el móvil, tenemos que hablar.')
-        else if(n===16)msg(20,'sis',decision==='Volver a casa'?'Te mando la foto de la tarta antes de que desaparezca.':decision==='Acudir a la cena'?'He guardado el trozo de limón. Acuérdate de pedirlo al volver.':'Tu silla ha acabado con un teléfono encima. La próxima vez ven en persona.')
-        else if(n===23)msg(20,'berto',decision==='Aprovechar la atención'?'Siguen compartiendo la broma. Hoy no quiero salir en ninguna foto.':'Gracias por escucharme. Ya he podido hablar con mi hijo.')
-        else if(n===24)msg(20,'dad',decision==='Seguir la agenda de prensa'?'El domingo voy a hacer pan solo. Te guardaré un trozo.':'Me hacía falta pasar un rato contigo fuera de la pista.')
-        else if(n===36)msg(20,'nico',decision==='Brindar por los dos'?'Te paso la foto de aquella cena. Qué poco hemos cambiado.':'Conservo tu número. Si algún día te apetece hablar de la primera parrilla, llámame.')
-        else if(n===42&&branch)msg(20,'lia',decision===branch.offer[0]?'He visto que te has apuntado. El lunes quiero enseñarte lo que hemos preparado.':'Seguiremos adelante por nuestra cuenta. Te mandaré las fotos.')
-        else if(n===47)msg(20,'sis',decision==='Avisar a Inés y pedirle otra fecha'?'El sábado repetimos la obra. Gracias por avisarme.':'El estreno ha salido bien. Gracias por hacerlo posible.')
-        else if(n===49)msg(20,'sis',decision==='Anunciarlo con mi familia'?'Esta vez hemos estado todos. Gracias por contar conmigo.':'Cuando se apaguen los focos, llámame. Hay mucho de qué hablar.')
-        else if(n===52)msg(20,'dad','Hoy he encontrado la hoja de adhesivos de tu primer dorsal. Me la llevo al muro.')
+        else if(game.script.E.core(s,n)===1)msg(20,decision==='Rodar con mis amigos'?'mates':'dad',decision==='Aprender con papá'?'He guardado los reglajes que anotamos. Me ha gustado trabajar contigo.':decision==='Rodar con mis amigos'?'¡Menuda tarde! Al final has clavado la frenada donde te dijimos.':'Descansa. Te aviso yo en cuanto abran la pista.')
+        else if(game.script.E.core(s,n)===4)msg(20,'sis',decision==='Estar en primera fila'?'¡He visto cómo aplaudías desde el escenario!':decision==='Buscar la vuelta perfecta'?'Dejé tu asiento vacío hasta la última frase. Te mando el vídeo.':'Llegaste justo para el aplauso. Te he visto al fondo.')
+        else if(game.script.E.core(s,n)===47&&decision==='Apagar el móvil y entrenar sin avisar')msg(20,'sis','Esperé hasta que cerraron las puertas. Me habría bastado un mensaje.')
+        else if(game.script.E.core(s,n)===27)msg(20,'lia',decision==='Ser su mentor'?'He practicado tu consejo de recitar las curvas. ¿Puedo enseñártelo?':'Gracias por escucharme. Ya he conseguido salir sin mirar el guante.')
+        else if(game.script.E.core(s,n)===2&&decision==='Reservar la tarde para casa'||decision==='Proteger mi intimidad')msg(20,'sis','Gracias por apagar las cámaras. Por fin podemos comer sin repetir la toma.')
+        else if(game.script.E.core(s,n)===6)msg(20,'nico',decision==='Hablar antes con mi rival'?'Gracias por llamarme antes de subir nada.':decision==='Subir mi cámara a bordo'?'He visto la grabación. Mira lo que están diciendo en los comentarios.':'Cuando enciendas el móvil, tenemos que hablar.')
+        else if(game.script.E.core(s,n)===16)msg(20,'sis',decision==='Volver a casa'?'Te mando la foto de la tarta antes de que desaparezca.':decision==='Acudir a la cena'?'He guardado el trozo de limón. Acuérdate de pedirlo al volver.':'Tu silla ha acabado con un teléfono encima. La próxima vez ven en persona.')
+        else if(game.script.E.core(s,n)===23)msg(20,'berto',decision==='Aprovechar la atención'?'Siguen compartiendo la broma. Hoy no quiero salir en ninguna foto.':'Gracias por escucharme. Ya he podido hablar con mi hijo.')
+        else if(game.script.E.core(s,n)===24)msg(20,'dad',decision==='Seguir la agenda de prensa'?'El domingo voy a hacer pan solo. Te guardaré un trozo.':'Me hacía falta pasar un rato contigo fuera de la pista.')
+        else if(game.script.E.core(s,n)===36)msg(20,'nico',decision==='Brindar por los dos'?'Te paso la foto de aquella cena. Qué poco hemos cambiado.':'Conservo tu número. Si algún día te apetece hablar de la primera parrilla, llámame.')
+        else if(game.script.E.core(s,n)===42&&branch)msg(20,'lia',decision===branch.offer[0]?'He visto que te has apuntado. El lunes quiero enseñarte lo que hemos preparado.':'Seguiremos adelante por nuestra cuenta. Te mandaré las fotos.')
+        else if(game.script.E.core(s,n)===47)msg(20,'sis',decision==='Avisar a Inés y pedirle otra fecha'?'El sábado repetimos la obra. Gracias por avisarme.':'El estreno ha salido bien. Gracias por hacerlo posible.')
+        else if(game.script.E.core(s,n)===49)msg(20,'sis',decision==='Anunciarlo con mi familia'?'Esta vez hemos estado todos. Gracias por contar conmigo.':'Cuando se apaguen los focos, llámame. Hay mucho de qué hablar.')
+        else if(n===game.script.E.total(s))msg(20,'dad','Hoy he encontrado la hoja de adhesivos de tu primer dorsal. Me la llevo al muro.')
         else if(round===2)msg(20,'coach','He leído tu plan. «'+decision+'». '+['No fuerces la primera vuelta.','¿Qué tal te ha sentado?','Vamos a revisar los reglajes antes de salir.'][season%3])
         const info=publicChoices[decision]
         if(info){
@@ -270,7 +270,7 @@ const Mobile=(()=>{
           const target=game.teamGoal(id,r.deal,level)
           msg(77,team,target.goal+' · '+r.teamCount+'/'+target.need+'. '+(r.teamMet===true?'Has cumplido tu parte. La prima ya está en tu cuenta.':r.teamMet===false?'Nos quedamos cortos. Esto pesará cuando nos sentemos a negociar.':r.teamCount>=target.need?'Ya tenemos el objetivo. Cobramos al cierre.':'Repasamos los datos en el box.'))
         }
-        if(round===3){
+        if(round===game.script.E.rounds(s)-1){
           if(n===current&&s.phase==='contract'||n<current&&s.deals.some(d=>d.season===season+1&&d.objective))msg(86,team,'Han llegado las propuestas para la próxima temporada. Abre Contratos para comparar las motos antes de firmar.')
           for(const [key,o] of Object.entries(r.teamOffers||(n===current?s.offers:null)||{})){
             msg(87,'team'+key,'Os propongo «'+game.packages[o.deal][0]+'». Estoy dispuesto a asumir el objetivo extra.',true)
@@ -286,7 +286,7 @@ const Mobile=(()=>{
           const success=r.pos>0&&r.pos<=3
           article(76,'La grada',success?'Del reto en redes al podio':'El podio tendrá que esperar',name+' había anunciado sus ambiciones en redes. '+(success?'Hoy cumple la promesa en '+track+'.':story),media)
         }
-        if(round===3){
+        if(round===game.script.E.rounds(s)-1){
           article(75,'Campeonato',r.rank===1?name+' conquista '+category:'Fin de temporada en '+category,name+' cierra el campeonato en P'+r.rank+' con '+s.history.slice(0,n).filter(x=>x.season===season).reduce((a,x)=>a+x.points,0)+' puntos. '+(r.sponsorMet===true?'También cumple el objetivo de '+game.sponsors[sponsor].name+'.':''),r.rank===1?'cup':'flag')
         }
       }
@@ -308,12 +308,17 @@ const Mobile=(()=>{
         article(post.at-b+1,'Redes',headline,name+' '+copy+' «'+post.text+'»','social')
         if(post.choice===2)msg(post.at-b+1,team,'Hemos leído tu reto. La próxima vez avísanos antes de subir el listón.')
       }
+      if(r?.press){
+        feed(82,'@SalaDePrensa',name+' · «'+r.press+'»','press','Lo ha dicho delante de todo el box.')
+        article(83,'Rueda de prensa',r.press,name+' atiende a los medios en '+track+'.','press')
+      }
+      for(const x of s.tour?.news||[])if(x.n===n)article(88,'El mundo del motor',x.text,'Temporada '+season+' · '+category,'pit')
       for(const x of s.world?.news||[]){
         if(x.n===n&&!x.private&&!x.deleted)article(87,'Alrededor del box',x.who+' · '+x.text,x.who+' · '+x.text+'. '+(x.invite?'Tienes una invitación en tu círculo.':'Las noticias circulan por el paddock.'),'press')
       }
-      if(n===52&&s.phase==='end'){
+      if(n===game.script.E.total(s)&&s.phase==='end'){
         const end=game.endings(s).find(x=>x.id===s.ending)
-        article(end?99:98,'Especial',end?name+' · '+end.title:'El adiós de '+name,game.legacy(s).verdict+' tras 52 rondas. '+(end?'Su próximo proyecto será '+end.action.toLowerCase()+'.':'Termina la carrera deportiva del dorsal '+tag+'.'),end?.art||'sunset')
+        article(end?99:98,'Especial',end?name+' · '+end.title:'El adiós de '+name,game.legacy(s).verdict+' tras '+current+' rondas. '+(end?'Su próximo proyecto será '+end.action.toLowerCase()+'.':'Termina la carrera deportiva del dorsal '+tag+'.'),end?.art||'sunset')
         msg(end?99:98,'dad',end?'He leído lo que has elegido. «'+end.action+'». Aún recuerdo el día que pegamos el dorsal.':'Antes de decidir qué hacer el lunes, ven a cenar. Hay pan recién hecho.')
       }
     }

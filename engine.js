@@ -1,5 +1,7 @@
 // Motor local de la campaña.
 const Game = (() => {
+  const E=typeof module==='undefined'?Era:require('./era')
+  const sectors=typeof module==='undefined'?Sectores:require('./sectores')
   const lives=typeof module==='undefined'?Lives:require('./lives.js')
   const episodes=typeof module==='undefined'?Episodes:require('./episodes.js')
   const script=typeof module==='undefined'?Story:require('./story.js')
@@ -150,21 +152,22 @@ const Game = (() => {
       fans:125, rapport:65, speed:44, corner:44, control:44, setup:0,
       week:null,live:null,history:[], actions:[], message:'', read:0}
   }
-  const age=s=>script.ageAt(1+(s.season-1)*4)
-  const trackId=s=>(s.level<2?[0,1,2,3]:s.level===2?[6,1,2,3]:[4,5,7,0])[s.round]
+  const age=s=>E.age(s)
+  const trackId=s=>E.rounds(s)>4?(s.round+(s.season-1)*3)%8:(s.level<2?[0,1,2,3]:s.level===2?[6,1,2,3]:[4,5,7,0])[s.round]
   const track=s=>tracks[trackId(s)]
   function story(s){
+    if(E.extra(s))return E.event(s)
     const chapter=episodes.pick(s)
     if(chapter)return chapter.event
     if(s.health<65)return recovery
-    const event=events[(s.season-1)*4+s.round]
-    if(s.season===10&&s.round===3&&!s.history.some(r=>r.pos&&r.pos<=3))
+    const event=events[(E.core(s)||1)-1]
+    if(E.core(s)===40&&!s.history.some(r=>r.pos&&r.pos<=3))
       return [event[0],'Un museo pide la moto de tu debut. Tu padre la guarda en su taller.',...event.slice(2)]
-    if(s.season===13&&s.round===1&&script.intent(s.history[0])==='Aprender con papá'){
+    if(E.core(s)===50&&script.intent(s.history[0])==='Aprender con papá'){
       return [event[0],'Tu padre ha encontrado los primeros reglajes que anotasteis juntos, antes del debut en Valencia.',
         ['Repetir aquel ritual',{family:12,mood:9,setup:4}],...event.slice(3)]
     }
-    if(s.season===11&&s.round===1&&!script.echo(s)&&s.history.some(r=>r.decision==='Ser su mentor')){
+    if(E.core(s)===42&&!script.echo(s)&&s.history.some(r=>r.decision==='Ser su mentor')){
       return [event[0],'La piloto a la que ayudaste en MotoMini quiere enseñar en tu escuela.',
         ['Fundar la escuela juntos',{fans:1000,rapport:8,mood:9}],...event.slice(3)]
     }
@@ -336,7 +339,7 @@ const Game = (() => {
   }
   function promotion(s){
     const races=seasonRaces(s),pos=rank(s)
-    const pts=races.reduce((n,r)=>n+(r.points||0),0)
+    const pts=races.reduce((n,r)=>n+(r.points||0)+(r.sprint||0),0)
     const wins=races.filter(r=>r.pos===1).length
     const podiums=races.filter(r=>r.pos>0&&r.pos<=3).length
     const requirements=[
@@ -346,13 +349,15 @@ const Game = (() => {
       ['Victorias',wins,[0,0,0,0,2,0][s.level]],
       ['Duelos',races.filter(r=>r.duel?r.duel.won:r.pos>0&&r.pos<r.order.indexOf(1)+1).length,s.level===4?3:0]
     ].filter(r=>r[2]).map(([label,value,target,met])=>({label,value,target,met:met??value>=target}))
+    for(const r of requirements)if(r.label!=="Puesto"){r.target=Math.ceil(r.target*E.rounds(s)/4);r.met=r.value>=r.target}
     const passed=requirements.every(r=>r.met)
-    return {requirements,passed,pts,pos,wins,podiums,up:age(s)<36&&s.level<5&&races.length===4&&passed&&age(s)+2>=ages[s.level+1]}
+    return {requirements,passed,pts,pos,wins,podiums,up:s.season<E.seasons(s)&&s.level<5&&races.length===E.rounds(s)&&passed&&age(s)+(E.rounds(s)===4?2:1)>=ages[s.level+1]}
   }
   const qualifies=s=>promotion(s).up
-  const nextLevel=s=>s.level+Number(qualifies(s))
+  const nextLevel=s=>s.tour?.fallback==='lower'?Math.max(0,s.level-1):s.tour?.fallback==='test'?s.level:s.level+Number(qualifies(s))
   const premium=s=>(seasonRaces(s).length>0&&rank(s)<=3)||s.fans>=2000*factor(s)||s.rapport>=85
   function teamLock(s,id){
+    if(E.lock(s,id))return E.lock(s,id)
     if(id===1&&!premium(s))return 'Top 3, confianza 85 o '+(2000*factor(s)).toLocaleString('es-ES')+' seguidores.'
     if(id>=3){
       if(nextLevel(s)<3)return 'Disponible a partir de Moto3.'
@@ -380,23 +385,25 @@ const Game = (() => {
     return {...target,n,complete:n>=target.need}
   }
   function proposal(s,team,deal){
-    const chance=clamp(Math.round(12+s.prestige*.36+s.rapport*.31+(4-rank(s))*4-(team>=3?12:0)-(deal===2?6:0)),10,95)
+    const chance=clamp(Math.round(12+(s.tour?.own.includes(9)?10:0)+s.prestige*.36+s.rapport*.31+(4-rank(s))*4-(team>=3?12:0)-(deal===2?6:0)),10,95)
     const level=nextLevel(s)
     return {...terms(team,deal,level),...teamGoal(team,deal,level),chance:deal?chance:100}
   }
   function bargain(s,id,deal){
-    if(age(s)>=36||s.phase!=='contract'||!Number.isInteger(id)||!teams[id]||![1,2].includes(deal)||teamLock(s,id)||s.offers[id])throw Error('Contraoferta no disponible')
+    if(s.season>=E.seasons(s)||s.phase!=='contract'||!Number.isInteger(id)||!teams[id]||![1,2].includes(deal)||teamLock(s,id)||s.offers[id])throw Error('Contraoferta no disponible')
     const {chance}=proposal(s,id,deal)
     const accepted=roll(s,50+id)*100<chance
     s.offers[id]={deal,accepted,chance}
     if(!accepted)apply(s,{mood:-5})
   }
   function sign(s,id){
-    if(age(s)>=36||!teams[id]||teamLock(s,id))throw Error('Sin oferta')
-    const up=qualifies(s)
+    if(s.season>=E.seasons(s)||!teams[id]||teamLock(s,id))throw Error('Sin oferta')
+    const up=qualifies(s)&&!s.tour?.fallback
     const previous=rivalId(s)
     if(up)s.level++
+    if(s.tour?.fallback==='lower')s.level=Math.max(0,s.level-1)
     if(rivalId(s)!==previous)s.tension=duelRecord(s).tension??25
+    E.winter(s,id)
     s.team=id
     s.deal=s.offers[id]?.accepted?s.offers[id].deal:0
     s.season++
@@ -441,7 +448,7 @@ const Game = (() => {
     if(s.sponsor!==null){
       const target=sponsorProgress(s)
       if(!r.skip)moveCash(s,target.name,target.base*unit)
-      if(s.round===3){
+      if(s.round===E.rounds(s)-1){
         r.sponsorMet=target.complete
         if(target.complete)moveCash(s,'Objetivo · '+target.name,target.bonus*unit)
         const d=apply(s,{prestige:target.complete?6:-4})
@@ -451,7 +458,7 @@ const Game = (() => {
     const goal=teamProgress(s)
     if(goal){
       r.teamCount=goal.n
-      if(s.round===3){
+      if(s.round===E.rounds(s)-1){
         r.teamMet=goal.complete
         if(goal.complete)moveCash(s,'Objetivo · '+teams[s.team][0],goal.prize)
         const d=apply(s,goal.complete?{rapport:7,prestige:3}:{rapport:-8,prestige:-3})
@@ -495,7 +502,7 @@ const Game = (() => {
   function performance(s){
     const skill=track(s)[2]
     const bike=terms(s.team,s.deal,s.level).pace
-    const prep=s.setup+(s.upgrade===0?2:0)
+    const prep=E.setup(s)+s.setup+(s.upgrade===0?2:0)
     const duel=s.stance===2?1.5:s.stance
     const technique=(s.speed+s.corner+s.control+2*s[skill])/5
     const fitness=(s.energy-75)*.09+(s.health-95)*.14
@@ -505,10 +512,10 @@ const Game = (() => {
   }
   const points=[25,20,16,13,11,10,9,8,7,6,5,4]
   function standings(s){
-    const names=[s.name,...(s.world?s.world.grid.map(i=>s.world.drivers[i].name):rivals)], races=seasonRaces(s)
+    const names=[s.name,...(s.world?s.world.grid.map((i,j)=>E.guest(s,j)?.name||s.world.drivers[i].name):rivals)], races=seasonRaces(s)
     return names.map((name,id)=>{
       const results=races.map(r=>r.order.indexOf(id))
-      return {id,name,points:results.reduce((a,p)=>a+(points[p]||0),0),results}
+      return {id,name,points:races.reduce((sum,r)=>sum+(sectors.sprint[r.week?.sprint?.indexOf(id)]||0),0)+results.reduce((a,p)=>a+(points[p]||0),0),results}
     }).sort((a,b)=>{
       if(b.points!==a.points)return b.points-a.points
       for(let pos=0;pos<12;pos++){
@@ -543,7 +550,7 @@ const Game = (() => {
   }
   function time(s,score,pad=0){
     // Milisegundos ficticios. El mismo crono de referencia rige para los 12 pilotos.
-    return Math.round((s.level===0?52000:92000)+s.round*2740+(wet(s)?4300:0)+pad+(44-score)*107)
+    return Math.round((s.level===0?52000:92000)+(s.round%4)*2740+(wet(s)?4300:0)+pad+(44-score)*107)
   }
   function qualifying(s){
     const extra=wet(s)?8:0
@@ -564,6 +571,7 @@ const Game = (() => {
     const pos=grid.findIndex(o=>o.id===0)+1
     Object.assign(w,{qualifying:i,spoiled,grid,pos,start:pos})
     apply(s,{energy:-cost})
+    if(E.active(s))sectors.saturday(s,w,field(s),wet(s))
     w.base=performance(s)
     s.phase='race'
   }
@@ -595,9 +603,9 @@ const Game = (() => {
       [lead?'Proteger la trazada':'Asegurar los puntos',lead?'Defender la salida':'Acelerar antes',lead?'Buscar la vuelta rápida':'Jugarlo todo en la curva final']
     ][part]
     return choices.map((name,i)=>{
-      const wear=Math.max(0,[16,30,46][i]-(w.practice===1?8:0)+(wet(s)?3:0)-(i===0?event?.save||0:0))
-      const shortfall=Math.max(0,wear-w.grip)
-      const chance=risk(s,i)
+      const wear=Math.max(0,(w.forecast?([6,0,-5,1][w.tyre]+Math.round((50-s.tour.bikes[s.team][7])/8)):0)+[16,30,46][i]-(w.practice===1?8:0)+(wet(s)?3:0)-(i===0?event?.save||0:0))
+      const shortfall=Math.max(0,wear-(w.forecast&&w.log.length&&w.log.at(-1).set!==w.tyre?100:w.grip))
+      const chance=risk(s,i)+(w.forecast?Math.max(0,-E.mental(s))+s.tour.mind[1]/20:0)
       const danger=clamp(Math.round(chance*.38+shortfall*.46+(i===2?event?.danger||0:0)),1,65)
       const bonus=i===2?event?.boost||0:i===1?event?.steady||0:0
       const later=i===1?event?.later||0:0
@@ -632,6 +640,7 @@ const Game = (() => {
     entry.gaps=opponents.map(o=>Math.round((opponents[0].score-o.score)*125*(part+1)))
     entry.gap=crash?0:entry.gaps[entry.pos-1]
     const report={...w.base,day,tactic,practice:practiceBoost,grid:grid(0)*influence,score,leader:opponents[0].score}
+    if(w.forecast)return sectors.run(s,entry,report,field(s),laps(s))
     return {entry,report}
   }
   function onTrack(s,i){
@@ -667,14 +676,18 @@ const Game = (() => {
     if(week)change.energy=week.log.reduce((n,e)=>n+e.energy,0)
     const record={season:s.season,level:s.level,round:s.round,track:track(s)[0],
       team:s.team,pos,order,skip,crash,points:points[pos-1]||0,decision:s.message,change,
-      strategy:skip?'Baja médica':week.log.at(-1).name}
+      strategy:skip?(E.reserve(s)?'Piloto de pruebas':'Baja médica'):week.log.at(-1).name}
     if(s.scene)record.scene=s.scene
     if(week)record.week=week
     if(report&&pos)record.report=report
+    if(week?.sprint)record.sprint=sectors.sprint[week.sprint.indexOf(0)]||0
+    if(skip&&E.reserve(s)){record.reserve=true;s.tour.tech++;s.control=clamp(s.control+1)}
     s.history.push(record)
     settle(s,record)
     lives.classify(s,record)
     record.rank=rank(s)
+    if(E.active(s)&&s.round===E.rounds(s)-1&&record.rank===1){const top=standings(s);record.winMargin=top[0].points-top[1].points}
+    E.result(s,record)
     s.phase='result'
   }
   // La campaña intercala cierres sin gastar turnos ni realizar tiradas adicionales.
@@ -692,7 +705,7 @@ const Game = (() => {
       case 'reply':return s.phase==='practice'&&[0,1,2].includes(s.scene?.choice)
       case 'office':return s.phase==='practice'&&!s.round&&!!s.scene
       case 'personal':return s.phase==='event'&&s.round===1&&s.lifeLog.at(-1)?.season===s.season
-      case 'answer':return ['life','event'].includes(s.phase)&&script.threads.some(t=>t.from===script.number(s)-1&&script.path(s,t))
+      case 'answer':return ['life','event'].includes(s.phase)&&script.calendar(s).some(t=>t.from===script.number(s)-1&&script.path(s,t))
       case 'letter':return s.phase==='event'&&!!script.echo(s)
       default:return false
     }
@@ -722,27 +735,29 @@ const Game = (() => {
     }else if(s.phase==='event'){
       const [choice,delta]=story(s)[2+i]
       const echo=script.echo(s)
-      s.scene={choice:i,recovery:s.health<65,offer:!!echo&&s.health>=65&&i===0}
+      s.scene={...(E.extra(s)?{extra:true}:{}),choice:i,recovery:s.health<65,offer:!!echo&&s.health>=65&&i===0}
       const n=script.number(s)
       if(n<=2&&s.health>=65&&episodes.pick(s))s.scene.intent=events[n-1][2+i][0]
       s.message=choice
+      if(s.scene.extra)E.answer(s,i)
       s.effect=apply(s,delta)
+      if(E.grounded(s))s.health=Math.min(s.health,64)
       s.phase='practice'
-    }else if(s.phase==='practice'&&s.health>=65){
+    }else if(s.phase==='practice'&&s.health>=65&&!E.grounded(s)&&!E.reserve(s)){
       practiceRun(s,i)
     }else if(s.phase==='qualifying'){
       qualify(s,i)
     }else if(segments.includes(s.phase)){
       onTrack(s,i)
     }else if(s.phase==='practice'){
-      if(s.health<65&&i!==0)throw Error('Sin alta')
+      if((s.health<65||E.reserve(s))&&i!==0)throw Error('Sin alta')
       rest(s)
     }else if(s.phase==='result'){
       if(i!==0)throw Error('Acción incorrecta')
       if(script.fork(s)){
         s.phase='talk'
-      }else if(s.round===3){
-        s.phase=(age(s)>=36)?'end':'contract'
+      }else if(s.round===E.rounds(s)-1){
+        s.phase=(s.season>=E.seasons(s))?'end':'contract'
       }else{
         s.round++
         prepare(s)
@@ -752,9 +767,11 @@ const Game = (() => {
     }else throw Error('Partida terminada')
     s.actions.push(i)
     lives.learn(s,previousPhase,i)
-    if(s.phase==='event'||s.phase==='life')lives.plan(s)
+    if(s.phase==='event'||s.phase==='life'){lives.plan(s);E.plan(s)}
   }
   function prepare(s){
+    if(s.tour&&s.round===0&&s.season>1){s.mood=clamp(s.mood+5);s.health=clamp(s.health+8)}
+    if(s.tour)sectors.compact(s.history.at(-1))
     s.week=null
     apply(s,{energy:12+(s.team===0?6:0)+(s.family>=75?6:0),mood:s.family<45?-9:s.family>=75?4:0,
       health:s.health<65?0:4})
@@ -764,8 +781,9 @@ const Game = (() => {
     s.upgrade=null
     s.stance=0
     if(s.partner){
-      apply(s,{love:-3,mood:s.love>=65?5:s.love<40?-5:0,energy:s.cohabit?5:0})
+      apply(s,{love:E.rounds(s)===4?-3:-Math.round((s.round+1)*12/E.rounds(s))+Math.round(s.round*12/E.rounds(s)),mood:s.love>=65?5:s.love<40?-5:0,energy:s.cohabit?5:0})
     }
+    if(E.grounded(s))s.health=Math.min(s.health,64)
     const echo=script.echo(s)
     if(echo){
       const record=s.history[echo.thread.from-1]
@@ -776,13 +794,13 @@ const Game = (() => {
   function legacy(s){
     const wins=s.history.filter(r=>r.pos===1).length
     const podiums=s.history.filter(r=>r.pos&&r.pos<=3).length
-    const titles=s.history.filter(r=>r.round===3&&r.rank===1)
+    const titles=s.history.filter(r=>r.round===E.rounds(s)-1&&r.rank===1)
     const gp=titles.filter(r=>r.level===5).length
     const legend=gp>=2&&s.family>=60&&s.health>=65&&s.mood>=60&&s.fans>=100000
     const verdict=legend?'Leyenda':gp?'Campeón de MotoGP':s.level===5?'Piloto de élite':s.level>=3?'Mundialista':titles.length?'Campeón de cantera':'Promesa'
     return {titles,gp,wins,podiums,verdict}
   }
-  const endings=s=>script.endings(s,legacy(s)).concat(lives.endings(s,legacy(s)))
+  const endings=s=>script.endings(s,legacy(s)).concat(lives.endings(s,legacy(s)),E.endings(s))
   function seal(s,id){
     if(s.phase!=='end'||s.ending||!endings(s).some(e=>e.id===id))throw Error('Final no disponible')
     s.ending=id

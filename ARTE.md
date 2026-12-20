@@ -157,3 +157,9 @@ El catálogo de voz recorre también `Bonds.lines()`. Se añaden 138 archivos MP
 Los cinco atlas originales `assets/mundo0.png` a `assets/mundo4.png` se crearon con ImageGen. Cada uno contiene dieciséis fotografías sintéticas de ficción dispuestas en una cuadrícula de cuatro por cuatro. El índice de plano empieza en cero. Los grupos representan orígenes, vida cotidiana, circuito, prensa y legado. [La interfaz](crossroads.js) recorta la celda para cada encuadre. [Los cortos](cinematics.js) cambian de plano con luz, partículas, sonido local y subtítulos.
 
 El catálogo de voces añade 2.048 archivos a partir de las referencias ficticias anteriores. Las nuevas líneas y sus variantes se encuentran en [chapters.js](chapters.js). Se han repetido seis tomas tras revisar las duraciones. La validación automática verifica cobertura y presencia de archivos, sin sustituir una escucha humana completa de cada interpretación.
+
+## El precio de la gloria · 0.20
+
+[Garajes y vida cotidiana](assets/garajes20.png) reúne dieciséis escenas originales de ficción generadas con IA. Las doce nuevas secuencias del museo combinan estas ilustraciones y el material anterior con texto, montaje y ambiente local. La cámara del casco, las motos, las luces, los indicadores y la lluvia se dibujan en Canvas y CSS. No se utilizan imágenes de pilotos reales.
+
+Las 700 tomas adicionales se generaron en local con las referencias sintéticas del reparto de la 0.19. Mara y Berto intervienen en la retransmisión. El catálogo incluye variantes de edad del protagonista y de las voces jóvenes. Las tomas se reproducen sin síntesis ni descarga de modelos durante el juego. La edición Ligera recodifica los 24 vídeos mediante FFmpeg manteniendo orientación y duración.

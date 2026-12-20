@@ -65,8 +65,8 @@ const Timing=(()=>{
     const lapMs=w.grid[0].ms+1200
     for(let k=1;k<=count;k++){
       const t=k/count
-      let node=last
-      if(k<count){
+      let node=entry.frames?.[k-1]||last
+      if(!entry.frames&&k<count){
         const blend=part===0?Math.sqrt(t):t
         const noise=(wet?390:290)*Math.sin(Math.PI*t)
         const times=first.gaps.map((ms,id)=>{
@@ -90,7 +90,8 @@ const Timing=(()=>{
       const lap=Math.min(Math.floor(at)+1,Math.ceil(end))
       if(done&&entry.crash)frame.order=entry.order
       const pos=frame.order.indexOf(0)+1
-      return {...frame,lap,pos,done,at,grip:Math.round(w.grip+(entry.grip-w.grip)*elapsed/count)}
+      const initial=entry.set!=null&&w.log.length&&entry.set!==w.log.at(-1).set?100:w.grip
+      return {...frame,wet:nodes[i+1].wet??wet,lap,pos,done,at,grip:Math.round(initial+(entry.grip-initial)*elapsed/count)}
     }
     return {events,sample,start,end,total,lapMs,entry,wet}
   }
@@ -103,7 +104,7 @@ const Timing=(()=>{
     const add=(at,lap,text,kind='Vuelta')=>feed.push({at,lap,text,kind})
     for(let i=start;i<end;i++){
       const lap=i+1
-      const {pos,gaps,order,grip}=sample(i)
+      const {pos,gaps,order,grip,wet:currentWet}=sample(i)
       const front=order[pos-2],back=order[pos]
       const leader=who(order[0])
       const closest=order.slice(1).map((id,j)=>({id,front:order[j],p:j+2,time:gaps[id]-gaps[order[j]]})).sort((a,b)=>a.time-b.time)[0]
@@ -117,7 +118,7 @@ const Timing=(()=>{
         pos===1?'Mandas en pista. '+who(back)+' te sigue a '+diff+'.':who(front)+' está a '+diff+'. '+(reach<350?'Estás a rueda. Busca el rebufo.':'Toca recortar en las frenadas.'),
         who(order[1])+' persigue '+(order[0]?'a '+leader:'tu moto')+' a '+seconds(gaps[order[1]])+'. '+(gaps[order[1]]<300?'¡Hay pelea por la victoria!':'El grupo se estira.'),
         (order.indexOf(rival)<pos-1?'Tu rival, '+who(rival)+', te saca ':'Llevas a '+who(rival)+' por detrás, a ')+seconds(Math.abs(gaps[0]-gaps[rival]))+'.',
-        wet?'La pista sigue mojada. Queda un '+grip+' % de goma para buscar una línea con agarre.':'El muro te marca P'+pos+'. Con un '+grip+' % de neumático, '+(grip<40?'toca cuidar la salida de curva.':'todavía puedes apretar.'),
+        currentWet?'La pista sigue mojada. Queda un '+grip+' % de goma para buscar una línea con agarre.':'El muro te marca P'+pos+'. Con un '+grip+' % de neumático, '+(grip<40?'toca cuidar la salida de curva.':'todavía puedes apretar.'),
         pos>1&&Math.abs(gain)>20?(gain>0?'Le recortas ':'Cedes ')+seconds(Math.abs(gain))+' '+(gain>0?'al líder.':'respecto a la cabeza.')+' Sigues en la lucha en P'+pos+'.':
           pos===1?'Marcas el ritmo. '+who(target)+' busca tu aspiración a '+diff+'.':'La referencia es '+who(target)+'. Solo os separan '+diff+'.',
         'La pelea más ajustada está en P'+(closest.p-1)+'. '+who(closest.front)+' y '+who(closest.id)+' pasan separados por '+seconds(closest.time)+'.',
@@ -147,7 +148,8 @@ const Timing=(()=>{
       'Bandera a cuadros. Gana '+who(finish.order[0])+'. Terminas en P'+finish.pos+' a '+seconds(finish.gaps[0])+'.'):
       'El muro te marca P'+finish.pos+'. '+(end===total-1?'Queda una vuelta. Decide cómo afrontar el final.':'Llega el momento de ajustar la estrategia.')
     add(end,Math.ceil(end),text,entry.crash?'Caída':end===total?'Meta':'Decisión')
-    return feed
+    for(const [k,text] of entry.flags||[])add(k/3,1+Math.floor(k/3),text,"Dirección de carrera")
+    return feed.sort((a,b)=>a.at-b.at)
   }
   return {paths,line,build,commentary,seconds}
 })()

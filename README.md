@@ -1,14 +1,14 @@
-# Soy Leyenda · 0.19
+# Soy Leyenda · 0.20
 
-[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargas de la versión 0.19](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.19)
+[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargas de la versión 0.20](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.20)
 
 La web carga el juego desde GitHub Pages y guarda tu carrera en el navegador. Para jugar sin conexión desde el primer arranque, descarga el paquete de tu dispositivo.
 
 ## Jugar sin conexión
 
-- **Ordenador.** Descomprime `Soy-Leyenda-0.19.zip` en una carpeta estable y abre `index.html` con un navegador moderno. Conserva todos los archivos juntos. Si estás en el proyecto fuente, también puedes [abrir el juego](index.html).
-- **Android.** Copia `Soy-Leyenda-0.19.apk` al móvil e instala la aplicación. Necesitas Android 8 o posterior y un WebView actualizado. El APK tiene firma local y funciona en modo avión.
-- **iPhone y iPad.** Descomprime `Soy-Leyenda-0.19-iOS.zip` en un Mac y abre `SoyLeyenda.xcodeproj`. Sigue [las instrucciones de firma](platforms/ios/LEEME.txt) para instalarlo en un dispositivo con iOS o iPadOS 17 o posterior.
+- **Ordenador.** Descomprime `Soy-Leyenda-0.20.zip` en una carpeta estable y abre `index.html` con un navegador moderno. Conserva todos los archivos juntos. Si estás en el proyecto fuente, también puedes [abrir el juego](index.html).
+- **Android.** Copia `Soy-Leyenda-0.20.apk` al móvil e instala la aplicación. Necesitas Android 8 o posterior y un WebView actualizado. El APK tiene firma local y funciona en modo avión.
+- **iPhone y iPad.** Descomprime `Soy-Leyenda-0.20-iOS.zip` en un Mac y abre `SoyLeyenda.xcodeproj`. Sigue [las instrucciones de firma](platforms/ios/LEEME.txt) para instalarlo en un dispositivo con iOS o iPadOS 17 o posterior.
 
 ## Conservar tu historia
 
@@ -18,7 +18,21 @@ La carrera se guarda automáticamente en este dispositivo. Para continuar en el 
 2. Copia el archivo al otro dispositivo, por ejemplo por cable. Abre el juego y elige **Importar partida** en la bienvenida o en **Ajustes → Mi partida**.
 3. Revisa el piloto, la temporada y la ronda. Si ya juegas una campaña, puedes exportarla antes de confirmar la sustitución.
 
-Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación tiene una carrera activa independiente. Los datos locales de las versiones 0.17 y 0.18 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
+Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación mantiene tres ranuras independientes. Los datos locales de las versiones 0.17, 0.18 y 0.19 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
+
+## El precio de la gloria · 0.20
+
+![Pantalla principal de Soy Leyenda](inicio-0.20.jpg)
+
+**Si vienes de la 0.19**, abre el juego desde el mismo navegador y ubicación. Tu historia sigue en la primera ranura, con el calendario original y la decisión pendiente. Si cambias de aplicación, carpeta o navegador, exporta antes tu archivo JSON. Puedes empezar otra historia desde **Ajustes → Mi partida → Cambiar de partida**.
+
+- **Historia rápida** conserva 13 temporadas y 52 carreras. **Carrera profesional** ofrece 20 temporadas de 8 a 12 citas y **Simulación completa** permite 25 temporadas de 12 a 22 rondas. La duración se elige al crear la partida.
+- En **Mi vida** consulta el parte médico, la presión, el miedo y tus proyectos familiares. Abre **Mundial** para seguir a las demás generaciones y **Box** para probar componentes o reservar una plaza.
+- Elige neumáticos y sigue los parciales en el mapa o pulsa **Casco**. En MotoGP también decides cómo afrontar el Sprint. En Ajustes puedes acelerar los momentos menos disputados o resolver cada tramo al instante.
+- El **Museo** recupera los recuerdos y abre escenas según tu trayectoria. Al confirmar tu epílogo, el salón local permite empezar otra historia en ese universo o una dinastía.
+- En la web, **Ajustes → Preparar juego sin conexión** descarga los recursos de la edición actual. Espera al aviso de disponibilidad antes de desconectarte. La versión descargable para ordenador también se ofrece en edición **Ligera** con los vídeos a menor resolución.
+
+[Mi vida](vida-0.20.jpg) · [Vista del casco](casco-0.20.jpg) · [Aplicaciones](movil-0.20.jpg) · [Especificaciones completas](ESPECIFICACIONES.md)
 
 ## Vidas cruzadas · 0.19
 
@@ -96,7 +110,7 @@ Todo ocurre dentro de tu partida. Los mensajes y las publicaciones son ficticios
 
 Tras tu primera carrera, papá te explica qué tendría que vender para pagar los viajes. Lo que le respondas a los doce años cambiará una oferta que recibirás a los dieciséis. En **Legado → Diario del piloto** puedes releer lo que os dijisteis.
 
-La campaña tiene 52 capítulos con diálogos, seis conversaciones que vuelven años después y veinte epílogos posibles. Cuando te retires, revisa los caminos que has abierto y confirma tu futuro. Las carreras empezadas conservan su progreso y las decisiones que ya tomaste.
+La campaña tiene 52 capítulos con diálogos, seis conversaciones que vuelven años después y 35 epílogos posibles. Cuando te retires, revisa los caminos que has abierto y confirma tu futuro. Las carreras empezadas conservan su progreso y las decisiones que ya tomaste.
 
 [Primera conversación](promesa-0.8.jpg) · [Especificaciones del juego](ESPECIFICACIONES.md)
 
@@ -125,10 +139,12 @@ Pulsa **Continuar carrera** y completa la previa, los libres y la clasificación
 
 ## Desarrollo
 
+Ejecuta `node tools/cache.cjs` después de cambiar archivos del juego para actualizar la lista de recursos de la instalación web. Para crear la edición de vídeo ligera, usa `node tools/local.cjs ligera --ligera` con FFmpeg instalado.
+
 El juego no requiere herramientas de desarrollo para jugar en ordenador. Para recrear los paquetes desde el código se usa Node.js 24.
 
 - **Ordenador.** Ejecuta `node tools/local.cjs salida` con una carpeta de destino que todavía no exista. Comprime su contenido completo.
 - **Android.** Ejecuta `bash platforms/android/build.sh` con `ANDROID_HOME`, `JAVA_HOME`, `KEYSTORE` y `PASSFILE` definidos. Se usan el SDK 36, Build Tools 36.0.0, JDK 17 y una clave privada externa. Para actualizar una instalación conserva el mismo identificador y firma.
 - **iOS.** Genera los recursos con `node tools/local.cjs platforms/ios/Juego` antes de abrir el proyecto de Xcode. En el ZIP de entrega ya están incluidos.
 
-Ejecuta `node --test engine.test.js narrative.test.js` para comprobar el motor y las partidas. Ejecuta `node balance.js` para simular cinco estrategias. Consulta las [especificaciones](ESPECIFICACIONES.md) y la [guía de arte y licencias](ARTE.md).
+Ejecuta `node --test engine.test.js narrative.test.js gloria.test.js` para comprobar el motor y las partidas. Ejecuta `node balance.js` para simular cinco estrategias. Consulta las [especificaciones](ESPECIFICACIONES.md) y la [guía de arte y licencias](ARTE.md).

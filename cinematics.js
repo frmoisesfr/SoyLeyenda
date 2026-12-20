@@ -86,7 +86,7 @@ const Reel=((Chapters,Lives,Story,G)=>{
    function draw(){
      clearTimeout(timer);stop()
      const [title,pic,body,sound]=frames[i]
-     frame.innerHTML=Paths.photo(pic,'screen-shot')+(sound==='rain'?'<div class="rain-sheet"></div>':Atmosphere.sparks(17))
+     frame.innerHTML=(pic>=80?Gloria.atlas(pic-80,'screen-shot'):Paths.photo(pic,'screen-shot'))+(sound==='rain'?'<div class="rain-sheet"></div>':Atmosphere.sparks(17))
      caption.innerHTML=`<div class="shot-index">${doc?'Mi historia':'Vidas cruzadas'} · ${i+1} / ${frames.length}</div><h2>${html(title)}</h2><p>${html(body)}</p>`
      d.classList.toggle('still-frame',paused)
      $('prev-shot').disabled=!i
@@ -122,13 +122,13 @@ const Reel=((Chapters,Lives,Story,G)=>{
      ['El precio del viaje',injury?24:28,injury?'El golpe de '+injury.track+' cambió el viaje. Has tenido '+h.filter(r=>r.skip).length+' bajas médicas.':'Has cambiado de equipo o renovado '+s.deals.length+' veces. En el camino, '+s.lifeLog.length+' decisiones personales.','pulse'],
      ['La otra moto',37,h.length?rival.name+' ha ganado '+rival.wins+' carreras en tu parrilla. Nico y tú '+(w.drivers[2].relation>=60?'seguís hablando fuera de pista.':'tenéis cuentas pendientes.'):'Todavía no conoces el ritmo de tus rivales.','crowd'],
      ['La carrera que recuerdo',best?.pos===1?64:44,best?best.track+' · '+G.classes[best.level]+'. Acabaste en posición '+best.pos+' con esta maniobra: '+best.strategy+'.':'Aún no has terminado una carrera en pista.','engine'],
-     [c?.title||'Lo que guardas',c?.pic??75,c?'A los '+Story.ageAt(key.n)+' años, con '+c.who+'. '+answer:'Los recuerdos se escriben al cerrar las conversaciones.','quiet'],
+     [c?.title||'Lo que guardas',c?.pic??75,c?'A los '+Story.E.age(s,key.n)+' años, con '+c.who+'. '+answer:'Los recuerdos se escriben al cerrar las conversaciones.','quiet'],
      [s.phase==='end'?'La última vuelta':'Hasta hoy',77,h.length+' carreras · '+l.podiums+' podios · '+l.wins+' victorias. '+Lives.nickname(s)+'.','road'],
      [e?.title||l.verdict,79,e?e.close+' '+Story.coda(s):'Tu vida fuera del circuito también cuenta. Familia '+s.family+' · Ánimo '+s.mood+' · Equipo '+s.rapport+'.','quiet']
    ]
  }
  function bio(){show(biography(s),true)}
- return {play,bio,films,forEvent,biography}
+ return {show,play,bio,films,forEvent,biography}
 })(
   ...(typeof module==='undefined'?[Chapters,Lives,Story,Game]:[require('./chapters'),require('./lives'),require('./story'),require('./engine')])
 )

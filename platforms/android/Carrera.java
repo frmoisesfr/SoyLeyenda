@@ -63,7 +63,7 @@ public final class Carrera extends Activity {
 
     public final class Files {
         @JavascriptInterface public void guardar(String text, String name) {
-            if (text == null || text.length() > 2000000 || name == null ||
+            if (text == null || text.length() > 9000000 || name == null ||
                 !name.matches("Soy-Leyenda(-T[0-9]+-R[0-9]+[.]json|[.]txt)")) return;
             runOnUiThread(() -> {
                 if (pending != null) return;

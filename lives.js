@@ -74,6 +74,8 @@ const Lives=(()=>{
  function pace(s,i,wet){
   const w=s.world
   if(!w||w.old&&s.season<=Math.ceil((w.from-1)/4))return 0
+  const q=story.E.guest(s,i)
+  if(q)return (q.form+q.talent-100)/8+(wet&&q.style===0?2:0)+q.temper*.4
   const d=w.drivers[w.grid[i]]
   return d.skill*.45+(d.spec===0&&wet?1.8:0)+(d.relation<25?.45:0)
  }
@@ -82,6 +84,8 @@ const Lives=(()=>{
   if(!w)return
   r.field=w.grid.slice()
   w.grid.forEach((id,j)=>{
+    const guest=story.E.guest(s,j)
+    if(guest){r.field[j]=24+guest.id;return}
     const d=w.drivers[id],pos=r.order.indexOf(j+1)
     if(pos===0)d.wins++
     if(r.pos&&r.pos<pos+1)d.losses++
@@ -98,14 +102,14 @@ const Lives=(()=>{
   const w=s.world
   if(!w)return
   if(phase==='talk'){
-    const c=story.threads.find(t=>t.from===s.history.length)
+    const c=story.calendar(s).find(t=>t.from===s.history.length)
     const p=c&&w.people[c.who.split(' · ')[0]]
     if(p){p[0]=clamp(p[0]+(i===0?4:-2));p[1]=clamp(p[1]+(i===0?3:-1))}
   }
   if(phase==='event'){shift(w,4,i===0?2:-1);shift(w,6,i===1?2:0)}
   if(['race','chase','finale','qualifying'].includes(phase)){shift(w,1,i-1);shift(w,0,i===2?1:0)}
   if(phase==='result'){const r=s.history.at(-1);shift(w,7,r.crash||r.skip?3:r.pos>6?1:0)}
-  if(phase==='contract'){shift(w,0,i>1?4:-2);lineup(s)}
+  if(phase==='contract'){shift(w,0,i>1?4:-2);lineup(s);story.E.guests(s)}
  }
  function news(s){
   const w=s.world,n=number(s),t=s.season
@@ -147,7 +151,7 @@ const Lives=(()=>{
   }
  }
  function eligible(s,c){
-  const w=s.world,n=number(s),age=story.ageAt(n),last=s.history.at(-1)
+  const w=s.world,n=number(s),age=story.E.age(s),last=s.history.at(-1)
   if(c.id<8||w.log.some(l=>l.id===c.id))return false
   if(c.kind==='j')return age<=16&&(c.id!==19||!s.round)
   if(c.kind==='h')return last?.crash||last?.skip||s.health<65
@@ -165,8 +169,9 @@ const Lives=(()=>{
   const w=s.world,n=number(s)
   if(!w||n<w.from||w.last>=n)return
   w.last=n;w.now=null
-  if(n>1)news(s)
-  if(n>1&&(bonds.deck.some(c=>c.n===n)||story.echo(s)))return
+  if(n>1&&story.E.core(s))news(s)
+  if(!story.E.core(s))return
+  if(n>1&&(bonds.deck.some(c=>c.n===story.E.core(s))||story.echo(s)))return
   const due=w.log.find(l=>l.due<=n&&!l.returned)
   if(due&&(!s.history.at(-1)?.crash||n>=48)){
     w.now={n,id:due.id,echo:true};return
@@ -242,7 +247,7 @@ const Lives=(()=>{
  function endings(s,l){
   if(!s.world)return []
   const w=s.world
-  const ok=[l.gp>0&&(s.family<60||w.traits[3]<38),s.history.some(r=>r.round===3&&r.rank===2),s.family>=75,s.mood<55||s.tension>=60,
+  const ok=[l.gp>0&&(s.family<60||w.traits[3]<38),s.history.some(r=>r.round===story.E.rounds(s)-1&&r.rank===2),s.family>=75,s.mood<55||s.tension>=60,
     w.drivers[2].relation>=60&&w.log.some(x=>C.deck[x.id].who==='Nico Weber'),s.history.at(-1)?.rank===1,
     s.partner&&s.love>=60,s.fans>=5000,w.people['Inés'][0]>=75,s.history.some(r=>r.round===2&&!r.skip)&&w.traits[1]<60,s.rapport>=75]
   return C.endings.filter((e,i)=>ok[i])
@@ -278,9 +283,9 @@ const Lives=(()=>{
      !Object.values(C.cast).every(k=>vec(w.people[k],6))||
      !['grid','drivers','log','events','out','seen','news','films'].every(k=>Array.isArray(w[k]))||
      w.drivers.length!==24||w.grid.length!==11||new Set(w.grid).size!==11||!w.grid.every(i=>int(i,23))||
-     !w.drivers.every((d,i)=>d&&d.name===names[i]&&int(d.level,5)&&int(d.spec,5)&&int(d.skill,5,-5)&&int(d.team,5)&&int(d.relation)&&Array.isArray(d.history)&&d.history.every(h=>h&&int(h.t,13,1)&&typeof h.change==='string'))||
-     w.events.length>52||w.log.length>52||w.news.length>400||w.out.length>52||
-     !w.log.every(l=>record(l)&&!l.echo&&int(l.due,66,1))||!w.events.every(record)||new Set(w.events.map(l=>l.n)).size!==w.events.length||
+     !w.drivers.every((d,i)=>d&&d.name===names[i]&&int(d.level,5)&&int(d.spec,5)&&int(d.skill,5,-5)&&int(d.team,5)&&int(d.relation)&&Array.isArray(d.history)&&d.history.every(h=>h&&int(h.t,25,1)&&typeof h.change==='string'))||
+     w.events.length>52||w.log.length>52||w.news.length>900||w.out.length>550||
+     !w.log.every(l=>record(l)&&!l.echo&&int(l.due,566,1))||!w.events.every(record)||new Set(w.events.map(l=>l.n)).size!==w.events.length||
      !w.events.every(x=>w.log.some(l=>l.id===x.id&&(!x.echo||l.n<x.n)))||
      !w.out.every(x=>x&&int(x.n,n,1)&&contact(x.who)&&typeof x.line==='string')||
      !w.news.every(x=>x&&int(x.n,n,1)&&typeof x.text==='string'&&(contact(x.who)||names.includes(x.who))&&(!x.invite||contact(x.who)))||

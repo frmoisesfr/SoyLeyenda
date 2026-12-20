@@ -14,7 +14,7 @@ d8 --min-api 26 --lib "$jar" --output "$work" "$work"/classes/es/soyleyenda/pilo
 zip -q -j -0 "$work/raw.apk" "$work/classes.dex"
 zipalign -f -p 4 "$work/raw.apk" "$work/aligned.apk"
 mkdir -p ../../entregas
-out=../../entregas/Soy-Leyenda-0.19.apk
+out=../../entregas/Soy-Leyenda-0.20.apk
 apksigner sign --v4-signing-enabled false --ks "$KEYSTORE" --ks-pass "file:$PASSFILE" --out "$out" "$work/aligned.apk"
 apksigner verify --verbose "$out"
 aapt dump permissions "$out"

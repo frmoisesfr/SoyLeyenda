@@ -156,7 +156,7 @@ const Episodes=(()=>{
     return plan
   }
   function pick(s,recovering=s.health<65){
-    const n=(s.season-1)*4+s.round+1
+    const n=(typeof module==='undefined'?Era:require('./era')).core(s)
     if(!s.narrativeFrom||n<s.narrativeFrom)return null
     if(recovering)return rehab[(s.seed+n)%rehab.length]
     return schedule(s.seed)[n]||null

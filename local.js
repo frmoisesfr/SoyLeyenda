@@ -3,7 +3,52 @@
 const Partida=(()=>{
   const game=typeof module==='undefined'?Game:require('./engine.js')
   const phone=typeof module==='undefined'?Mobile:require('./mobile.js')
-  const key='leyenda1-career',backup=key+'-previous',limit=2000000
+  const E=game.script.E,limit=9000000
+  let slot=1
+  if(typeof window!=='undefined')try{slot=[2,3].includes(+localStorage.getItem('leyenda-slot'))?+localStorage.getItem('leyenda-slot'):1}catch{}
+  const slotKey=i=>'leyenda1-career'+(i===1?'':'-'+i)
+  const key=slotKey(slot),backup=key+'-previous'
+  // Compresión de diccionario para temporadas de hasta 550 grandes premios.
+  // Los JSON exportados se mantienen como texto legible.
+  function pack(raw){
+    if(raw.length<90000)return raw
+    const text=new TextEncoder().encode(raw),table=new Map(),out=[]
+    let word=text[0],code=256
+    for(let i=1;i<text.length;i++){
+      const b=text[i],k=word*256+b
+      if(table.has(k)){word=table.get(k);continue}
+      out.push(String.fromCharCode(word))
+      if(code<55000)table.set(k,code++)
+      word=b
+    }
+    return '~20'+out.join('')+String.fromCharCode(word)
+  }
+  function unpack(raw){
+    if(!raw?.startsWith('~20'))return raw
+    const table=Array.from({length:256},(_,i)=>String.fromCharCode(i))
+    let w=table[raw.charCodeAt(3)],size=1
+    const out=[w]
+    for(let i=4;i<raw.length;i++){
+      const k=raw.charCodeAt(i),entry=table[k]??(k===table.length?w+w[0]:'')
+      requireValid(!!entry&&(size+=entry.length)<limit)
+      if(table.length<55000)table.push(w+entry[0])
+      out.push(entry);w=entry
+    }
+    return new TextDecoder().decode(Uint8Array.from(out.join(''),x=>x.charCodeAt(0)))
+  }
+  function inspect(i){
+    try{
+      const data=localStorage.getItem(slotKey(i))
+      if(!data)return null
+      return decode(data)
+    }catch{return {damaged:true}}
+  }
+  function switchTo(i){
+    if(![1,2,3].includes(i)||i===slot)return
+    if(!game.needsProfile(s)&&!state.write(s))return toast(state.issue)
+    localStorage.setItem('leyenda-slot',i)
+    location.reload()
+  }
   const phases=['event','life','practice','qualifying','race','chase','finale','result','talk','contract','end']
   const int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max
   function requireValid(condition){
@@ -20,14 +65,14 @@ const Partida=(()=>{
   }
   function decode(raw){
     requireValid(typeof raw==='string'&&raw.length<=limit)
-    const file=JSON.parse(raw)
+    const file=JSON.parse(unpack(raw))
     if(file?.format)requireValid(file.format==='soy-leyenda'&&file.version===1)
     const c=file?.format?file.pilot:file
-    requireValid(c&&!c.daily&&int(c.seed,0,4294967295)&&int(c.season,1,13)&&
-      int(c.round,0,3)&&int(c.level,0,game.classes.length-1)&&int(c.team,0,game.teams.length-1)&&
+    requireValid(c&&E.valid(c)&&!c.daily&&int(c.seed,0,4294967295)&&int(c.season,1,E.seasons(c))&&
+      int(c.round,0,E.rounds(c)-1)&&int(c.level,0,game.classes.length-1)&&int(c.team,0,game.teams.length-1)&&
       int(c.number,1,99)&&typeof c.name==='string'&&c.name.trim()&&c.name.length<=24&&
-      typeof c.country==='string'&&int(c.style,0,game.styles.length-1)&&phases.includes(c.phase)&&Array.isArray(c.history)&&c.history.length<=52&&
-      Array.isArray(c.actions)&&c.actions.length<=500&&c.actions.every(x=>int(x,0,4)))
+      typeof c.country==='string'&&int(c.style,0,game.styles.length-1)&&phases.includes(c.phase)&&Array.isArray(c.history)&&c.history.length<=E.total(c)&&
+      Array.isArray(c.actions)&&c.actions.length<=E.total(c)*9+32&&c.actions.every(x=>int(x,0,4)))
     delete c.daily
     check(c)
     requireValid(game.bonds.valid(c)&&game.lives.valid(c))
@@ -40,7 +85,7 @@ const Partida=(()=>{
       ['deals','lifeLog','payments'].every(k=>Array.isArray(p[k]))&&phone.valid(p)&&game.validBeat(p))
     const n=game.script.number(p)
     requireValid(p.history.length===n-1+Number(['result','talk','contract','end'].includes(p.phase)))
-    requireValid(p.history.every((r,i)=>r&&r.season===Math.floor(i/4)+1&&r.round===i%4&&Array.isArray(r.order)&&int(r.level,0,5)))
+    requireValid(p.history.every((r,i)=>r&&r.season===Math.floor(i/E.rounds(c))+1&&r.round===i%E.rounds(c)&&Array.isArray(r.order)&&int(r.level,0,5)))
     if(p.phase==='talk')requireValid(game.script.fork(p))
     if(p.phase==='life')requireValid(game.relationship(p))
     if(p.phase==='qualifying')requireValid(p.week&&typeof p.week==='object')
@@ -75,7 +120,7 @@ const Partida=(()=>{
     function write(p,replace=false){
       if(issue&&!replace)return false
       try{
-        const data=JSON.stringify(p)
+        const data=pack(JSON.stringify(p))
         if(!replace&&io.getItem(key)!==last){
           issue='Otra ventana ha cambiado la partida. Exporta una copia antes de volver a abrir el juego.'
           return false
@@ -129,6 +174,7 @@ const Partida=(()=>{
     <small>Temporada ${p.season} · ${p.phase==='end'?'Retirada':'Ronda '+(p.round+1)}</small></div></div>`
   function panel(){
     modal('Mi partida',card(s)+'<p>'+description()+'</p>'+
+      btn("g-slots","Cambiar de partida · Ranura "+slot,"secondary full")+
       btn('export',icon('download',18)+'Exportar partida','primary full')+
       btn('import','Importar partida','secondary full')+
       '<p class="note">La copia incluye tus carreras, contratos, conversaciones y decisiones. Guarda el archivo JSON para continuar en otro dispositivo.</p>','Historia personal')
@@ -167,7 +213,7 @@ const Partida=(()=>{
     }
     input.click()
   }
-  return {load:state.load,save:p=>{const before=state.issue;state.write(p);if(!before&&state.issue)toast(state.issue)},
+  return {slot,inspect,switchTo,pack,unpack,load:state.load,save:p=>{const before=state.issue;state.write(p);if(!before&&state.issue)toast(state.issue)},
     replace:p=>{if(!state.write(p,true))throw Error(state.issue)},get issue(){return state.issue},start,description,indicator,panel,choose,download,exportGame,decode,encode,storage}
 })()
 if(typeof module!=='undefined')module.exports=Partida

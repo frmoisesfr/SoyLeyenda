@@ -1,4 +1,4 @@
-Soy Leyenda 0.19 para iPhone o iPad a partir de iOS 17
+Soy Leyenda 0.20 para iPhone o iPad a partir de iOS 17
 
 Abre SoyLeyenda.xcodeproj en Xcode con la carpeta Juego a su lado.
 Para instalar en tu iPhone o iPad selecciona el destino SoyLeyenda, abre

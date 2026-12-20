@@ -51,7 +51,7 @@ final class Carrera: UIViewController, WKNavigationDelegate, WKScriptMessageHand
         guard message.frameInfo.isMainFrame, message.frameInfo.request.url?.isFileURL == true,
               let data = message.body as? [String: String], let name = data["filename"],
               name.range(of: #"^Soy-Leyenda(-T[0-9]+-R[0-9]+[.]json|[.]txt)$"#, options: .regularExpression) != nil,
-              let text = data["text"], text.utf8.count <= 2000000 else { return }
+              let text = data["text"], text.utf8.count <= 9000000 else { return }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)

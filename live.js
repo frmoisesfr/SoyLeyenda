@@ -98,13 +98,14 @@ const Live=(()=>{
     const names=pilots(),feed=Timing.commentary(s,run,names),past=history(s.week)
     const index=G.trackId(s)
     const [track,,,weatherName,temp]=G.track(s)
+    let keyMoments=Gloria.mode()===1
     speed=state.speed
     dialog.className='broadcast'
     dialog.innerHTML=`
       <div class="cast-head">
         <span class="on-air" id="air"></span><h2 id="modal-title">${track}</h2>
         <span class="conditions">${category()} <i></i>${icon(weather(),17)} ${weatherName} · ${temp}°C</span>
-        ${audioButton()}${tool('close','x','Cerrar y guardar')}
+        <button id="helmet20"></button><span hidden id="tv20"></span>${audioButton()}${tool('close','x','Cerrar y guardar')}
       </div>
       <div class="cast-body">
         <div class="screen">
@@ -114,7 +115,7 @@ const Live=(()=>{
             <div>Al líder<strong id="delta"></strong></div>
             <div>Goma<strong id="rubber"></strong></div>
           </div>
-          <div class="track-window">${circuit(index)}
+          <div class="track-window">${circuit(index)}${choice!==undefined&&!run.start&&Atmosphere.settings.motion?'<div class="lights20" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>':""}
             <button id="scale" type="button" title="Alternar entre grupo ampliado y escala real"></button>
             <div class="map-key"><b></b> Tú · #${s.number}<span id="watch"></span></div>
           </div>
@@ -143,6 +144,7 @@ const Live=(()=>{
     dialog.scrollTop=0
     controller=new AbortController()
     const {signal}=controller
+    const headset=Gloria.visor(signal,run)
     const draw=map(run,index),rows=[...dialog.querySelectorAll('.rider')]
     let last=0,lastSave=0,lastPaint=0,story=-1,previous,displayed,done=false
     const reduce=()=>!Atmosphere.settings.motion||Atmosphere.reduce.matches
@@ -173,6 +175,7 @@ const Live=(()=>{
       if(!snap.done&&displayed&&important(displayed)&&!important(e)&&snap.at-displayed.at<.36)return
       displayed=snap.done?e:fresh.findLast(important)||e
       $('call').textContent='V'+displayed.lap+'  ·  '+displayed.kind
+      headset.talk(displayed)
       $('comment').textContent=displayed.text
       if(displayed.kind==='Adelantas'&&!state.paused&&!snap.done)Atmosphere.cue('pass')
     }
@@ -191,6 +194,7 @@ const Live=(()=>{
       $('place').textContent=pos?'P'+pos:'NC'
       $('delta').textContent=!pos?'—':pos===1?'Líder':diffTime(gaps[0])
       $('rubber').textContent=snap.grip+' %'
+      if(s.week.forecast)dialog.querySelector('.conditions').textContent=category()+' · '+(snap.wet?'Lluvia':'Seco')+' · '+s.week.forecast.heat+' °C'
       $('progress').style.width=(snap.at/run.total*100)+'%'
       const watch=state.selected
       $('watch').textContent=watch?names[watch]+' · P'+(order.indexOf(watch)+1):''
@@ -198,6 +202,7 @@ const Live=(()=>{
       snap.paused=state.paused
       snap.reduced=reduce()
       draw(snap,watch,state.real)
+      headset.draw(snap)
       for(const [id,row] of rows.entries()){
         const rank=order.indexOf(id)+1,prev=previous?.indexOf(id)+1
         row.style.setProperty('--pos',(rank||12)-1)
@@ -216,6 +221,11 @@ const Live=(()=>{
     }
     function tick(now){
       if(!dialog.open||signal.aborted||done||state.paused||document.hidden)return
+      if(keyMoments){
+        const focus=feed.some(x=>x.kind!=='Vuelta'&&x.kind!=='Adelantamiento'&&Math.abs(x.at-state.at)<.36)
+        const rate=focus||run.end-state.at<.3?1:4
+        if(rate!==state.speed){state.speed=rate;controls()}
+      }
       if(last)state.at=Math.min(run.end,state.at+Math.min(now-last,250)*state.speed/7500)
       last=now
       if(now-lastPaint>=(reduce()?650:25)||state.at===run.end){
@@ -241,6 +251,7 @@ const Live=(()=>{
       }
     },{signal})
     $('freeze').onclick=()=>{
+      Dubbing.stop()
       state.paused=!state.paused
       paint();controls();save();resume()
     }
@@ -250,6 +261,7 @@ const Live=(()=>{
       save();controls();paint()
     }
     $('speed').onclick=()=>{
+      keyMoments=false
       speed=state.speed=state.speed===4?1:state.speed*2
       controls();save()
     }

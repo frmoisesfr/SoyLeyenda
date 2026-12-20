@@ -117,13 +117,13 @@ const Dialogue=(()=>{
     const chapter=episodes.pick(s,recovering)
     if(chapter)return chapter.lines
     if(recovering)return recovery
-    const n=script.number(s)
+    const n=script.E.core(s)||1
     const base=scenes[n-1]
-    if(n===36&&s.history[5]?.reply===0)return [nico,'Cuando hicimos el pacto te di el teléfono de mi madre. Aún lo tiene apuntado en la nevera.', '¿Sigue viendo las carreras?', 'Todas. Me retiro este año y quiere que vengas a cenar.',...base.slice(4)]
-    if(n===36&&s.history[5]?.reply===1)return [nico,'Nos hemos pasado la vida contando versiones distintas de la misma curva.', 'Nunca te pregunté si te hice daño.', 'Solo en el orgullo. Me retiro este año. ¿Cenamos sin cámaras?',...base.slice(4)]
-    if(n===16&&s.history[3]?.decision==='Estar en primera fila')return [sis,'¿Recuerdas cuando aplaudiste de pie al árbol de la función?', 'Nadie más tenía tres frases y tantas ramas.', 'Esta vez somos veinte esperando para aplaudirte. ¿Vendrás?',...base.slice(4)]
-    if(n===16&&s.history[3]?.decision==='Buscar la vuelta perfecta')return [sis,'Esta vez no he reservado sitio. Aquella butaca vacía me dio una rabia…','Me sé tus tres frases de memoria. Vi la función en el autobús.', 'Pues hoy hay tarta en casa. Me gustaría verte al otro lado de la mesa.',...base.slice(4)]
-    if(n===35&&s.history[15]?.decision==='Acudir a la cena')return [sis,'Todavía tengo un trozo de tarta en el congelador.','¿La de limón? ¿De hace tantos años?','Sí. Ese día me prometiste un agosto entero contigo.',...base.slice(4)]
+    if(n===36&&s.history[script.E.key(s,6)-1]?.reply===0)return [nico,'Cuando hicimos el pacto te di el teléfono de mi madre. Aún lo tiene apuntado en la nevera.', '¿Sigue viendo las carreras?', 'Todas. Me retiro este año y quiere que vengas a cenar.',...base.slice(4)]
+    if(n===36&&s.history[script.E.key(s,6)-1]?.reply===1)return [nico,'Nos hemos pasado la vida contando versiones distintas de la misma curva.', 'Nunca te pregunté si te hice daño.', 'Solo en el orgullo. Me retiro este año. ¿Cenamos sin cámaras?',...base.slice(4)]
+    if(n===16&&s.history[script.E.key(s,4)-1]?.decision==='Estar en primera fila')return [sis,'¿Recuerdas cuando aplaudiste de pie al árbol de la función?', 'Nadie más tenía tres frases y tantas ramas.', 'Esta vez somos veinte esperando para aplaudirte. ¿Vendrás?',...base.slice(4)]
+    if(n===16&&s.history[script.E.key(s,4)-1]?.decision==='Buscar la vuelta perfecta')return [sis,'Esta vez no he reservado sitio. Aquella butaca vacía me dio una rabia…','Me sé tus tres frases de memoria. Vi la función en el autobús.', 'Pues hoy hay tarta en casa. Me gustaría verte al otro lado de la mesa.',...base.slice(4)]
+    if(n===35&&s.history[script.E.key(s,16)-1]?.decision==='Acudir a la cena')return [sis,'Todavía tengo un trozo de tarta en el congelador.','¿La de limón? ¿De hace tantos años?','Sí. Ese día me prometiste un agosto entero contigo.',...base.slice(4)]
     const letter=script.echo(s)
     if(letter){
       const {thread,route,alternatives:a}=letter
@@ -131,7 +131,7 @@ const Dialogue=(()=>{
     }
     if(n===49&&script.missedShow(s))return [sis,'¿De verdad quieres que me entere de tu retirada por la tele?', 'Inés, lo del estreno… No supe cómo decirte que no iba a ir.', 'Un mensaje habría bastado. Esta vez dime si quieres que esté contigo.',
       'Voy a ir. Y después vas a ver la obra entera, aunque tengamos que hacerla en el salón.','Lo veré cuando esté preparada.','Avísame tú cuando acabe.']
-    if(n===49&&s.history[46]?.scene?.recovery&&s.history[34]?.reply!==undefined)return [sis,'Papá te grabó la función entera desde la tercera fila.', 'Ojalá me hubieran dejado salir de la clínica.', 'Esta vez voy yo a verte. Dime cómo quieres despedirte.',
+    if(n===49&&s.history[script.E.key(s,47)-1]?.scene?.recovery&&s.history[script.E.key(s,35)-1]?.reply!==undefined)return [sis,'Papá te grabó la función entera desde la tercera fila.', 'Ojalá me hubieran dejado salir de la clínica.', 'Esta vez voy yo a verte. Dime cómo quieres despedirte.',
       'Nos vemos en primera fila.','Llevaré la cámara de entonces.','Te espero en el muro.']
     if(n===50&&s.history[0]?.scene?.intent==='Aprender con papá'){
       const memory=['','la tiza de la primera curva','el sonido del motor','las manetas que ajustamos'][s.seed%4]

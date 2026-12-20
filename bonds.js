@@ -188,7 +188,7 @@ const Bonds=(()=>{
     }
     for(const t of story.threads){
       if(t.who.split(' · ')[0]!==who)continue
-      const reply=s.history[t.from-1]?.reply,path=t.paths[reply]
+      const reply=s.history[story.E.key(s,t.from)-1]?.reply,path=t.paths[reply]
       if(!path)continue
       const style=t.from===46?'pacto':reply===0?'escuchar':t.from===6?'reto':'limite'
       entries.push({n:t.from,title:t.title,style,say:path.say,line:path.answer})
@@ -213,7 +213,7 @@ const Bonds=(()=>{
   }
   function branch(s,c){
     if(c.previous)return s.calls?.[c.previous]??2
-    const last=s.history[c.n-2]
+    const last=s.history[story.E.key(s,c.n)-2]
     const alternate=c.n===2?last?.crash:((Math.imul(s.seed,2654435761)>>>c.n)&1)
     return alternate?1:0
   }
@@ -222,8 +222,8 @@ const Bonds=(()=>{
   function pending(s){
     if(s.beat||s.phase!=='event')return
     const n=story.number(s)
-    if(s.history.length!==n-1||s.calls?.[n]!==undefined)return
-    return deck.find(c=>c.n===n)
+    if(s.history.length!==n-1||s.calls?.[story.E.core(s)]!==undefined)return
+    return deck.find(c=>c.n===story.E.core(s))
   }
   function resolve(s,n,i,changes){
     const c=pending(s)
@@ -252,8 +252,8 @@ const Bonds=(()=>{
     if(!s.calls||typeof s.calls!=='object'||Array.isArray(s.calls))return false
     const now=story.number(s)
     return Object.entries(s.calls).every(([k,i])=>[0,1,2].includes(i)&&
-      deck.some(c=>String(c.n)===k&&c.n<=now&&c.n<=s.history.length+1&&
-        (c.n<now||!(s.beat==='personal'||s.beat==='answer'||s.phase==='life'))))
+      deck.some(c=>String(c.n)===k&&story.E.key(s,c.n)<=now&&story.E.key(s,c.n)<=s.history.length+1&&
+        (story.E.key(s,c.n)<now||!(s.beat==='personal'||s.beat==='answer'||s.phase==='life'))))
   }
   return {deck,lines,people,axes,profile,pending,opening,direction,resolve,valid}
 })()

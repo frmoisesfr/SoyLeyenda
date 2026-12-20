@@ -28,9 +28,9 @@ function plan(s,tactic){
     return adaptive&&s.level>=3&&attack.danger<=8&&s.energy>38&&attack.shortfall<7?2:1
   }
   if(s.phase==='contract'&&managed){
-    const id=G.nextLevel(s)<3?2:[3,1,4,2].find(i=>!G.teamLock(s,i))
+    const id=(G.nextLevel(s)<3?[2,1,0]:[3,1,4,2,0]).find(i=>!G.teamLock(s,i))
     if(adaptive&&id===3)G.bargain(s,id,2)
-    return G.teamLock(s,id)?1:id
+    return id
   }
   return 0
 }
@@ -38,8 +38,16 @@ function simulate(tactic,count=1000){
   const summary={tactic:['Conservar','Constante','Al límite','Gestión','Adaptativa'][tactic],careers:count,
     levels:[0,0,0,0,0,0],gp:0,titles:0,legends:0,crashes:0,absences:0}
   for(let seed=1;seed<=count;seed++){
-    const s=G.create(seed)
-    while(s.phase!=='end')G.advance(s,plan(s,tactic))
+    const s=G.create(seed),E=G.script.E
+    G.lives.init(s);E.init(s)
+    while(s.phase!=='end'){
+      if(G.lives.pending(s)){G.lives.act(s,seed%2);G.lives.act(s,0);G.lives.finish(s);continue}
+      const call=G.bonds.pending(s)
+      if(call)G.respond(s,call.n,seed%2)
+      if(s.phase==='practice'&&tactic===4)E.tuning(s,6)
+      const move=plan(s,tactic)
+      G.advance(s,E.grounded(s)&&s.phase==='practice'?0:move)
+    }
     const l=G.legacy(s)
     summary.levels[s.level]++
     summary.gp+=Number(s.level===5)

@@ -6,7 +6,7 @@ const Narrator=(()=>{
   function exchange([who,a,b,c],age=G.age(s)){
     return `<div class="exchange">${speech(who,a,false,age)}${speech(s.name,b,true,age)}${c?speech(who,c,false,age):''}</div>`
   }
-  const years=Story.ageAt
+  const years=n=>Era.age(s,n)
   function letter(){
     const echo=Story.echo(s)
     if(!echo)return ''
@@ -18,9 +18,10 @@ const Narrator=(()=>{
       ${s.health<65?'<small>Con la baja médica tendrás que dejar pasar la oferta. Conservas los efectos de la carta.</small>':''}</div>`
   }
   function beatInfo(){
+    if(s.beat==='reply'&&s.scene?.extra)return {title:Era.scene(s).title,art:Era.scene(s).art,time:"Entre carreras"}
     if(s.beat==='office')return {title:s.sponsor===null?(s.season===1?'La primera oferta':'Patrocinios · Temporada '+s.season):'Acuerdo firmado',art:'deal',time:'Viernes · 09:00 · Oficina del circuito'}
     if(s.beat==='answer'){
-      const thread=Story.threads.find(t=>t.from===Story.number(s)-1)
+      const thread=Story.calendar(s).find(t=>t.from===Story.number(s)-1)
       return {title:thread.title,art:thread.art,time:'Domingo · Después de la meta',thread}
     }
     if(s.beat==='personal')return {title:'Vida personal',time:G.age(s)+' años',art:'couple'}
@@ -60,13 +61,14 @@ const Narrator=(()=>{
       content=letter()
       next='Ir a la revisión'
     }else{
-      content=speech(s.name,s.message,true)+reaction()+'<div class="effects">'+effects(s.effect)+'</div>'
+      content=(s.scene.extra?Gloria.response():speech(s.name,s.message,true)+reaction())+'<div class="effects">'+effects(s.effect)+'</div>'
       next=s.health<65?'Consultar el alta':!s.round&&!s.scene.recovery?'Llegar al circuito':'Ir al box'
     }
     modal(title,'<div class="exchange">'+content+'</div>'+btn('beat',next+icon('chevrons-right',18),s.beat==='office'&&s.sponsor===null?'secondary full':'primary full'),time,art)
   }
   function chapterText(desc){
     const n=Story.number(s)
+    if(Era.extra(s))return Gloria.story()
     const text=n===1&&s.health>=65&&!Episodes.pick(s)?`Papá escribe «${html(s.name)}» bajo el dorsal ${s.number}. Mañana debutas en Valencia. Fuera, tus amigos arrancan las motos.`:chapter(desc)
     if(s.health>=65&&Story.echo(s))return '<div class="exchange">'+letter()+'</div>'
     return `<p>${text}</p>`+exchange(Dialogue.scene(s))

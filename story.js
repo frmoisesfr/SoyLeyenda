@@ -71,6 +71,8 @@ const Story=(()=>{
   ]
   const intent=r=>r?.scene?.intent??r?.decision
   // Las fotografías y películas conservan la edad del acontecimiento al releerlo.
+  const E=typeof module==='undefined'?Era:require('./era')
+  const calendar=s=>E.rounds(s)===4?threads:threads.map(t=>({...t,original:t.from,from:E.key(s,t.from),to:E.key(s,t.to)}))
   const ageAt=chapter=>12+2*Math.floor((chapter-1)/4)
   const stage=years=>years<16?0:years<22?1:years<30?2:3
   const birthdays={16:'dieciseis',22:'veintidos',30:'treinta'}
@@ -78,15 +80,15 @@ const Story=(()=>{
     if(id!=='podio')return id
     const podium=s.history.find(r=>r.pos>0&&r.pos<=3)
     const season=podium?.season??s.season
-    return id+(stage(ageAt((season-1)*4+1))||'')
+    return id+(stage(E.age({...s,season}))||'')
   }
-  const number=s=>(s.season-1)*4+s.round+1
-  const fork=s=>threads.find(x=>x.from===number(s))
+  const number=E.now
+  const fork=s=>calendar(s).find(x=>x.from===number(s))
   const path=(s,thread)=>thread.paths[s.history[thread.from-1]?.reply]
   function echo(s){
-    const thread=threads.find(x=>x.to===number(s))
+    const thread=calendar(s).find(x=>x.to===number(s))
     const route=thread&&path(s,thread)
-    if(route)return {thread,route,alternatives:returns[thread.from][thread.paths.indexOf(route)]}
+    if(route)return {thread,route,alternatives:returns[thread.original||thread.from][thread.paths.indexOf(route)]}
   }
   // Cada respuesta lleva su propia continuación. Los costes de las dos alternativas
   // proceden de la misma ronda para conservar el equilibrio deportivo.
@@ -114,11 +116,11 @@ const Story=(()=>{
     const letter=echo(s)
     if(!letter)return event
     const {route,thread,alternatives:a}=letter
-    const costs=thread.from===35?[{family:-3,mood:-4,energy:10},{family:-14,mood:-7,setup:4,corner:1}]:[event[3][1],event[4][1]]
+    const costs=(thread.original||thread.from)===35?[{family:-3,mood:-4,energy:10},{family:-14,mood:-7,setup:4,corner:1}]:[event[3][1],event[4][1]]
     return [route.later,route.letter,route.offer,[a[0],costs[0]],[a[2],costs[1]]]
   }
   function journal(s){
-    return threads.flatMap(thread=>{
+    return calendar(s).flatMap(thread=>{
       const route=path(s,thread)
       if(!route)return []
       const waiting=number(s)===thread.to&&(s.phase==='life'||s.beat==='personal')
@@ -131,13 +133,13 @@ const Story=(()=>{
   // Las salidas se calculan con decisiones confirmadas. Nunca se presupone una
   // respuesta al abrir una partida anterior a la versión que añadió las cartas.
   function missedShow(s){
-    return s.history[46]?.decision==='Apagar el móvil y entrenar sin avisar'
+    return s.history[E.key(s,47)-1]?.decision==='Apagar el móvil y entrenar sin avisar'
   }
   function endings(s,legacy,catalogue=false){
     const did=(...choices)=>s.history.some(r=>choices.includes(r.decision))
     const pair=(from,i)=>{
       const thread=threads.find(t=>t.from===from)
-      return s.history[from-1]?.reply===i&&s.history[thread.to-1]?.scene?.offer===true
+      return s.history[E.key(s,from)-1]?.reply===i&&s.history[E.key(s,thread.to)-1]?.scene?.offer===true
     }
     const home=pair(1,0)||pair(1,1)||pair(35,0)||pair(35,1)||did('Cumplir mi palabra','Releerla con papá','Repetir aquel ritual')
     const last=s.history.at(-1),first=s.name.split(/\s+/)[0]
@@ -208,6 +210,6 @@ const Story=(()=>{
       s.family<40?'En el teléfono hay una llamada de casa. Esta vez devuelves la llamada.':'Al anochecer llega una foto de familia al grupo del taller.'
     return memory+' '+personal
   }
-  return {intent,ageAt,stage,birthdays,filmFile,threads,number,fork,path,echo,rewrite,journal,missedShow,endings,coda}
+  return {E,calendar,intent,ageAt,stage,birthdays,filmFile,threads,number,fork,path,echo,rewrite,journal,missedShow,endings,coda}
 })()
 if(typeof module!=='undefined')module.exports=Story

@@ -4,7 +4,7 @@ const Phone=(()=>{
   const sections=[['messages','Mensajes','message-circle'],['social','Redes','heart'],['news','Noticias','notebook-text'],['market','Contratos','handshake']]
   const button=(key,text,cls='',attrs='')=>`<button type="button" class="${cls}" data-phone="${key}" ${attrs}>${text}</button>`
   const badge=n=>n?`<span class="phone-count">${n}</span>`:''
-  const stamp=at=>Mobile.day(Math.floor(at/100))
+  const stamp=at=>Gloria.day(Math.floor(at/100))
   const status=()=>s.world?.now||s.beat&&s.beat!=='office'?'Termina la escena para responder.':s.phase==='end'?'La campaña ha terminado. Puedes releer tu historia.':'En pista solo puedes leer. Podrás responder después de la carrera.'
   function shortcut(){
     const total=Mobile.unread(s).all
@@ -57,7 +57,7 @@ const Phone=(()=>{
     return list.length>limit?button('more','Ver anteriores '+icon('chevron-down',16),'older'):''
   }
   function photo(key,at){
-    const years=at?Story.ageAt(Math.floor(at/100)):G.age(s)
+    const years=at?Era.age(s,Math.floor(at/100)):G.age(s)
     return `<div class="frame mobile-art" aria-hidden="true">${still(key,years)}</div>`
   }
   function social(){
@@ -87,7 +87,7 @@ const Phone=(()=>{
   }
   // Una misma mesa de negociación desde la bandeja, el paddock y las escenas.
   let selected,confirming,signedTeam,receipt
-  const teamWindow=()=>s.phase==='contract'&&G.age(s)<36
+  const teamWindow=()=>s.phase==='contract'&&s.season<Era.seasons(s)
   const brandWindow=()=>G.brandWindow(s)
   const marketOpen=()=>teamWindow()||brandWindow()
   function quote(id,deal){
@@ -96,14 +96,14 @@ const Phone=(()=>{
     const unit=G.factor(s)
     const terms=team?money(o.pay)+' por ronda · '+money(o.bonus)+' por podio · Ritmo +'+num(o.pace):
       money(o.base*unit)+' por salida · Prima '+money(o.bonus*unit)
-    const objective=team?o.goal+' · '+o.need+' de 4 · Prima '+money(o.prize):o.goal
+    const objective=team?o.goal+' · '+o.need+' de '+Era.rounds(s)+' · Prima '+money(o.prize):o.goal
     return {terms,objective,chance:o.chance}
   }
   function progress(target){
     if(!target)return ''
     return `<div class="deal-goal"><div><b>${target.goal}</b><strong>${target.n}/${target.need}</strong></div>
       <progress value="${target.n}" max="${target.need}"></progress>
-      ${target.complete?'Objetivo logrado':G.seasonRaces(s).length===4?'Objetivo incumplido':'En curso'} · Prima ${money(target.prize??target.bonus*G.factor(s))}</div>`
+      ${target.complete?'Objetivo logrado':G.seasonRaces(s).length===Era.rounds(s)?'Objetivo incumplido':'En curso'} · Prima ${money(target.prize??target.bonus*G.factor(s))}</div>`
   }
   function commitments(){
     const goal=G.teamProgress(s),brand=G.sponsorProgress(s)
@@ -162,7 +162,7 @@ const Phone=(()=>{
       <section class="deal-card deal-main"><small>${list[deal][0]} · T${s.season+Number(team)} · ${G.classes[team?G.nextLevel(s):s.level]}</small>
         <b>${o.terms}</b><strong>${o.objective}</strong>
         <p>${team?'Cumplir suma 7 de confianza y 3 de prestigio. Fallar resta 8 y 3 respectivamente.':'Cumplir suma 6 de prestigio. Fallar resta 4.'}</p>
-        ${confirming?`<p>${team?'La firma iniciará la próxima temporada con '+name+'.':'Esta temporada correrás en exclusiva con '+name+'.'} No podrás cambiar el contrato.</p>
+        ${team&&s.tour?.bound>s.season&&id!==s.team?'<p>Rescisión por cambiar de equipo · '+money(Math.min(s.cash,s.tour.fee))+'</p>':''}${confirming?`<p>${team?'La firma iniciará la próxima temporada con '+name+'.':'Esta temporada correrás en exclusiva con '+name+'.'} No podrás cambiar el contrato.</p>
           ${button('sign','Confirmar firma '+icon('check',16),'primary full')}${button('cancel','Volver a negociar','older')}`:
           button('review','Revisar y firmar '+icon('chevron-right',17),'primary full')}
       </section>
@@ -207,8 +207,8 @@ const Phone=(()=>{
     const u=Mobile.unread(s,items)
     const label=tab==='circle'?'Mi círculo':tab==='voices'?'Personas y voces':chat?Mobile.people[chat][0]:sections.find(x=>x[0]===tab)[1]
     const inside=tab==='circle'?Paths.inbox():tab==='voices'?Calls.inbox(button):chat?messages():tab==='messages'?inbox(u):tab==='social'?social():tab==='market'?market():news()
-    device.innerHTML=`<div class="phone-status"><span>${Mobile.day(Story.number(s))}</span><i></i>
-      <span>${icon('zap',13)} ${s.energy}%</span></div>
+    device.innerHTML=`<div class="phone-status"><span>${Gloria.day(Story.number(s))}</span><i></i>
+      <button data-do="g-apps" type="button">Aplicaciones ↗</button><span>${icon('zap',13)} ${s.energy}%</span></div>
       <div class="phone-top">${chat?button('back',icon('arrow-left'),'phone-circle','aria-label="Conversaciones"')+portrait(chat):''}
         <div><small>${chat?Mobile.people[chat][1]:'Móvil · #'+s.number}</small><h2 id="phone-title">${html(label)}</h2></div>
         ${button('close',icon('x'),'phone-circle','aria-label="Cerrar móvil"')}</div>

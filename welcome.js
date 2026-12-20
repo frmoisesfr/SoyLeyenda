@@ -167,7 +167,7 @@ const Prologue=(()=>{
           <div class="riding-styles">${G.styles.map(([label],i)=>`<label><input type="radio" name="style" value="${i}" ${i?'':'checked'}><span>${label}</span></label>`).join('')}</div>
           <div id="style-preview" aria-live="polite"></div>
         </fieldset>
-        <button type="submit" class="primary full">Empezar mi historia ${icon('arrow-right',19)}</button>
+        ${Gloria.begin()}<button type="submit" class="primary full">Empezar mi historia ${icon('arrow-right',19)}</button>
         <div class="debut-links"><button type="button" id="replay-film">Ver introducción</button>
           <button type="button" data-do="import">Importar partida</button></div>
       </form></section>`
@@ -180,6 +180,7 @@ const Prologue=(()=>{
       $('style-preview').innerHTML=`<p>${styles[style]}</p><div>${G.styles[style][1].map((v,i)=>`<span>${G.labels[G.stats[i]]} <b>${v}</b></span>`).join('')}</div>`
     }
     form.oninput=preview
+    Gloria.listen(form)
     Paths.listen(form)
     preview()
     form.onsubmit=e=>{
@@ -188,6 +189,7 @@ const Prologue=(()=>{
       applyProfile(s,form)
       s.introduced=true
       Paths.begin(form)
+      Gloria.start(form)
       save()
       navigate('home')
       Atmosphere.cue('tap')

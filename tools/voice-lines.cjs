@@ -96,6 +96,14 @@ function catalogue(){
     }
     for(const [person,line] of ch.extras?.(years)||[])record(person,line)
   }
+  const m=require('../motivos.js')
+  for(years of [12,16,24]){
+    for(const [who,title,...lines] of m.arcs)for(const text of lines)record(who,text)
+    for(const line of [...m.answers.flat(),...m.lines.flat()])record('Yo',line)
+  }
+  for(const [who,line] of m.radio)record(who,line)
+  for(const line of m.last)record('Yo',line)
+  record('Papá','¿Y ahora qué vas a hacer con todo ese tiempo?')
   return [...takes.values()]
 }
 if(require.main===module)console.log(JSON.stringify(catalogue()))
