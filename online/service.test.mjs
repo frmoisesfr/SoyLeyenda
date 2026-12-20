@@ -333,3 +333,18 @@ test('La versión del doblaje evita audios antiguos sin propagar datos de la URL
   assert.equal((await read(path+'?v=16&other=value')).headers.get('location'),'https://frmoisesfr.github.io/SoyLeyenda'+path+'?v=16')
   assert.equal((await read('/replies.js')).status,200)
 })
+
+test('Las llamadas se guardan en privado y la nube rechaza respuestas imposibles',async()=>{
+  const send=sandbox(),data=pilot('Curva_17'),c=data.progress.career
+  while(!Game.bonds.pending(c))Game.advance(c,0)
+  const {version}=await send('calls','register',data)
+  Game.respond(c,2,2)
+  for(const calls of [null,[],{2:3},{2:'0'},{1:1},{4:0},{'02':0},{2:{text:'otra voz'}}]){
+    const invalid=structuredClone(data)
+    invalid.progress.career.calls=calls
+    assert.equal((await send('calls','save',{...invalid,version})).status,400)
+  }
+  assert.equal((await send('calls','save',{...data,version})).status,200)
+  assert.deepEqual((await send('calls','me')).progress.career.calls,{2:2})
+  assert(!JSON.stringify(await send(null,'board')).includes('calls'))
+})

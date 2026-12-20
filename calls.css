@@ -1,0 +1,59 @@
+/* Retratos y llamadas */
+.actor-face{display:block;width:52px;aspect-ratio:1;flex:none;border-radius:14px;overflow:hidden;background:var(--sheet) 0 var(--row)/400% 400%;box-shadow:0 0 0 1px #ffede12e,0 4px 10px #0004}
+.actor-face:after{content:'';display:block;width:100%;height:100%;background:var(--sheet) var(--look) var(--row)/400% 400%;opacity:0;transition:opacity .24s}
+.speech:has(.actor-face){padding-left:76px;min-height:72px;display:flex;flex-direction:column;justify-content:center}
+.speech .actor-face{position:absolute;left:11px;top:50%;transform:translateY(-50%);filter:saturate(.72);transition:filter .25s,scale .25s}
+.mine .actor-face{transform:translateY(-50%) scaleX(-1)}
+.speech:has(.speaking) .actor-face{filter:none;scale:1.06;box-shadow:0 0 0 2px #ffa06e}
+.mine:has(.speaking) .actor-face{box-shadow:0 0 0 2px #74e6ce}
+.speech:has(.speaking) .actor-face:after{opacity:1}
+#dialog:has(.incoming),#dialog:has(.handset){background:radial-gradient(ellipse at 50% 20%,#443026,transparent 58%),linear-gradient(160deg,#19202d,#0c1019);width:min(94%,510px)}
+#dialog:has(.incoming) h2,.incoming{text-align:center}
+.pulse{margin:28px auto;position:relative;width:fit-content}
+.pulse .actor-face{width:clamp(100px,24dvh,176px);border-radius:50%;box-shadow:0 0 0 2px #ff914c,0 0 0 11px #ff853224}
+.pulse:before{content:'';position:absolute;inset:-1px;border-radius:50%;border:2px solid #ffb070;animation:ring-call 1.8s infinite}
+@keyframes ring-call{to{transform:scale(1.34);opacity:0}}
+.incoming label{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px}
+.incoming input{width:20px;height:20px;accent-color:#fc8137}
+.call-keys{display:flex;gap:12px;margin-top:16px}
+.call-keys button{flex:1;padding-inline:8px;min-height:50px}
+.call-keys .primary{background:#80efd1;color:#101a22}
+.caller,.dossier summary{display:flex;align-items:center;gap:14px}
+.caller{margin-block:14px 8px}
+.caller div,.dossier summary>span:nth-child(2){flex:1}
+.caller small,.dossier small,.to-voices small{display:block;font-size:12px;margin-top:4px;color:#c5cfdd}
+.handset .choice{justify-content:space-between;text-align:left;line-height:1.42}
+#time-left{float:right;font-variant-numeric:tabular-nums}
+.bond-receipt{padding:14px 0;margin-top:16px;font-size:13px;color:#d9e3ed;border-top:1px solid #ffffff20;line-height:1.6}
+.bond-receipt strong{color:#8ce5cc;display:block;font-size:16px}
+#mobile .to-voices{color:#ffa464;background:linear-gradient(105deg,#ff72311e,transparent)}
+#mobile .back-voices{color:#ff985b;padding:12px 20px;min-height:44px}
+#mobile .voice-help,.dossier p{font-size:13px;color:#bac4d1;line-height:1.5;margin:0 0 12px}
+#mobile .voice-help{padding-inline:20px}
+.dossier{border-top:1px solid #ffffff14}
+.dossier summary{padding:14px 18px;cursor:pointer;list-style:none}
+.dossier summary::-webkit-details-marker{display:none}
+.dossier[open] summary{background:#ffffff08}
+.dossier[open] summary svg{transform:rotate(90deg)}
+.bond-body{padding:14px 18px}
+.bond-axis{display:grid;grid-template-columns:104px 1fr 24px;align-items:center;gap:10px;font-size:13px;line-height:1.9}
+.bond-axis meter{width:100%;height:14px}
+.bond-axis meter::-webkit-meter-bar{background:#343e4c;border:none}
+.bond-axis meter::-webkit-meter-optimum-value{background:#6be0c1}
+.bond-axis:nth-child(n+5) meter::-webkit-meter-optimum-value{background:#ff9358}
+.bond-axis b{text-align:right}
+.recollection{border-top:1px solid #ffffff14;margin-top:18px;padding-top:12px}
+.recollection h4{margin:4px 0 12px;font-size:18px}
+.recollection .speech{margin:4px 0;padding-left:9px;font-size:13px}
+@media(max-width:540px){
+  .speech:has(.actor-face){padding-left:54px;padding-right:48px;min-height:62px}
+  .speech .actor-face{width:38px;left:7px;border-radius:10px}
+  .speech.mine{margin-left:3%}
+  .speech .listen{right:3px}
+  .handset .speech.mine{margin-left:0}
+}
+.still-mode .pulse:before{animation:none}
+.still-mode .actor-face,.still-mode .actor-face:after{transition:none}
+.recollection .speech:has(.actor-face){padding:9px 49px 9px 54px}
+.recollection .speech .actor-face{width:38px;left:7px;border-radius:10px}
+.recollection .speech .listen{right:3px}

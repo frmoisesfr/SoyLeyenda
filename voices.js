@@ -30,7 +30,21 @@ const Cast=(()=>{
     if(/[!?]$/.test(text))return text.length<30?170:220
     return text.length>68?325:245
   }
-  return {key,delivery,spoken,pause}
+  // Una acotación explícita de la escena tiene prioridad sobre la lectura del texto.
+  const moods={
+    calma:[1,0,0,0,0],alegría:[1.026,-.4,1.3,-35,1],
+    preocupación:[.985,1,-1,90,2],enfado:[1.017,-.5,1.6,45,3],
+    decepción:[.969,1.5,-1.7,150,2],nervios:[1.032,-1,.6,-45,2]
+  }
+  function emotion(text){
+    if(/¡qué susto|miedo|te duele|trist|caída|médic|dormir tranquilo|salud|pasillo|ayuda|cuidado|hospital|¿dónde estás/i.test(text))return 'preocupación'
+    if(/me has dejado|esperaba|olvida|perdón|no llego|grabaciones|no tenía fuerzas|lo siento|no podía más|supongo|ya…|tres días/i.test(text))return 'decepción'
+    if(/¡podías|se acabó|no me sirve|insult|manías|detesto|borra mi|enfad|no quiero|mandaste/i.test(text))return 'enfado'
+    if(/¿y si|tiembla|me cuesta|nervi|nudo|bloque|a tiempo|prisa|me atrevo/i.test(text))return 'nervios'
+    if(/¡|gracias|feliz|me gusta|sonríe|me alegro|celebr|nos reímos|mejor día/i.test(text))return 'alegría'
+    return 'calma'
+  }
+  return {key,delivery,spoken,pause,moods,emotion}
 })()
 if(typeof module!=='undefined')module.exports=Cast
 
@@ -38,10 +52,10 @@ if(typeof module!=='undefined')module.exports=Cast
 const Dubbing=typeof document==='undefined'?null:(()=>{
   const av=Atmosphere.settings
   let current=null
-  function mark(person,line,years,caption=line){
+  function mark(person,line,years,caption=line,mood=Cast.emotion(Cast.spoken(person,line))){
     const who=person.split(' · ')[0]
     const label='Escuchar '+(who==='Yo'?'mi voz':'a '+who)
-    return `<span class="take" data-actor="${html(who)}" data-years="${years}" data-line="${html(line)}"><button type="button" class="listen" aria-label="${html(label)}" title="${html(label)}" aria-pressed="false">${icon('audio',17)}</button>${html(Cast.spoken(who,caption))}</span>`
+    return `<span class="take" data-mood="${mood}" data-actor="${html(who)}" data-years="${years}" data-line="${html(line)}"><button type="button" class="listen" aria-label="${html(label)}" title="${html(label)}" aria-pressed="false">${icon('audio',17)}</button>${html(Cast.spoken(who,caption))}</span>`
   }
   function stop(){
     if(!current)return
@@ -58,19 +72,22 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
   }
   const enabled=()=>!Atmosphere.silent()&&av.voices>0
   function available(root){
-    return enabled()&&root.isConnected&&!document.hidden&&!$('film')&&!$('mobile')&&
+    return enabled()&&root.isConnected&&!document.hidden&&!$('film')&&(!$('mobile')?.open||root.closest('#mobile'))&&
       (root.tagName!=='DIALOG'||root.open)
   }
   async function load(el,run){
     const {actor,line,years}=el.dataset
     const {file:path}=Cast.key(actor,line,Number(years))
     const file=location.protocol==='file:'?path:path+'?v=16'
-    const {rate,warmth}=Cast.delivery(actor,Number(years))
+    const base=Cast.delivery(actor,Number(years))
+    const [tempo,bass,presence]=Cast.moods[el.dataset.mood]
+    const rate=base.rate*tempo,warmth=base.warmth+bass
+    const remote=actor!=='Yo'&&!!el.closest('.handset')
     if(!run.ctx||location.protocol==='file:')return {file,rate}
     const res=await fetch(file,{signal:run.controller.signal})
     if(!res.ok)throw Error('Toma no disponible')
     const data=await res.arrayBuffer()
-    return {buffer:await run.ctx.decodeAudioData(data),rate,warmth}
+    return {buffer:await run.ctx.decodeAudioData(data),rate,warmth,presence,remote}
   }
   function play(run,take,done){
     const {ctx,bus}=run
@@ -93,7 +110,20 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
     tone.frequency.value=310
     tone.gain.value=take.warmth
     gain.gain.value=av.voices/100
-    source.connect(tone).connect(gain).connect(bus)
+    const colour=ctx.createBiquadFilter()
+    colour.type='peaking'
+    colour.frequency.value=2450
+    colour.gain.value=take.presence
+    let out=source.connect(tone).connect(colour)
+    if(take.remote){
+      const high=ctx.createBiquadFilter(),low=ctx.createBiquadFilter()
+      high.type='highpass'
+      high.frequency.value=235
+      low.type='lowpass'
+      low.frequency.value=4800
+      out=out.connect(high).connect(low)
+    }
+    out.connect(gain).connect(bus)
     run.halt=()=>{source.onended=null;source.stop();gain.disconnect()}
     source.onended=()=>done(false)
     source.start()
@@ -115,7 +145,7 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
       const take=await pending
       clearTimeout(timeout)
       if(current!==run)return
-      if(!available(root)||!el.isConnected)return stop()
+      if(!available(root)||!el.isConnected||el.closest('details:not([open])'))return stop()
       let finished=false,upcoming
       function done(error){
         if(finished||current!==run)return
@@ -125,7 +155,7 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
         if(error){
           stop()
           el.querySelector('.listen').title='No se pudo reproducir. Pulsa para reintentar'
-        }else if(upcoming)setTimeout(()=>next(i+1,upcoming),Cast.pause(el.dataset.actor,el.dataset.line))
+        }else if(upcoming)setTimeout(()=>next(i+1,upcoming),Cast.pause(el.dataset.actor,el.dataset.line)+Cast.moods[el.dataset.mood][3])
         else stop()
       }
       if(!take)return done(true)
@@ -144,8 +174,15 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
     // Se puede abrir una película en el mismo turno que el capítulo.
     queueMicrotask(()=>{if(available(root))start(root)})
   }
+  function portraits(root){
+    for(const take of root.querySelectorAll('.speech .take')){
+      const {actor,years,mood}=take.dataset
+      take.closest('.speech').insertAdjacentHTML('afterbegin',Calls.face(actor,+years,mood))
+    }
+  }
   function scene(root){
     stop()
+    portraits(root)
     const first=root.querySelector('.exchange .take')
     if(first){
       const controls=document.createElement('div')
@@ -168,12 +205,12 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
       setTimeout(()=>note.remove(),3000)
       return
     }
-    const root=button.closest('dialog,details,form')
+    const root=button.closest('#mobile')||button.closest('dialog,details,form')
     if(root)start(root,button.closest('.take'))
   })
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   window.addEventListener('pagehide',stop)
   document.addEventListener('close',e=>{if(!e.target.open&&current?.root===e.target)stop()},true)
-  document.addEventListener('toggle',e=>{if(!e.target.open&&current?.root===e.target)stop()},true)
-  return {mark,scene,stop,auto}
+  document.addEventListener('toggle',e=>{if(!e.target.open&&(current?.root===e.target||e.target.matches('.dossier')&&e.target.querySelector('.speaking')))stop()},true)
+  return {mark,scene,stop,auto,portraits}
 })()

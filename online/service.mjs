@@ -44,7 +44,7 @@ function validateSave(value,game){
       if(record.reply!==undefined&&(![0,1].includes(record.reply)||!game.script.threads.some(t=>t.from===i+1)))fail(400,'save')
     }
     if(c.ending!==undefined&&(c.phase!=='end'||!game.endings(c).some(e=>e.id===c.ending)))fail(400,'save')
-    if(!game.validBeat(c)||!Mobile.valid(c)||!validContracts(c,game))fail(400,'save')
+    if(!game.bonds.valid(c)||!game.validBeat(c)||!Mobile.valid(c)||!validContracts(c,game))fail(400,'save')
     game.story(c)
     game.standings(c)
     game.promotion(c)

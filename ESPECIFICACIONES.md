@@ -1,4 +1,4 @@
-# Soy Leyenda · 0.16
+# Soy Leyenda · 0.17
 
 Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
 
@@ -10,7 +10,29 @@ El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgp
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
 
-### Doblaje de personajes · Versión 0.16
+### Personajes vivos · Versión 0.17
+
+El primer teléfono suena tras la primera carrera, una vez cerrada la conversación de la llave de latón. En **Mi móvil → Mensajes → Personas y voces** se puede volver a escuchar lo que ocurrió y consultar cómo está la relación. [Ver llamada](llamada-0.17.jpg) · [Ver recuerdos](recuerdos-0.17.jpg)
+
+| Interlocutor | Qué valora | Capítulos de llamada | Hilo conductor |
+| --- | --- | --- | --- |
+| Papá | Cuidar a la familia | 2, 17 y 36 | La espera junto al teléfono |
+| Inés | Que la escuches | 4, 20 y 39 | Una grabadora y su propio programa de radio |
+| Cruz | Cumplir lo acordado | 6, 23 y 42 | La libreta roja y el miedo en la curva tres |
+| Nico Weber | Competir de igual a igual | 8, 26 y 45 | Dos monedas y una moto azul |
+| Berto | Que escuches a los mecánicos | 11, 29 y 48 | Un ruido en el taller y los relevos |
+| Marta | Defender lo pactado | 14, 32 y 51 | Poner precio al tiempo libre |
+
+1. **Memoria.** Cada personaje recupera la respuesta que recibió en su llamada anterior. También se recuerdan las decisiones de las conversaciones de los capítulos 1, 6, 18, 35 y 46. La ficha conserva la fecha, la edad del piloto y las réplicas originales. Una partida antigua empieza a recibir llamadas desde el capítulo disponible y usa un texto alternativo cuando falta el antecedente.
+2. **Personalidad y vínculos.** Amistad, confianza, respeto, rivalidad y resentimiento se calculan entre 0 y 100 a partir de los recuerdos. Una respuesta afín al personaje suma cuatro puntos extra de amistad y seis de confianza y reduce el resentimiento en cinco. La confianza previa de al menos 70 refuerza el ánimo en dos puntos ante respuestas favorables. Con 12 o más de resentimiento, marcar distancias o cortar la conversación resta tres puntos más de ánimo. Según el contacto cambian familia, equipo o tensión. La pantalla de cierre muestra los efectos reales tras aplicar los límites.
+3. **Doblaje emocional.** Las 138 tomas nuevas usan las voces sintéticas del reparto. Las aperturas y reacciones de cada llamada tienen indicaciones de interpretación. Las demás intervenciones reciben una intención a partir del texto. El reproductor combina edad, ritmo, pausas, graves y presencia para transmitir calma, alegría, preocupación, enfado, decepción o nervios. El filtro telefónico se aplica al interlocutor remoto con Web Audio.
+4. **Diálogo ilustrado.** Los 20 personajes tienen retrato. Las 28 variantes de personaje y edad disponen de cuatro expresiones cada una. La mirada, el marco y el foco visual acompañan a quien habla. El modo de movimiento reducido desactiva las transiciones y el pulso del teléfono.
+5. **Acontecimientos.** Se intercalan 18 escenas en los 52 capítulos. La primera llamada de papá depende de si hubo caída. La semilla de la campaña varía las demás aperturas iniciales. Las siguientes utilizan la respuesta anterior o la ausencia de respuesta. Las llamadas esperan a que termine el cierre de la escena y se presentan antes de la decisión del capítulo. No consumen una ronda ni cambian el reto diario.
+6. **Llamadas y buzón.** Contestar abre dos respuestas. Pasar al buzón guarda una nota de voz. Cerrar la ventana sin decidir deja la llamada pendiente. En los capítulos 11, 29 y 32 se puede activar un límite de 20 segundos antes de contestar. La cuenta se pausa durante el doblaje, con la pestaña oculta o al abrir una película o el móvil. Al agotarse el tiempo, se guarda la nota.
+
+El progreso privado añade el campo opcional `calls`. Las claves son los capítulos y los valores son 0 o 1 para las respuestas y 2 para el buzón. El motor impide resolver dos veces una llamada. La API de la 0.17 comprueba el capítulo y los valores al guardar. No se envían recuerdos al marcador y no cambia el esquema de base de datos. Una nueva campaña empieza sin recuerdos.
+
+### Doblaje de personajes
 
 [Escuchar la primera y la última previa del piloto con papá](doblaje-0.16.mp3) · [Misma escena en 0.15](doblaje-0.15.mp3)
 
@@ -23,8 +45,8 @@ Las conversaciones se reproducen por turnos en español. Se ilumina la intervenc
 - **Memoria**. Al recibir una carta se recupera la voz de la respuesta original y después se escucha al remitente con su edad en la fecha de entrega. El diario conserva ambas fechas al releerlo, incluso después de la retirada.
 - **Cobertura**. Se doblan las conversaciones de los 52 capítulos y sus variantes, las decisiones confirmadas, las respuestas, las conversaciones personales y de recuperación, las cartas y los nueve epílogos. También hay intervenciones en la bienvenida, la oficina, el box y la negociación de temporada. Los textos descriptivos, los chats escritos, las noticias y los rótulos siguen siendo de lectura. El nombre personalizado se conserva en pantalla y se omite en la toma de voz.
 - **Controles**. Los diálogos automáticos empiezan activados. El nivel inicial de voces es el 90 % del volumen general. El control de música es independiente y la pista baja al 21 % de su nivel mientras se habla. El silencio general tiene prioridad. Las preferencias se guardan en este navegador. Los vídeos conservan su propio audio y las conversaciones empiezan al terminar o saltar la escena. El móvil del piloto, un cambio de pantalla o esconder la pestaña interrumpen la reproducción.
-- **Distribución**. Las 1.127 tomas MP3 se generan antes de publicar en mono a 24 kHz y 80 kb/s. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Para la mezcla completa se recomienda jugar por HTTP o HTTPS. Al abrir el archivo local directamente se usa la reproducción de audio del navegador.
-- **Compatibilidad**. No cambia el formato de las partidas ni las reglas de puntuación. La elección de voz se obtiene al presentar cada escena. Los ajustes del dispositivo se guardan aparte de la carrera.
+- **Distribución**. Las 1.265 tomas MP3 se generan antes de publicar en mono a 24 kHz y 80 kb/s. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Para la mezcla completa se recomienda jugar por HTTP o HTTPS. Al abrir el archivo local directamente se usa la reproducción de audio del navegador.
+- **Compatibilidad**. Se admiten las partidas anteriores sin el registro de llamadas. Se mantienen las reglas de puntuación. La elección de voz se obtiene al presentar cada escena. Los ajustes del dispositivo se guardan aparte de la carrera.
 
 La [guía de producción](ARTE.md#voces-de-la-campaña--016) recoge la generación de las tomas y las pruebas de cobertura.
 
@@ -403,3 +425,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 18/12/2026 | 0.14 | Introducción con audio, reinicio confirmado, cuatro etapas visuales, 40 viñetas, tres transiciones y primer podio según la edad. | 91 pruebas aprobadas. FFprobe verificó 24 MP4 con AAC. Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. Se probaron el giro, el bloqueo de audio simulado, el reinicio local, el reintento online simulado y la API de guardado con datos de prueba. |
 | 18/12/2026 | 0.15 | Doblaje por personaje y edad, recuerdos con fecha, repetición por frase y volumen de voces. | 95 pruebas aprobadas. 1.127 MP3 decodificados, 24 campañas de cobertura y pruebas de Chrome con pantallas emuladas de 320 × 568, 390 × 844, 844 × 390 y 1366 × 768. |
 | 18/12/2026 | 0.16 | Nuevo doblaje en español con referencias sintéticas por personaje, 298 respuestas conversacionales, ritmo según la frase y mezcla revisada. | 99 pruebas aprobadas. 1.127 MP3 decodificados y cotejados con transcripción automática, escucha de muestras y repetición de ocho frases. Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. |
+| 20/12/2026 | 0.17 | Personajes vivos, 18 llamadas en seis historias, notas de voz, relaciones, recuerdos, doblaje emocional y 112 retratos. | 104 pruebas del motor y servidor. Chrome con móvil emulado y escritorio, recarga, audio por edad, buzón, temporizador y transición al cerrar el móvil. |

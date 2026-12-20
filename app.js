@@ -70,6 +70,7 @@ function chapter(desc){
 function storyCard(){
   const [name,desc]=G.story(s)
   const r=s.history.at(-1)
+  const incoming=Bonds.pending(s)
   const beat=s.beat&&Narrator.beatInfo()
   const copy=beat?[beat.time,beat.title,'Retoma la escena donde la dejaste.']:!daily&&weekendLabels[s.phase]?[weekendLabels[s.phase],sessionTitle(),s.week?.pos?'Vas en P'+s.week.pos+' · Neumático '+s.week.grip+' %':s.phase==='practice'?'Prepara la moto y elige qué quieres probar en la pista.':'Marca tu tiempo para la parrilla de salida.']:{
     talk:['Después de la meta',Story.fork(s)?.title,Story.fork(s)?.lines[0]],
@@ -81,10 +82,11 @@ function storyCard(){
     end:[daily?'Reto completado':'Retirada',daily?'Tu resultado':G.legacy(s).verdict,'Repasa los momentos decisivos de tu trayectoria.']
   }[s.phase]
   if(s.phase==='end'&&!daily)copy.splice(0,3,'Retirada',s.ending?G.endings(s).find(e=>e.id===s.ending)?.title:'El lunes siguiente',s.ending?'Tu epílogo está guardado en Legado.':'Elige qué hacer después de la última carrera.')
+  if(incoming)copy.splice(0,3,'Llamada entrante',incoming.who,'Puedes contestar o dejar que salte el buzón de voz.')
   if(s.live)copy.splice(0,3,'Carrera en curso','Volver al directo','Tu estrategia está guardada. Sigue la carrera desde el punto en que la dejaste.')
   return `<section class="panel story">${title('split',copy[0],'<span class="dot"></span>')}
     ${picture(shot(),'','story-scene')}
-    <h3>${html(copy[1])}</h3><p>${copy[2]}</p>${btn('continue',(s.live?'Ver carrera':beat?'Retomar escena':actions[s.phase])+' '+icon('arrow-right',17),'link')}</section>`
+    <h3>${html(copy[1])}</h3><p>${copy[2]}</p>${btn('continue',(incoming?'Ver llamada':s.live?'Ver carrera':beat?'Retomar escena':actions[s.phase])+' '+icon('arrow-right',17),'link')}</section>`
 }
 function road(){
   return `<section class="panel road">${title('route','Camino a MotoGP',btn('legacy','Ver legado '+icon('chevron-right',16),'subtle'))}
@@ -288,7 +290,7 @@ function render(){
     <nav>${nav.filter(([id])=>!daily||id!=='paddock').map(([id,i,t])=>btn(id,icon(i,18)+(['table','calendar'].includes(id)?`<span class="nav-long">${t}</span><span class="nav-short">${id==='table'?'Tabla':'Fechas'}</span>`:t),page===id?'active':'')).join('')}</nav>
     <div class="tools">${audioButton()}${daily?tool('news','bell','Notificaciones',s.read<=s.actions.length?'unread':''):Phone.shortcut()}${tool('options','settings','Ajustes')}<span></span>${btn('pilot','<span class="portrait-'+Story.stage(G.age(s))+'" aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
   $('main').innerHTML=Cloud.header()+(daily?`<div class="daily">Reto diario · ${s.daily}${btn('switch','Volver a mi carrera '+icon('arrow-right',16),'subtle')}</div>`:'')+({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.16</span>${daily?'':btn('news',icon('bell',16)+'Resumen')}${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${daily?'':btn('reset',icon('history',16)+'Reiniciar juego')}`
+  $('footer').innerHTML=`<span>${icon(local?'circle-check':'triangle-alert',16)}<b data-cloud-status>${local?Cloud.status():'Sin guardado local'}</b> · v0.17</span>${daily?'':btn('news',icon('bell',16)+'Resumen')}${btn('daily',icon('globe',16)+'Reto diario')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${daily?'':btn('reset',icon('history',16)+'Reiniciar juego')}`
   Cloud.update()
 }
 const dialog=$('dialog')
@@ -322,6 +324,8 @@ const go=(text)=>btn('pick0',text+icon('chevrons-right'),'primary full')
 function play(){
   if(s.beat)return Narrator.closeScene()
   if(s.live)return Live.start()
+  const incoming=Bonds.pending(s)
+  if(incoming)return Calls.ring(incoming)
   if(s.phase==='talk')return Narrator.conversation()
   if(!daily&&weekendLabels[s.phase])return session()
   const [name,desc,...choices]=G.story(s)
@@ -497,6 +501,7 @@ document.addEventListener('click',e=>{
   if(!a.startsWith('pick'))Atmosphere.cue('tap')
   if(nav.some(([id])=>a===id))return navigate(a)
   const [cmd,id,n]=a.split('-')
+  if(cmd==='call')return Calls.handle(+id,n)
   const panels={budget,sponsors,rival:rivalry}
   if(cmd==='during'||Object.hasOwn(panels,cmd)){
     returnToPlay=cmd==='during'

@@ -27,7 +27,9 @@ const Phone=(()=>{
   }
   function inbox(u){
     const rows=[...new Map(items.messages.slice().reverse().map(x=>[x.contact,x])).values()].sort((a,b)=>b.at-a.at)
-    return `<div class="inbox-title"><b>Conversaciones</b>${u.messages?button('read','Marcar como leídas'):''}</div>`+
+    const notes=Object.values(s.calls||{}).filter(i=>i===2).length
+    return button('voices',icon('audio',21)+'<span><b>Personas y voces</b><small>Relaciones · '+notes+' '+(notes===1?'nota de voz':'notas de voz')+'</small></span>'+icon('chevron-right',16),'inbox-row to-voices')+
+      `<div class="inbox-title"><b>Conversaciones</b>${u.messages?button('read','Marcar como leídas'):''}</div>`+
       rows.map(m=>{
         const id=m.contact,[name,role]=Mobile.people[id]
         return button('chat-'+id,`${portrait(id)}<span><b>${html(name)}</b><small>${role}</small><span class="snippet">${html(m.text)}</span></span>
@@ -199,13 +201,14 @@ const Phone=(()=>{
     }
   }
   function paint(keep=false){
+    Dubbing.stop()
     const scroll=device.querySelector('.phone-scroll')?.scrollTop||0
     const active=document.activeElement?.dataset.phone
     items=Mobile.timeline(s)
-    if(tab!=='market'&&(chat||tab!=='messages')&&Mobile.mark(s,chat||tab,items))save()
+    if(tab!=='market'&&tab!=='voices'&&(chat||tab!=='messages')&&Mobile.mark(s,chat||tab,items))save()
     const u=Mobile.unread(s,items)
-    const label=chat?Mobile.people[chat][0]:sections.find(x=>x[0]===tab)[1]
-    const inside=chat?messages():tab==='messages'?inbox(u):tab==='social'?social():tab==='market'?market():news()
+    const label=tab==='voices'?'Personas y voces':chat?Mobile.people[chat][0]:sections.find(x=>x[0]===tab)[1]
+    const inside=tab==='voices'?Calls.inbox(button):chat?messages():tab==='messages'?inbox(u):tab==='social'?social():tab==='market'?market():news()
     device.innerHTML=`<div class="phone-status"><span>${Mobile.day(Story.number(s))}</span><i></i>
       <span>${icon('zap',13)} ${s.energy}%</span></div>
       <div class="phone-top">${chat?button('back',icon('arrow-left'),'phone-circle','aria-label="Conversaciones"')+portrait(chat):''}
@@ -213,6 +216,7 @@ const Phone=(()=>{
         ${button('close',icon('x'),'phone-circle','aria-label="Cerrar móvil"')}</div>
       <div class="phone-scroll" tabindex="0">${inside}</div>
       <div class="phone-tabs">${sections.map(([key,text,ic])=>button(key,icon(ic,19)+text+badge(u[key]),'',`aria-pressed="${tab===key}"`)).join('')}</div>`
+    if(tab==='voices')Dubbing.portraits(device)
     const pane=device.querySelector('.phone-scroll')
     pane.scrollTop=keep?scroll:chat?pane.scrollHeight:0
     const focus=[...device.querySelectorAll('button')].find(x=>x.dataset.phone===active)
@@ -254,8 +258,9 @@ const Phone=(()=>{
     tab=section;chat=null;compose=changed=false;limit=8
     device.addEventListener('click',handle)
     const parent=dialog.open
-    device.onclose=()=>{
-      device.remove()
+    device.onclose=event=>{
+      event.currentTarget.remove()
+      if(event.currentTarget!==device)return
       if(signedTeam){navigate('home');play();return Prologue.birthday()}
       render()
       if(parent&&dialog.open){

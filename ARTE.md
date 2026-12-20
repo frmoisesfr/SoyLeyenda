@@ -143,3 +143,11 @@ python3 tools/mix.py /ruta/al/estudio
 ```
 
 El sintetizador omite las tomas ya generadas. Para repetir una grabación concreta se puede añadir `--seed 220 --repeat 67129e30` al comando de síntesis y volver a mezclar. Si se cambia una réplica, su identificador de decisión sigue siendo el mismo. Hay que regenerar las variantes afectadas y revisar tanto lo que dice el piloto como la respuesta que recibe. Se comparan las transcripciones locales con el texto, se escuchan los casos dudosos y se repiten las tomas con errores. Para publicar se copian los MP3 revisados a `assets/voces`, se actualiza la versión de caché en el cliente y en la redirección del servidor y se ejecuta `node --test engine.test.js online/service.test.mjs`.
+
+## Retratos e interpretación · 0.17
+
+Los siete archivos WebP de `assets/rostros0.webp` a `assets/rostros6.webp` contienen ilustraciones originales creadas con ImageGen. Cada hoja tiene cuatro filas por cuatro columnas. De izquierda a derecha se representa atención, alegría, preocupación y enfado. Las filas distinguen personajes o edades. En total hay 112 retratos. La luz cálida de taller y los fondos azul oscuro unifican las hojas.
+
+`Calls.face` selecciona la fila según el personaje y la edad del protagonista. El estilo de la intervención activa muestra la expresión sobre el retrato en reposo. El piloto, papá, Inés, Nico, Ari, Lía, Cruz y Berto tienen dos variantes de edad. Las cuatro etapas de las viñetas panorámicas se mantienen por separado.
+
+El catálogo de voz recorre también `Bonds.lines()`. Se añaden 138 archivos MP3 a las 1.127 tomas de la 0.16. Se han usado las mismas referencias y la misma mezcla, con una comprobación por transcripción automática y una segunda toma de siete frases. El juego asigna la intención escrita de cada apertura y reacción, o una interpretación basada en el texto para las demás líneas. La velocidad se combina con la curva de edad. Los filtros y las pausas de `voices.js` se aplican al reproducir, también al consultar recuerdos.

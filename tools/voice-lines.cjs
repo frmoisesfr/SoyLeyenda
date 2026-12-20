@@ -83,6 +83,7 @@ function catalogue(){
   record('Representante','Tenemos otra temporada para conseguir la plaza. Miremos qué nos falta antes de firmar.')
   for(const next of G.classes.slice(1))record('Representante','Hay sitio para ti en '+next+'. ¿Con quién quieres dar el salto?')
   for(const p of ['Dani','Alexis','Vega','Noa'])record(p,'He visto cada vuelta. Cuando vuelvas, cenamos y me cuentas esa última curva')
+  for(const [n,who,line] of require("../bonds.js").lines()){years=S.ageAt(n);record(who,line)}
   return [...takes.values()]
 }
 if(require.main===module)console.log(JSON.stringify(catalogue()))

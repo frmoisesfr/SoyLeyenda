@@ -1,8 +1,16 @@
-# Soy Leyenda · 0.16
+# Soy Leyenda · 0.17
 
 [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
 
 Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equipos y compite por una plaza en MotoGP. La familia, el presupuesto, la salud y los resultados condicionan tu próxima temporada.
+
+## Personajes vivos · 0.17
+
+Cuando acabes tu primera carrera y cierres la conversación del taller, papá te llamará. Puedes prometer que le llamarás al bajar de la moto, pedirle un rato de silencio o dejar que salte el buzón. Años después volveréis a hablar de aquella decisión.
+
+Hay 18 llamadas repartidas entre papá, Inés, Cruz, Nico, Berto y Marta. Abre **Mi móvil → Mensajes → Personas y voces** para ver cómo cambian los vínculos y escuchar los recuerdos con la voz de entonces. En tres llamadas puedes activar un límite de 20 segundos al contestar.
+
+[Ver una llamada](llamada-0.17.jpg) · [Abrir una ficha de recuerdos](recuerdos-0.17.jpg) · [Consultar las especificaciones](ESPECIFICACIONES.md#personajes-vivos--versión-017)
 
 ## Las voces de la historia
 

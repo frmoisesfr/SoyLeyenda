@@ -2,6 +2,8 @@
 const Game = (() => {
   const episodes=typeof module==='undefined'?Episodes:require('./episodes.js')
   const script=typeof module==='undefined'?Story:require('./story.js')
+  const bonds=typeof module==='undefined'?Bonds:require('./bonds.js')
+  const respond=(s,n,i)=>bonds.resolve(s,n,i,changes)
   const classes = ['MotoMini 160', 'Moto4', 'MotoJunior', 'Moto3', 'Moto2', 'MotoGP']
   const ages = [12,14,16,18,20,22]
   const labels = {
@@ -210,6 +212,7 @@ const Game = (() => {
   }
   function restore(s){
     const restored={week:null,...defaults(s.level),...s}
+    if(!bonds.valid(s))delete restored.calls
     if(!s.daily&&s.narrativeFrom===undefined)restored.narrativeFrom=needsProfile(restored)?1:script.number(s)+1
     if(!s.daily&&s.phase==='race'&&!s.week)restored.phase='practice'
     return restored
@@ -800,7 +803,7 @@ const Game = (() => {
     for(const a of actions)advance(s,Number(a))
     return {points:standings(s).find(p=>!p.id).points, wins:legacy(s).wins, balance:s.health+s.family+s.mood}
   }
-  return {script,endings,seal,needsProfile,practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,tactics,track,dates,changes,advance,
+  return {script,bonds,respond,endings,seal,needsProfile,practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,tactics,track,dates,changes,advance,
     restore,manage,relationship,proposal,bargain,teamLock,terms,nextLevel,packages,stances,rival,duelRecord,sponsors,sponsorProgress,upgrades,factor,promotion,openMarket,performance,
     choose,resume,validBeat,brandWindow,brandPackages,brandLock,brandTerms,brandProposal,brandBargain,teamProgress,teamGoal,
     standings,seasonRaces,rank,targets,qualifies,premium,risk,legacy,challenge,replay}

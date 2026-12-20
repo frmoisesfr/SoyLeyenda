@@ -1168,3 +1168,88 @@ test('El reparto tiene referencias propias para cada personaje y registro',()=>{
     assert(audio.length>48000)
   }
 })
+
+test('Las 18 llamadas respetan las escenas, se conservan al recargar y solo aplican una respuesta',()=>{
+  const {bonds:B}=G
+  for(const choice of [0,1,2]){
+    let s=G.create(4)
+    while(s.phase!=='end'){
+      const c=B.pending(s)
+      if(c){
+        const copy=G.restore(structuredClone(s))
+        assert.equal(B.pending(copy),c)
+        const before=s.actions.length
+        G.respond(s,c.n,choice)
+        assert.equal(s.actions.length,before)
+        assert.throws(()=>G.respond(s,c.n,choice))
+        const m=B.profile(s,c.who).log.find(x=>x.n===c.n&&x.call)
+        assert.equal(m.line,choice===2?c.note:c.answers[choice][2])
+        if(c.previous)assert.equal(m.opening,c.prompts[choice])
+        assert.equal(B.pending(G.restore(structuredClone(s))),undefined)
+      }
+      G.choose(s,0)
+      while(s.beat){
+        assert.equal(B.pending(s),undefined)
+        assert.equal(B.valid(s),true)
+        G.resume(s)
+      }
+    }
+    assert.equal(Object.keys(s.calls).length,18)
+    for(const who of Object.keys(B.people)){
+      const p=B.profile(s,who)
+      assert.equal(p.log.filter(x=>x.call).length,3)
+      assert(p.values.every(x=>x>=0&&x<=100))
+      assert.deepEqual(p,B.profile(G.restore(JSON.parse(JSON.stringify(s))),who))
+    }
+  }
+})
+test('El móvil recupera promesas antiguas sin inventar llamadas y conserva la edad de la toma',()=>{
+  const s=G.create(91),B=G.bonds
+  while(G.script.number(s)<17||s.phase!=='event')G.advance(s,0)
+  const old=G.restore(s),c=B.pending(old)
+  assert.equal(B.opening(old,c),c.prompts[2])
+  assert.equal(B.profile(old,'Papá').log[0].say,G.script.threads[0].paths[0].say)
+  assert.equal(B.profile(old,'Papá').log.filter(x=>x.call).length,0)
+  assert.notEqual(B.opening({...old,calls:{2:0}},c),B.opening({...old,calls:{2:1}},c))
+  assert.equal(B.pending({...old,daily:'2026-12-19'}),undefined)
+  const Cast=require('./voices.js')
+  const files=new Set(require('./tools/voice-lines.cjs')().map(t=>t.file))
+  for(const [n,who,line] of B.lines())assert(files.has(Cast.key(who,line,G.script.ageAt(n)).file))
+  assert.equal(B.lines().length,138)
+})
+test('La personalidad modifica la confianza y el ánimo sin alterar la parrilla del reto',()=>{
+  const B=G.bonds,s=G.create(3)
+  while(!B.pending(s))G.advance(s,0)
+  const a=structuredClone(s),b=structuredClone(s)
+  a.mood=b.mood=60
+  G.respond(a,2,0);G.respond(b,2,1)
+  assert(B.profile(a,'Papá').values[1]>B.profile(b,'Papá').values[1])
+  assert(a.mood>b.mood)
+  const daily=G.challenge('2026-12-19')
+  assert.throws(()=>G.respond(daily,2,0))
+  assert.equal(daily.calls,undefined)
+  const Cast=require('./voices.js')
+  assert.deepEqual(['¡Bien!','Me da miedo','¡Se acabó!','Lo siento','¿Y si pierdo?'].map(Cast.emotion),
+    ['alegría','preocupación','enfado','decepción','nervios'])
+})
+test('Cada interpretación de las llamadas tiene una expresión y los veinte actores tienen retratos',()=>{
+  const Cast=require('./voices.js'),B=G.bonds,fs=require('node:fs')
+  const face=require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/calls.js','utf8')+'\nCalls.face',{Cast})
+  const actors=new Set(require('./tools/voice-lines.cjs')().map(t=>t.who))
+  const sheets=new Set()
+  for(const who of actors)for(const age of [12,16,24,32,37]){
+    const portrait=face(who,age,'alegría')
+    assert.match(portrait,/actor-face/,who)
+    sheets.add(portrait.match(/assets\/rostros\d\.webp/)[0])
+  }
+  assert.equal(sheets.size,7)
+  for(const sheet of sheets)assert.equal(fs.readFileSync(__dirname+'/'+sheet).toString('ascii',8,12),'WEBP')
+  for(const c of B.deck)for(const choice of [0,1,2]){
+    const s=G.create(choice)
+    s.calls={[c.n]:choice}
+    if(c.previous)s.calls[c.previous]=choice
+    const m=B.profile(s,c.who).log.at(-1)
+    assert(Cast.moods[m.mood])
+    if(m.say)assert(Cast.moods[m.response])
+  }
+})
