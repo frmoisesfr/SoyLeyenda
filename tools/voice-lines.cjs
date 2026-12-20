@@ -105,6 +105,9 @@ function catalogue(){
   for(const line of m.last)record('Yo',line)
   record('Papá','¿Y ahora qué vas a hacer con todo ese tiempo?')
   require("../libreto").catalogue((who,text,age)=>{years=age;record(who,text);if(require("../libreto").scripts.some(p=>p.lines.includes(text)||p.question===text))record(who,text,true)})
+  require('../tramas').catalogue((who,text,age,alt)=>{years=age;record(who,text,alt)})
+  for(years of [12,24])for(const line of require('../replicas').pairs.flat())record('Yo',line)
+  for(years of [12,24])for(const line of require('../ecos22').flat())record('Yo',line)
   return [...takes.values()]
 }
 if(require.main===module)console.log(JSON.stringify(catalogue()))

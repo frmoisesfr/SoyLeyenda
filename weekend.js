@@ -104,7 +104,16 @@ function trackMessage(){
   }
   const difference=prev.from-prev.pos
   const update=difference===0?'Mantienes tu posición.':difference>0?'Has ganado '+difference+(difference===1?' puesto.':' puestos.'):'Has cedido '+(-difference)+(difference===-1?' puesto.':' puestos.')
-  const road=phase==='chase'?G.incident(s).text:
+  if(Asfalto.active(s)){
+    const gap=w.pos>1?prev.gap-prev.gaps[w.pos-2]:prev.gaps[1]
+    const desc=w.pos===1?behind+' está a '+Timing.seconds(gap)+' por detrás.':ahead+' está a '+Timing.seconds(gap)+' por delante.'
+    const z=Asfalto.zone(G.trackId(s),0),k=(phase==='chase'?Math.ceil(G.laps(s)/2)-1:G.laps(s)-1)*3
+    const c=Asfalto.climate(s,G.trackId(s),k,G.laps(s),w.forecast)
+    const advice=G.incident(s)?.text||(c.puddle?'Hay un charco en el interior de '+z.name+'.':c.wet?'La línea se estrecha sobre el asfalto mojado.':
+      gap>z.room?'Tienes espacio para gestionar tu ritmo.':w.pos===1?'Mira la pizarra antes de defender tu línea.':'Estás en distancia de ataque al llegar a '+z.name+'.')
+    return update+' '+desc+' '+advice
+  }
+  const road=phase==='chase'?G.incident(s)?.text:
     prev.later?'La maniobra anterior ha funcionado. Tienes dos puntos extra de ritmo en el último tramo.':
     w.grip<30?'Queda poca goma. Si fuerzas la entrada, la moto puede abrirse en plena curva.':
     rain?'Ya ves la bandera entre el agua. Queda una frenada sobre el asfalto mojado.':
@@ -117,8 +126,9 @@ function sessionTitle(){
     case 'practice':return s.health<65?'Pendiente del alta':'Entrenamientos libres'
     case 'qualifying':return 'Clasificación'
     case 'race':return w.start===1?'La pole es tuya':'Se enciende el semáforo'
-    case 'chase':return G.incident(s).title
-    case 'finale':return w.pos===1?'Defiende la victoria':w.pos===4?'El podio está a una curva':'Última vuelta'
+    case 'chase':return G.incident(s)?.title||'El ritmo del grupo'
+    case 'finale':if(Asfalto.active(s))return 'Última vuelta · P'+w.pos
+      return w.pos===1?'Defiende la victoria':w.pos===4?'El podio está a una curva':'Última vuelta'
   }
 }
 function firstPractice(){
@@ -137,8 +147,8 @@ function session(){
   let body=''
   if(phase==='practice'){
     const note=Era.reserve(s)?`<p>Hoy pruebas el prototipo. Volverás a la parrilla en la ronda ${Math.ceil(Era.rounds(s)/2)+1}.</p>${go("Enviar la telemetría y seguir")}`:Era.grounded(s)?`<p>Sin alta médica. El equipo inscribe al sustituto. Tu rehabilitación sigue en Mi vida.</p>${go("Seguir con la recuperación")}`:s.health<65?`<p>Salud ${s.health}/100. Necesitas 65 para tener el alta. Puedes intentar recuperarte con fisioterapia si aún no has invertido.</p>${go('Descansar esta ronda')}`:
-      `<p>${weather==='Lluvia'?'La primera tanda será en mojado. En el box han montado neumáticos de lluvia.':'Tu jefe técnico deja el cronómetro sobre el depósito.'}
-      ${Dubbing.mark('Berto',['Nos quedan seis vueltas. ¿Preparamos el sábado o pensamos ya en la carrera?','La goma tarda en entrar en temperatura. Elige qué quieres probar antes de volver al box.','Hoy nos interesa cómo responde la moto al frenar. ¿Qué probamos primero?','Hay una ventana sin tráfico. Dime en qué nos centramos esta tanda.'][s.round%4],G.age(s))}</p>
+      `<p>${weather==='Lluvia'?'Saldrás en mojado. En el box han montado neumáticos de lluvia.':'Tu jefe técnico deja el cronómetro sobre el depósito.'}
+      ${Asfalto.active(s)&&s.road.mentor?'Lees el mensaje del taller. '+Dubbing.mark('Berto',Tramas.cues[17][1],G.age(s)):Asfalto.active(s)&&s.road.week.delegated?Dubbing.mark('Berto',Tramas.cues[s.road.week.selected===0?25:s.road.week.selected===s.road.week.runs.length-1?26:27][1],G.age(s)):Dubbing.mark('Berto',['Nos quedan seis vueltas. ¿Preparamos el sábado o pensamos ya en la carrera?','La goma tarda en entrar en temperatura. Elige qué quieres probar antes de volver al box.','Hoy nos interesa cómo responde la moto al frenar. ¿Qué probamos primero?','Hay una ventana sin tráfico. Dime en qué nos centramos esta tanda.'][s.round%4],G.age(s))}</p>
       ${G.practice.map(([label,detail],i)=>choice(i,label,detail)).join('')}`
     body=`<div class="session-facts">${icon(weather==='Lluvia'?'cloud-rain':'sun',17)} ${weather} · ${temp} °C <span>${G.labels[skill]} ${s[skill]}</span><span>Energía ${s.energy}</span></div>
       ${firstPractice()}${note}${preRaceTools()}`
@@ -154,16 +164,16 @@ function session(){
       <p>${trackMessage()}</p>
       ${phase==='race'?timedGrid(w.grid):''}
       ${G.moves(s).map(({name,wear,cost,danger,pace,shortfall,later},i)=>choice(i,name,
-        `Ritmo ${pace>=0?'+':''}${rating(pace)} · Goma −${wear} · Energía −${cost} · ${danger} % de caída${i===2?' · Salud −2':''}${later?' · Final +2':''}${shortfall?' <span class="minus">Sin agarre al final</span>':''}`)).join('')}
+        `${Asfalto.active(s)?'Estimación · ':''}Ritmo ${pace>=0?'+':''}${rating(pace)} · Goma −${wear} · Energía −${cost} · ${danger} % de caída${i===2?' · Salud −2':''}${later?' · Final +'+later:''}${shortfall?' <span class="minus">Sin agarre al final</span>':''}`)).join('')}
       ${phase==='race'?reportCard(w.base):''}`
   }
-  modal(sessionTitle(),Gloria.tools()+body,name,true)
+  modal(sessionTitle(),(phase==='practice'||phase==='qualifying'?Vista22.banner():'')+Gloria.tools()+body,name,true)
 }
 function raceLog(r){
   const w=r.week
   if(!w)return ''
   const net=w.start-r.pos
-  const recap=r.crash?'Caída en la vuelta '+w.log.at(-1).lap:r.pos===1&&w.start===1?'De la pole a la victoria':net>0?'Remontada de '+net+(net===1?' puesto':' puestos'):net<0?'Pierdes '+(-net)+(net===-1?' puesto':' puestos'):'Mantienes la posición de salida'
+  const recap=r.crash?'Caída en la vuelta '+(r.fall?.lap??w.log.at(-1).lap):r.pos===1&&w.start===1?'De la pole a la victoria':net>0?'Remontada de '+net+(net===1?' puesto':' puestos'):net<0?'Pierdes '+(-net)+(net===-1?' puesto':' puestos'):'Mantienes la posición de salida'
   return `<details class="telemetry"><summary>P${w.start} → ${r.pos?'P'+r.pos:'NC'} · ${recap}</summary>
     <div>Libres · ${G.practice[w.practice][0]}<b>P${w.fpPos}</b></div>
     <div>Clasificación · ${chrono(w.grid?.[w.start-1]?.ms??w.best??w.fpTime)}<b>P${w.start}</b></div>
@@ -172,11 +182,11 @@ function raceLog(r){
 
 // El cierre recuerda el desenlace y las decisiones tomadas en la campaña.
 function chronicle(r){
-  if(r.reserve)return 'Recoges los datos. Berto marca dos puntos de frenada con rotulador rojo y se lleva la libreta a fábrica.'
+  if(r.reserve)return 'Recoges los datos. El equipo marca dos puntos de frenada con rotulador rojo y se lleva la libreta a fábrica.'
   if(r.skip)return 'Ves la carrera desde el muro. Al acabar, los mecánicos se quedan contigo para preparar la vuelta a pista.'
   if(r.crash){
     const moment=r.week?.log.at(-1)
-    const cause=moment?.shortfall?'Ya no queda agarre al intentar la maniobra.':G.track(s)[3]==='Lluvia'?'Sobre la pintura mojada se cierra la dirección.':'La rueda delantera pierde apoyo.'
+    const cause=r.fall?'Vuelta '+r.fall.lap+' · '+Asfalto.zones[Math.floor(r.fall.zone/3)][r.fall.zone%3]+'. '+r.fall.cause+'.':moment?.shortfall?'Ya no queda agarre al intentar la maniobra.':G.track(s)[3]==='Lluvia'?'Sobre la pintura mojada se cierra la dirección.':'La rueda delantera pierde apoyo.'
     if(r.injury!=null)return cause+" El centro médico confirma el diagnóstico. "+Era.injuries[r.injury]+"."
     return cause+' Sales de la grava con el hombro dolorido. Necesitas 65 de salud para volver a competir.'
   }
@@ -188,7 +198,7 @@ function chronicle(r){
   if(!past.length&&(s.scene?.intent||s.message)==='Descansar en casa')return 'Al bajar de la moto, papá te acerca una botella de agua. «'+Dubbing.mark('Papá','¿Te quedaban fuerzas?',G.age(s))+'» Sonríes. Por fin sabes cuánto dura una carrera de verdad.'
   if(r.round===Era.rounds(s)-1&&r.rank===1&&s.level===4&&!G.qualifies(s))return 'El equipo te recibe con la copa de Moto2. Tu representante guarda el teléfono. Esta vez, el título no ha bastado para conseguir la plaza en MotoGP.'
   if(r.round===Era.rounds(s)-1&&r.rank===1)return 'Ves al equipo encaramado a la valla. En la pizarra solo han escrito una palabra. «¡CAMPEÓN!»'
-  if(r.pos===1&&past.some(p=>p.crash)&&!past.slice(past.findLastIndex(p=>p.crash)).some(p=>p.pos===1))return 'En el parque cerrado buscas a quien te ayudó a recuperar el hombro. Es tu primera victoria desde aquella caída.'
+  if(r.pos===1&&past.some(p=>p.crash)&&!past.slice(past.findLastIndex(p=>p.crash)).some(p=>p.pos===1))return 'En el parque cerrado buscas a quien te acompañó durante la recuperación. Es tu primera victoria desde aquella caída.'
   if(r.pos===1&&!past.some(p=>p.pos===1))return 'Al bajar de la moto, todo el box corre hacia ti. Es tu primera victoria. Tardas unos segundos en quitarte el casco.'
   if(last.shortfall&&last.from<r.pos)return 'El neumático se agota antes del último vértice. Al abrir gas, la moto se va larga y pierdes posiciones.'
   if(last.from>r.pos&&r.pos<=3)return 'Tu última maniobra ha cambiado el podio. Hasta el último metro no sabías si habías llegado a tiempo.'

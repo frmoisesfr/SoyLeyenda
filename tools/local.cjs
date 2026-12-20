@@ -26,10 +26,14 @@ for(const name of fs.readdirSync('assets/voces')){
   const file='assets/voces/'+name
   write(file+'.js',"document.currentScript.take='"+base64(file)+"'\n")
 }
-write('LEEME.txt',`Soy Leyenda · 0.21 · Campaña individual
+write('LEEME.txt',`Soy Leyenda · 0.22 · La memoria del asfalto
 
 Extrae la carpeta completa y abre index.html con un navegador moderno.
 No muevas los archivos por separado. Todo el juego funciona sin Internet.
+
+Desde la edición 0.21, exporta cada historia antes de cambiar de carpeta.
+La ronda en curso conserva sus reglas. La siguiente incorpora las novedades.
+En Ajustes puedes cambiar entre Narrativa, Inmersiva y Simulación.
 
 Continúa en el mismo navegador, perfil y carpeta. Evita la navegación privada.
 En Ajustes → Mi partida puedes guardar un archivo JSON. Hazlo antes de

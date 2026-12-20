@@ -70,14 +70,14 @@ const Aventura=(function(){
  }
  const apps=()=>[['press','bell','Portadas'],['feed','users','Comunidad'],['radio','audio','Radio Motor'],['book','history','Mi libro']].map(([a,i,l])=>b(a,icon(i,18)+l,'gl-link')).join('')
  const menu=()=>`<div class="gl-strip vstrip">${b('day',icon('calendar-days',17)+'Mi día','gl-link')}${b('track',icon('flag',17)+'Circuito','gl-link')}${b('people',icon('users',17)+'Vínculos','gl-link')}${b('book',icon('history',17)+'Mi libro','gl-link')}${b('press',icon('bell',17)+'Medios','gl-link')}</div>`
- const options=()=>`<h3>Detrás del visor</h3><div class="gl-tabs">${[['gestion','Vista',pref.gestion?'Gestión':'Aventura'],['auto','Rutina',pref.auto?'Automática':'Manual'],['soft','Drama',pref.soft?'Suave':'Completo'],['timer','Decisiones',pref.timer?'15 segundos':'Sin reloj'],['quality','Calidad',['Ahorro','Media','Alta','Ultra'][pref.quality]],['ambient','Ambiente',pref.ambient?'Apagado':'Activado']].map(([k,t,l])=>b('pref-'+k,t+' · '+l,'gl-link')).join('')}</div>`
+ const options=()=>`<h3>La memoria del asfalto</h3><div class="gl-tabs">${[['gestion','Vista',pref.gestion?'Gestión':'Aventura'],['auto','Rutina',pref.auto?'Automática':'Manual'],['soft','Drama',pref.soft?'Suave':'Completo'],['timer','Decisiones',pref.timer?'15 segundos':'Sin reloj'],['quality','Calidad',['Ahorro','Media','Alta','Ultra'][pref.quality]],['ambient','Ambiente',pref.ambient?'Apagado':'Activado']].map(([k,t,l])=>b('pref-'+k,t+' · '+l,'gl-link')).join('')}</div>`
  const row=(x,y)=>`<div class="gl-row"><span>${x}</span><b>${y}</b></div>`
  function available(){return D.available(s,pref.soft)}
  function day(){
   const d=D.day(s),rare=D.surprise(s),events=available()
   if(!D.free(s)||d.done||E.now(s)<s.visor.from)return modal('Mi día','<p>'+(d.done?'Ya has organizado el tiempo libre de esta ronda.':'Termina la escena pendiente. La rutina se abre antes de los libres.')+'</p>'+b('people','Los que viajan conmigo')+btn('continue','Continuar historia','primary full'),'Agenda')
   const choices=D.tasks.map(([label,h,v],i)=>d.used.includes(i)?row(label,'✓'):h>d.left||i===7&&!s.partner||i===4&&s.health<65?'':b('task-'+i,`${label} · ${h} h <small>${Object.entries(v).map(([k,x])=>G.labels[k]+' '+(x>0?'+':'')+x).join(' · ')}</small>`)).join('')
-  modal('Mi día · '+hour(),`<p>${thought()}</p>${rare>=0?'<p>'+D.rare[rare]+'</p>'+b('rare-'+rare,'Echar una mano · −3 energía'):''}
+  modal('Mi día · '+hour(),`<p>${thought()}</p>${Vista22.rendezvous()}${rare>=0?'<p>'+D.rare[rare]+'</p>'+b('rare-'+rare,'Echar una mano · −3 energía'):''}
    ${events.length?'<h3>Una conversación antes de salir</h3>'+events.map(p=>b('talk-'+p.id,html((p.who==='Pareja'?s.partner:p.who))+' · '+p.title)).join(''):''}
    ${d.talked?'<p>La conversación queda en tu libro.</p>':''}<h3>${d.left} h libres</h3>${choices}
    ${b('finish','Terminar el día','primary full')}${b('auto','Organizar el tiempo restante')}`,'Tiempo personal · '+G.track(s)[0])
@@ -90,7 +90,7 @@ const Aventura=(function(){
  }
  function intercept(){
   if(!D.free(s)||D.day(s).done||s.health<65||E.now(s)<s.visor.from)return false
-  if(pref.auto)finish(true);else day()
+  if(pref.auto||s.road?.mode===0)finish(true);else day()
   return true
  }
  const speech=(who,line,bis=false,mood=Cast.emotion(line),years=G.age(s))=>`<div class="speech ${who==='Yo'?'mine':''}" ${bis?'data-bis':''}><b>${html(who==='Yo'?s.name:who)}</b>${Dubbing.mark(who,line,years,line,mood)}</div>`
@@ -98,13 +98,13 @@ const Aventura=(function(){
   if(!available().some(p=>p.id===id))return day()
   const {p,actor,j,people,special,opts,group,reaction}=D.scene(s,id)
   const memory=s.visor.mem.findLast(x=>x.id===id)
-  const past=memory?'La última vez · '+Gloria.day(memory.n)+' · '+(memory.i===4?'Guardaste silencio.':'«'+(memory.i||memory.j?L.replies[memory.j][memory.i]:Hilos[id][1])+'»'):''
+  const past=memory?'La última vez · '+Gloria.day(memory.n)+' · '+(memory.i===4?'Guardaste silencio.':'«'+Replicas.answer(id,memory.j,memory.i,!!memory.text22)+'»'):''
   const personal=j===0&&ask
   const alt=s.visor.rep[p.group]<45||!!E.draw(s,7865+id,2)
   modal(p.title,`<p>${past} ${reaction}</p><div class="exchange">${group?speech(people[1],L.aside[j-1]):''}
    ${speech(actor,p.lines[j],alt)}${group?speech(people[2],L.aside[j+1]):''}${personal?speech('Yo',p.question,alt)+speech(actor,Hilos[id][0]):''}</div>
    ${!ask&&j===0?b('ask-'+id,p.question,'primary full'):''}
-   ${opts.map(i=>b('answer-'+id+'-'+i,i===4?'Permanecer en silencio':i===0&&j===0?Hilos[id][1]:L.replies[j][i]+(i===3?' · Mentir':''))).join('')}`,(group?'Conversación de grupo':special?'Una noche a solas':'En privado')+' · '+(j+1)+' / 5')
+   ${opts.map(i=>b('answer-'+id+'-'+i,Replicas.answer(id,j,i,Asfalto.active(s))+(i===3?' · Mentir':''))).join('')}`,(group?'Conversación de grupo':special?'Una noche a solas':'En privado')+' · '+(j+1)+' / 5')
  }
  function answer(id,i){
   const m=D.choose(s,id,i,pref.soft)
@@ -114,7 +114,7 @@ const Aventura=(function(){
   const pose=[['sonrisa','alegría','sorpresa','orgullo','alegría'],['decepción','tristeza','preocupación','calma','cansancio'],['sorpresa','sonrisa','orgullo','calma','sonrisa'],['enfado','preocupación','decepción','enfado','tristeza'],['preocupación','tristeza','cansancio','decepción','llanto']][i][j]
   const mood=({sonrisa:'alegría',orgullo:'alegría',tristeza:'decepción',llanto:'decepción',sorpresa:'nervios',cansancio:'preocupación'})[pose]||pose
   const gestures={sonrisa:'Se le escapa una sonrisa.',alegría:'Se ríe y vuelve a mirarte.',sorpresa:'Levanta las cejas. No esperaba eso.',orgullo:'Endereza la espalda y asiente.',decepción:'Aparta la mirada.',tristeza:'Se le apaga la voz.',preocupación:'Frunce el ceño.',calma:'Respira despacio.',cansancio:'Cierra los ojos un momento.',enfado:'Aprieta la mandíbula.',llanto:'Se seca los ojos sin decir nada.'}
-  modal(L.scripts[id].title,`<div class="exchange" data-pose="${pose}">${i===4?'<p>Dejas que el silencio se alargue.</p>':speech('Yo',i===0&&j===0?Hilos[id][1]:L.replies[j][i])}<em class="gesture21">${gestures[pose]}</em>${speech(actor,L.close[j][i],false,mood)}</div>
+  modal(L.scripts[id].title,`<div class="exchange" data-pose="${pose}">${i===4?'<p>Dejas que el silencio se alargue.</p>':speech('Yo',Replicas.answer(id,j,i,!!m.text22))}<em class="gesture21">${gestures[pose]}</em>${speech(actor,L.close[j][i],false,mood)}</div>
   <p>${html(actor)} · Confianza ${(m.delta>0?'+':'')+m.delta}${m.promise?' · Cumpliste tu palabra':''}${m.shared?' · Lo sabrá '+m.shared:''}</p>${b('day','Volver al día','primary full')}`,'Lo que queda')
  }
  function people(){
@@ -156,8 +156,9 @@ const Aventura=(function(){
    s.visor.rare.push(i);(s.visor.rareLog??=[]).push([Era.now(s),i]);D.day(s).talked=true;s.energy=E.clamp(s.energy-3);s.fans+=32;save();render();return day()
   }
   if(cmd==='berto'){
+   if(Asfalto.active(s)&&Asfalto.canWork(s)&&Director.day(s).done)return Vista22.lab()
    const k=['speed','corner','control'].indexOf(G.track(s)[2])
-   return modal('Berto · Puesta a punto','<p>«'+['Nos espera una recta larga. Acortaría el desarrollo solo si cuesta salir de la curva.','Prueba a soltar el freno antes de inclinar. Si se abre la trazada, revisamos el chasis.','Me preocupa el agarre. Dime si vibra la maneta al frenar con la moto recta.'][k]+'»</p>'+btn('g-garage','Trabajar en la moto','primary full')+btn('g-data','Ver telemetría','secondary full'),'Informe del mecánico','pit')
+   return modal(s.road?.mentor?'Berto · Desde el taller':'Berto · Puesta a punto','<p>«'+['Nos espera una recta larga. Acortaría el desarrollo solo si cuesta salir de la curva.','Prueba a soltar el freno antes de inclinar. Si se abre la trazada, revisamos el chasis.','Me preocupa el agarre. Dime si vibra la maneta al frenar con la moto recta.'][k]+'»</p>'+btn('g-garage','Trabajar en la moto','primary full')+btn('g-data','Ver telemetría','secondary full'),'Informe del mecánico','pit')
   }
   if(cmd==='people')return people()
   if(cmd==='track')return track()

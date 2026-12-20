@@ -1,5 +1,38 @@
 # Dirección de arte
 
+## La memoria del asfalto · 0.22
+
+[La historia y la pista](assets/asfalto22.png) y [El box y la carrera](assets/box22.png) son dos láminas originales de 1.672 × 941 px generadas con la herramienta integrada ImageGen. [La hoja de estilos](asfalto.css) selecciona cada panel mediante posición y tamaño de fondo. Las viñetas conservan la proporción horizontal al cambiar de pantalla. Los diálogos y retratos van fuera de la imagen para mantener su legibilidad.
+
+### Indicaciones de generación
+
+Se recogen las instrucciones visuales reconstruidas a partir de las dos láminas finales. No se conserva el texto literal de las solicitudes originales en el archivo PNG.
+
+**`assets/asfalto22.png` · Cuadrícula de cuatro por cuatro**
+
+```text
+Create a single 16:9 production illustration sheet for an original Spanish motorcycle racing narrative game. Exactly four equal columns and four equal rows of independent widescreen shots. Edge to edge. No margins, gutters, frames, titles, legible text, logos, watermarks or racing brands. Cinematic graphic novel realism with textured brushwork, expressive people, warm amber and rich midnight blue. The fictional dark-haired rider wears unbranded orange and black leathers. Mediterranean circuits and garages. Give each panel a clear emotional focal point.
+Row 1. A tired father driving a van at a rainy circuit, two rolled sleeping bags and an orange helmet. Hands comparing two contracts in a café. Two young rivals in blue and orange leathers looking over a circuit from a low wall. A lone rider carrying his helmet around a misty corner with tyre marks.
+Row 2. Tiny knitted baby booties on an orange racing helmet near a crib. Empty racing leathers on a hotel bed in slatted light. Two equipment cases, just one with a pair of golden forks. Two coffees and tickets by a suitcase at an airport at sunset.
+Row 3. A grey-haired mechanic with glasses holding up a spanner. A press scrum with microphones. A young prospect and veteran rider studying a clipboard by an orange bike. Older hands opening a cardboard box of gloves, goggles and old racing photos.
+Row 4. A pack of motorcycles racing in the rain under floodlights. Two engineers looking at turquoise and orange telemetry curves. Macro of a worn slick and front fork. A vintage projector beside a trophy projecting an old race.
+```
+
+**`assets/box22.png` · Cuadrícula de tres por tres**
+
+```text
+A 16:9 sheet of nine cinematic illustrations for the same fictional Spanish motorcycle career. Three equal columns, three equal rows, no gutters, borders, captions, logos, readable text or watermarks. Warm painterly sports realism, tactile surfaces, contrasting orange and navy, natural light and consistent rider identity across the years.
+Row 1. A father and his twelve-year-old son in orange racing gear drawing a chalk braking line by the kerb on a closed practice circuit. The same curly-haired rider as a teen learning about the fork on a small orange racing motorbike. The adult rider with an experienced engineer in glasses and headset comparing two slick tyres.
+Row 2. Close-up of forearm training with a hand gripper and water bottle. Quiet hotel bedroom at dusk with leathers on a chair. Macro of rubber debris next to the red and white kerb in low golden sunlight.
+Row 3. Sunrise over an empty winding circuit in rolling Spanish hills. Orange and blue bikes crossing a floodlit finish together. A weathered child's racing boot beside the adult boot in a sunlit trophy room, old photos behind them.
+```
+
+### Rodaje y sonido
+
+[La cámara](camara.js) dibuja la geometría del circuito, piloto y motos en tiempo real. La reconstrucción utiliza diferencias guardadas en tres puntos de la curva. Las fotografías del álbum se intercalan con esos fragmentos. Los tiempos se simulan y las imágenes son representaciones del relato.
+
+[La mezcla](atmosphere.js) combina la música local con motor por categoría, cambios de marcha, otra moto en estéreo, viento, lluvia, respiración, pulso y grada. Se baja el fondo al hablar. El catálogo incluye 8.592 MP3, de los que 2.828 son nuevos. Son interpretaciones sintéticas de personajes ficticios preparadas antes de la distribución. [El catálogo](tools/voice-lines.cjs) y [las voces](voices.js) comparten las claves de cada toma.
+
 ## Detrás del visor · 0.21
 
 Las cuatro láminas originales de esta edición se generaron con ImageGen. [Escenarios](assets/visor21.png) reúne 25 viñetas horizontales. [Taller](assets/taller21.png) añade cuatro planos de mayor tamaño. [Edades](assets/edades21.png) reúne 90 retratos de diez personas. [Parejas](assets/parejas21.png) aporta 32 retratos basados en la lámina anterior del reparto.

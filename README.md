@@ -1,29 +1,32 @@
-# Soy Leyenda · 0.21 · Detrás del visor
+# Soy Leyenda · 0.22 · La memoria del asfalto
 
-[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.21/Soy-Leyenda-0.21.zip) · [Especificaciones](ESPECIFICACIONES.md)
+[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.22/Soy-Leyenda-0.22.zip) · [Especificaciones](ESPECIFICACIONES.md) · [Arte y sonido](ARTE.md)
 
-![El garaje familiar en el modo Aventura](garaje-0.21.jpg)
+![Repetición de un adelantamiento en La Acequia con los tiempos de entrada, vértice y salida](repeticion-0.22.jpg)
 
-A los doce años, la llave del diez apenas te cabe en la mano. Tu padre espera en el garaje. Lo que le prometas hoy puede volver a la conversación muchos años después.
+Nico te ofrece entrenar juntos. Si aceptas, aprendes dónde abre gas, pero él también ve dónde frenas. El domingo puede cerrarte el interior. En el pasillo de prensa, Alma te pregunta qué te contó Nico cuando estabais a solas. La respuesta va a acompañarte mucho más allá del circuito.
+
+**Campaña individual en español, solo web.** El juego, las voces y las partidas funcionan en tu dispositivo. GitHub distribuye los archivos estáticos. No necesitas una cuenta ni un servidor de juego.
 
 ## Jugar sin conexión
 
-- **Ordenador.** Extrae la carpeta completa de `Soy-Leyenda-0.21.zip` y abre `index.html`. Vídeos, música, voces, gráficos y motor de juego están incluidos.
-- **Navegador móvil o de escritorio.** Abre la web y elige **Ajustes → Preparar juego sin conexión**. Espera al aviso de disponibilidad antes de desconectar. Puedes añadirla a la pantalla de inicio. Vuelve a preparar los recursos tras actualizar de versión.
-- **Partidas de la 0.20.** Abre la misma dirección con el mismo navegador y perfil. Si cambias de carpeta, navegador o dispositivo, exporta antes cada historia en **Ajustes → Mi partida → Exportar partida** e importa el JSON en una ranura vacía. La web y la carpeta descargada tienen almacenamientos distintos.
+- **Ordenador** · Extrae completa la carpeta `Soy-Leyenda-Web-0.22` del ZIP y abre `index.html` en el navegador habitual. Las voces se incluyen en el paquete. No hace falta instalar nada.
+- **Móvil o navegador de escritorio** · Abre la web y pulsa **Ajustes → Preparar juego sin conexión**. Mantén abierta la pestaña hasta leer «Disponible sin conexión». Puedes añadir el juego a la pantalla de inicio. Repite la preparación tras actualizar. Si se interrumpe, vuelve a pulsar para continuar.
+- **Si vienes de la 0.21** · La ronda en curso conserva las reglas anteriores. Las novedades entran en la siguiente. La carpeta del ZIP y la web de GitHub tienen almacenes distintos. Si vas a cambiar de carpeta, navegador, perfil o dispositivo, exporta primero tu JSON e impórtalo en una ranura vacía. Conserva la versión anterior hasta comprobar tu partida.
 
-El juego es individual y funciona en el dispositivo. GitHub distribuye archivos estáticos. No necesitas una cuenta ni un servidor de juego.
+## El primer fin de semana
 
-## Primer día en el garaje
+1. Crea tu piloto y elige una experiencia. **Narrativa** deja la rutina y la comparación de reglajes al equipo. **Inmersiva** te permite decidir cuánto delegas. **Simulación** abre los ajustes y los indicadores detallados. Puedes cambiar en **Ajustes** sin reiniciar ni alterar la duración de la campaña.
+2. Pulsa **Continuar historia**. Reparte las horas de **Mi día**. Antes de la primera tanda, **Mi preparación** te permite entrenar, descansar o preparar mentalmente una curva.
+3. En **Mi box**, completa tres vueltas de referencia. Explica qué has sentido, prueba otro reglaje y compara los parciales. Pulsa la tanda que quieres montar o deja que el equipo elija la más rápida.
+4. Clasifica y elige tu ritmo en la salida, a media carrera y en la última vuelta. Una oportunidad, una avería o la falta de agarre pueden exigirte otra decisión. Mira el hueco, la pizarra y el desgaste. Con el cronómetro opcional desactivado puedes pensarlo con calma.
+5. En **Mi entorno**, revisa las conversaciones, quién se enteró y a quién debes una visita. En **Sala de cine**, busca una carrera, una temporada o tu trayectoria entera. Puedes pausar y volver a una curva sin cambiar el resultado.
 
-1. Pulsa **Continuar historia** para hablar con tu familia. Las opciones de **Mi día** se abren al resolver las escenas pendientes. Reparte las seis horas libres, haz una pregunta personal o deja la rutina en automático.
-2. En **Vínculos** puedes seguir las historias abiertas y consultar confidencias. **Medios** reúne portadas, comunidad y Radio Motor. Los programas se pueden escuchar mientras navegas.
-3. Pulsa **Berto** o **Moto** para preparar la prueba. En el directo, cambia de **Mapa** a **Casco**, **Televisión** o **Automática**. Algunas decisiones interrumpen la carrera. El cronómetro de respuesta es opcional.
-4. Abre **Aplicaciones → Telemetría** para comparar vueltas. Sigue tu historia en **Mi libro**, descarga tu PDF y, tras elegir un final, crea otra carrera en el mismo universo.
-5. En **Ajustes** puedes volver a **Gestión**, cambiar el tema y la calidad gráfica, reducir el drama y desactivar el ambiente.
+[Libres en móvil](libres-0.22.jpg) · [Una conversación](historia-0.22.jpg) · [Decisión en pista](decision-0.22.jpg) · [Cámara de pista](pista-0.22.jpg)
 
-[Vista móvil](garaje-movil-0.21.jpg) · [Desde el casco](casco-0.21.jpg) · [Decisión en carrera](decision-0.21.jpg) · [Telemetría](datos-0.21.jpg)
+## Desarrollo y comprobaciones
 
+Desde la raíz, `node --test` ejecuta las pruebas y `node tools/auditar22.cjs 8` compara estrategias en campañas ficticias. Después de cambiar recursos, regenera el inventario con `node tools/cache.cjs`. Para crear una carpeta local nueva ejecuta `node tools/local.cjs ../Soy-Leyenda-Web-0.22`. La versión descargable lleva las fuentes y las voces preparadas para abrir desde disco. El código de producción de voz es una herramienta opcional fuera del juego.
 
 ## Conservar tu historia
 
@@ -33,9 +36,13 @@ La carrera se guarda automáticamente en este dispositivo. Para continuar en el 
 2. Copia el archivo al otro dispositivo, por ejemplo por cable. Abre el juego y elige **Importar partida** en la bienvenida o en **Ajustes → Mi partida**.
 3. Revisa el piloto, la temporada y la ronda. Si ya juegas una campaña, puedes exportarla antes de confirmar la sustitución.
 
-Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación mantiene diez ranuras independientes. Los datos locales de las versiones 0.17, 0.18, 0.19 y 0.20 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
+Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación mantiene diez ranuras independientes. Los datos locales de las versiones 0.17, 0.18, 0.19, 0.20 y 0.21 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
 
 ## Historial de versiones
+
+### Detrás del visor · 0.21
+
+[Garaje](garaje-0.21.jpg) · [Vista móvil](garaje-movil-0.21.jpg) · [Casco](casco-0.21.jpg) · [Decisión](decision-0.21.jpg) · [Telemetría](datos-0.21.jpg) · [Entrega 0.21](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.21)
 
 ### El precio de la gloria · 0.20
 

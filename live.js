@@ -86,6 +86,7 @@ const Live=(()=>{
   }
   function start(choice){
     Dubbing.stop()
+    Cine22.stop()
     stop()
     if(choice!==undefined){
       s.live={choice,at:0,speed,paused:false,selected:0,real:s.week.realScale||false}
@@ -120,6 +121,7 @@ const Live=(()=>{
             <div class="map-key"><b></b> Tú · #${s.number}<span id="watch"></span></div>
           </div>
           <div class="race-progress"><i id="progress"></i></div>
+          ${run.entry.v22?'<div id="info22" aria-label="Datos del sector"></div>':''}
           <div class="radio" aria-live="polite" aria-atomic="true">
             <div><span class="wave">▂▅▇▃▆</span> <b id="call"></b></div>
             <p id="comment"></p>
@@ -151,13 +153,23 @@ const Live=(()=>{
       if(!impulse||state.at<impulse.at)return false
       if($('flash21'))return true
       state.at=impulse.at;state.paused=true;paint();controls();save()
-      const box=document.createElement('section'),[title,...options]=Pistas.incidents[impulse.id]
+      const box=document.createElement('section'),[title,...options]=(impulse.v22?Curvas:Pistas).incidents[impulse.id]
       box.id='flash21'
       box.innerHTML='<small>Vuelta '+(Math.floor(state.at)+1)+' · S'+((Math.round(state.at*3)%3)+1)+' · '+$('place').textContent+' · Goma '+$('rubber').textContent+'</small><h3>'+title+'</h3><div class="gl-tabs">'+options.map((t,i)=>'<button data-impulse="'+i+'">'+t+'</button>').join('')+'</div><small id="count21">De mayor a menor riesgo y desgaste</small>'
+      if(impulse.v22){
+        const z=Asfalto.zone(index,impulse.index),r=impulse.target
+        const titleLine=(r?html(names[r])+(impulse.id===1?' detrás':' delante')+' · '+Timing.seconds(impulse.gap):title)
+        const near=impulse.id===0&&impulse.behind&&impulse.back<470?' '+html(names[impulse.behind])+' te sigue a '+Timing.seconds(impulse.back)+'.':''
+        const fine=s.road.mode===2?' · Agua '+impulse.water+' % / carril '+impulse.lane+' % · Apoyo '+impulse.weak+' %':''
+        box.className='r22-decision'
+        box.setAttribute('role','group');box.setAttribute('aria-label',title)
+        box.innerHTML='<small>V'+(Math.floor(state.at)+1)+' · P'+run.sample(state.at).pos+' · '+z.name+' · '+Asfalto.focus[z.kind]+fine+'</small><h3>'+titleLine+'</h3><p>'+html(impulse.detail)+near+'</p><div class="gl-tabs">'+
+          options.map((t,i)=>'<button data-impulse="'+i+'">'+t+'</button>').join('')+'</div><small id="count21">De mayor a menor riesgo y desgaste</small>'
+      }
       dialog.querySelector('.track-window').append(box)
       $('next-cut').disabled=$('freeze').disabled=$('speed').disabled=true
       function reply(i){
-        if(!box.isConnected||signal.aborted)return
+        if(!box.isConnected||signal.aborted||!Number.isInteger(i)||i<0||i>3)return
         Pistas.resolve(s,impulse,i,Era)
         const ms=s.week.flashes[impulse.part].ms
         state.paused=false;delete state.left;save();start()
@@ -226,7 +238,13 @@ const Live=(()=>{
       $('place').textContent=pos?'P'+pos:'NC'
       $('delta').textContent=!pos?'—':pos===1?'Líder':diffTime(gaps[0])
       $('rubber').textContent=snap.grip+' %'
-      if(s.week.forecast)dialog.querySelector('.conditions').textContent=category()+' · '+(snap.wet?'Lluvia':'Seco')+' · '+s.week.forecast.heat+' °C'
+      if(s.week.forecast)dialog.querySelector('.conditions').textContent=category()+' · '+((snap.rain??snap.wet)?'Lluvia':snap.wet?'Secándose':'Seco')+' · '+s.week.forecast.heat+' °C'
+      if(snap.metric){
+        const m=snap.metric,z=Asfalto.zone(index,snap.zone%3),d=Asfalto.focus[z.kind]
+        const data=s.road.mode===2?' · Del. '+m[7]+' % / '+m[5]+' °C · Tras. '+m[8]+' % / '+m[6]+' °C · Agua '+m[9]+' %':
+          s.road.mode===1?' · '+(m[10]>18?'Mojado':m[9]>14?'Carril limpio':'Seco')+' · Del. '+m[7]+' % · Tras. '+m[8]+' %':''
+        $('info22').textContent='S'+(snap.zone%3+1)+' · '+z.name+' · '+d+data
+      }
       $('progress').style.width=(snap.at/run.total*100)+'%'
       const watch=state.selected
       $('watch').textContent=watch?names[watch]+' · P'+(order.indexOf(watch)+1):''
@@ -234,7 +252,7 @@ const Live=(()=>{
       snap.paused=state.paused
       snap.reduced=reduce()
       draw(snap,watch,state.real)
-      headset.draw(snap,cameras.active())
+      headset.draw(snap,cameras.active(),cameras.signals(snap))
       cameras.paint(snap)
       for(const [id,row] of rows.entries()){
         const rank=order.indexOf(id)+1,prev=previous?.indexOf(id)+1

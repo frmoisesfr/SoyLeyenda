@@ -8,7 +8,7 @@ const Gloria=(()=>{
  const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('leyenda20-'+k))??f}catch{return f}}
  const write=(k,v)=>{try{localStorage.setItem('leyenda20-'+k,JSON.stringify(v));return true}catch{return false}}
  const prefs=read('prefs',{race:0})
- const mode=()=>prefs.race||0
+ const mode=()=>s?.road?.mode===0?prefs.highlights??1:prefs.race||0
  const apply=()=>{for(const k of ['cine','read','quiet'])document.body.classList.toggle('gl-'+k,!!prefs[k])}
  const day=n=>'T'+Math.ceil(n/e.rounds(s))+' · R'+((n-1)%e.rounds(s)+1)
  const dates=()=>e.rounds(s)===4?G.dates:Array.from({length:e.rounds(s)},(_,i)=>new Date(Date.UTC(2026,1,14+i*Math.floor(285/(e.rounds(s)-1)))).toLocaleDateString('es-ES',{dateStyle:'long',timeZone:'UTC'}).replace(' de 2026',''))
@@ -25,6 +25,7 @@ const Gloria=(()=>{
    return `<label>Duración de la carrera<select name="duration">${e.modes.map((v,i)=>`<option value="${i}">${v} · ${[13,20,25][i]} temporadas</option>`).join('')}</select></label>
     <label id="distance">Pruebas por temporada<select name="rounds"></select></label>
     ${legends.length?`<label>Universo deportivo<select name="past"><option value="">Nueva historia</option>${legends.map((p,i)=>`<option value="1-${i}">Mundo de ${html(p.name)}</option><option value="2-${i}">Dinastía de ${html(p.name)}</option>`).join('')}</select></label>`:''}
+    ${Vista22.begin()}
     <button type="button" class="link" data-do="g-slots">Partida ${Partida.slot} de 10 · Cambiar</button>`
  }
  function listen(form){
@@ -34,11 +35,13 @@ const Gloria=(()=>{
      f.rounds.innerHTML=Array.from({length:hi-lo+1},(_,j)=>`<option value="${lo+j}">${lo+j} pruebas · ${i?'1 año':'2 años'}</option>`).join('')
    }
    f.duration.onchange=change;change()
+   f.experience.onchange=()=>{$('r22-desc').textContent=Vista22.explain[+f.experience.value]}
  }
  function start(form){
    const f=form.elements,[gen,id]=(f.past?.value||'').split('-')
    e.init(s,+f.duration.value,+f.rounds.value,gen?{...gallery()[id],mode:+gen}:null)
    Director.init(s,true)
+   Asfalto.init(s,true,Number(f.experience?.value??1))
  }
  function archive(){
    const a=gallery(),l=G.legacy(s)
@@ -58,7 +61,7 @@ const Gloria=(()=>{
    return `<div class="gl-strip">${link('life','heart','Mi vida')}${link('world','flag','Mundial')}${link('garage','wrench','Box')}${link('museum','trophy','Museo')}${link('apps','phone','Aplicaciones')}</div>`
  }
  function apps(){
-   modal('Aplicaciones',`<div class="gl-apps">${Aventura.apps()}${[['messages','message-circle','Mensajes'],['circle','phone','Llamadas'],['social','users','Redes'],['news','bell','Noticias'],['market','handshake','Contratos']].map(([a,i,l])=>btn('phone-'+a,icon(i,23)+l,'gl-link')).join('')}${[['museum','trophy','Galería'],['bank','briefcase-business','Banco'],['agenda','calendar-days','Agenda'],['garage','wrench','Representante'],['health','heart','Salud'],['data','activity','Telemetría'],['slots','history','Partidas']].map(([a,i,l])=>link(a,i,l)).join('')}</div>`+s.tour.news.slice(0,4).map(n=>row(html(n.text),day(n.n))).join(''),'Mi móvil · #'+s.number)
+   modal('Aplicaciones',`<div class="gl-apps">${Aventura.apps()}${btn("r-life",icon("message-circle",23)+"Mi entorno","gl-link")}${btn("r-cinema",icon("history",23)+"Sala de cine","gl-link")}${[['messages','message-circle','Mensajes'],['circle','phone','Llamadas'],['social','users','Redes'],['news','bell','Noticias'],['market','handshake','Contratos']].map(([a,i,l])=>btn('phone-'+a,icon(i,23)+l,'gl-link')).join('')}${[['museum','trophy','Galería'],['bank','briefcase-business','Banco'],['agenda','calendar-days','Agenda'],['garage','wrench','Representante'],['health','heart','Salud'],['data','activity','Telemetría'],['slots','history','Partidas']].map(([a,i,l])=>link(a,i,l)).join('')}</div>`+s.tour.news.slice(0,4).map(n=>row(html(n.text),day(n.n))).join(''),'Mi móvil · #'+s.number)
  }
  function options(){
    return `<h3>Retransmisión</h3>${group('mode',['Completa','Momentos clave','Rápida'],mode())}
@@ -81,7 +84,7 @@ const Gloria=(()=>{
    const leg=t.legacy
    modal('Mi vida',card(j,e.homes[j],G.age(s)+' años · '+day(e.now(s)))+
      (leg?'<p>'+html(leg.name)+' ganó '+leg.gp+' mundiales de MotoGP. '+(leg.mode===2?'En la escuela te preguntan por '+(leg.child?'tu familia':'tu mentor')+'. El dorsal '+leg.number+' pesa cada domingo.':'Sus motos siguen en la fábrica.')+'</p>':'')+
-     '<p>'+message+'</p>'+group('view',['Salud','Patrimonio','Agenda','Recuerdos'],-1)+
+     '<p>'+message+'</p>'+btn('r-pilot','Mi preparación','secondary full')+btn('r-life','Mi entorno','secondary full')+group('view',['Salud','Patrimonio','Agenda','Recuerdos'],-1)+
      `<div class="gl-stats">${e.mind.map((l,i)=>`<div><small>${l}</small><b>${b[i]}</b><meter min="0" max="100" value="${b[i]}"></meter></div>`).join('')}</div>`+
      (t.family.length?'<p>'+html(t.family.at(-1)[1])+'</p>':'')+button('slots','Mis partidas y dinastías'),e.modes[t.mode])
  }
@@ -118,7 +121,7 @@ const Gloria=(()=>{
  }
  function garage(){
    const t=s.tour,available=G.openMarket(s)&&!s.beat&&!s.world.now
-   modal('Desarrollo y mercado',bar('Mi vida')+card(11,G.teams[s.team][0],t.tech+' pruebas privadas')+'<p>Berto te enseña la última vuelta. ¿En qué parte de la moto te falta confianza?</p><p>Una tanda técnica cuesta 4 de energía y mejora el ritmo de esta prueba. Al optimizar un componente se sacrifica un punto en otro.</p>'+
+   modal('Desarrollo y mercado',bar('Mi vida')+btn('r-lab','Tandas y puesta a punto','secondary full')+card(11,G.teams[s.team][0],t.tech+' pruebas privadas')+'<p>'+(s.road?.mentor?'Berto te ha enviado sus notas desde el taller.':'Berto te enseña la última vuelta.')+' ¿En qué parte de la moto te falta confianza?</p><p>Una tanda técnica cuesta 4 de energía y mejora el ritmo de esta prueba. Al optimizar un componente se sacrifica un punto en otro.</p>'+
     e.parts.map((p,j)=>row(p,t.bikes[s.team][j]+(s.phase==='practice'&&available&&t.day?.tune==null&&!e.grounded(s)&&e.active(s)&&s.energy>=4&&s.health>=65?button('tune-'+j,'Probar','link'):''))).join('')+
     '<h3>Próxima temporada</h3>'+G.teams.map(([name],i)=>row(name+'<small>Desarrollo medio · '+Math.round(t.bikes[i].reduce((a,b)=>a+b)/8)+'</small>',t.pre===i?'Preacuerdo':available&&s.round>=e.rounds(s)-2&&t.pre==null&&!G.teamLock(s,i)&&s.season<e.seasons(s)?button('pre-'+i,'Reservar plaza','link'):G.teamLock(s,i)||'En observación')).join('')+
     '<p>Puedes reservar una plaza elegible en las dos últimas rondas. Un representante mejora tus contraofertas.</p>'+btn('phone-market','Negociaciones','primary full')+button('back','Volver al fin de semana'),'Fábrica · '+day(e.now(s)))
@@ -190,7 +193,7 @@ const Gloria=(()=>{
    if(!w?.forecast)return ''
    const f=w.forecast
    const swap=s.phase==='chase'&&s.level===5&&f.change
-   return `<div class="gl-weather">${w.pit?'Salida desde boxes · ':''}Q1 P${w.q1} · ${w.q1<=8?'Q2 P'+w.start:'Fuera de Q2'} ${w.sprint?'· Sprint P'+(w.sprint.indexOf(0)+1)+' (+'+(Sectores.sprint[w.sprint.indexOf(0)]||0)+')':''}
+   return Vista22.readings()+`<div class="gl-weather">${w.pit?'Salida desde boxes · ':''}Q1 P${w.q1} · ${w.q1<=8?'Q2 P'+w.start:'Fuera de Q2'} ${w.sprint?'· Sprint P'+(w.sprint.indexOf(0)+1)+' (+'+(Sectores.sprint[w.sprint.indexOf(0)]||0)+')':''}
    <p>${f.heat} °C en pista · Viento ${f.wind} km/h · ${f.change?(f.wet?'Se abre una línea seca':'Se aproxima la lluvia'):'Tiempo estable'} · ${Sectores.tyres[w.tyre]}</p>
    ${swap?'<p>Bandera blanca. Cambiar de moto cuesta 14,5 s y estrena neumáticos.</p>':''}
    ${s.phase==='race'||swap?group('tyre',Sectores.tyres,w.tyre):''}
@@ -215,7 +218,7 @@ const Gloria=(()=>{
      case 'slot':return Partida.switchTo(i)
      case 'install':return install()
      case 'pref':prefs[arg]=!prefs[arg];write('prefs',prefs);apply();return showOptions()
-     case 'pace':case 'mode':prefs.race=i;write('prefs',prefs);return cmd==='mode'?showOptions():play()
+     case 'pace':case 'mode':if(s.road?.mode===0)prefs.highlights=i;else prefs.race=i;write('prefs',prefs);return cmd==='mode'?showOptions():play()
      case 'record':return record(i)
      case 'film':return showFilm(i)
      case 'relic':return modal(secrets[i],card(i%16,secrets[i],'Recuerdo secreto · '+(i+1))+'<p>'+['Dos llaves en un bolsillo. En las dos puertas pone tu apellido.','No te acuerdas del último día en que apagaste el despertador.','La primera vez os mirasteis de lejos. Hoy Nico cruza el box para abrazarte.','Dos termos y una mañana sin cronómetro.','Una caja de herramientas es el primer mueble de tu casa.','Berto ha escrito tus iniciales junto al último reglaje.','Mamá ya no pregunta si te quedas a cenar. Pone tu plato.','El sobre del buzón todavía guarda una voz.','La foto sin espectadores es la única que pediste en papel.','En el segundo contrato ya supiste dónde mirar.','Hoy no necesitaste café antes de salir.','El apellido que se oye en las gradas ya se escuchaba antes de tu debut.','Desde delante solo se ve el semáforo.','El primer alumno llegó media hora antes.','Te descubriste cantando dentro del casco.','Del fondo de la parrilla al escalón más alto.','Un chico con un mono demasiado grande esperaba a papá.','Todas las motos guardan un poco de goma en el guardabarros.','Los guantes pequeños vuelven a casa.','Cambian las voces al otro lado del muro.','Una pulsera del hospital sigue en la furgoneta.','Un solo punto separa dos vidas enteras.','Contabas los puestos con los dedos de la mano.','Apagaron el micrófono pero no dejaron de tomar notas.','Guardaste la copa donde antes iban los bocadillos.'][i]+'</p>'+button('museum','Volver al museo'),'Legado')
@@ -234,7 +237,9 @@ const Gloria=(()=>{
        t.day.order=i;s.rapport=e.clamp(s.rapport+[7,-4,-12][i]);s.setup+=[0,2,0][i];s.fans+=i===2?200:0
        t.office.push([e.now(s),i]);e.bulletin(s,['La fábrica reparte la nueva pieza.','El otro lado del box acusa al equipo de favoritismo.','La prensa publica la orden interna.'][i]);return update()
      case 'tune':e.tuning(s,i);return update(()=>modal('El informe de Berto','<p>«'+['Falta empuje al salir de la curva.','Me cuesta cerrar la trazada.','La maneta se hunde al final de recta.','El control corta demasiado pronto.','El aire me levanta el casco.','La moto rebota al inclinar.','No me fío de ese ruido.','La goma se viene abajo en cinco vueltas.'][i]+'»</p><p>Berto anota tu observación. El equipo trabaja en '+e.parts[i].toLowerCase()+' y sacrifica un punto en '+e.parts[(i+3)%8].toLowerCase()+'.</p>'+button('back','Volver al box','primary full'),'Prueba privada','pit'))
-     case 'tyre':s.week.tyre=i;return update()
+     case 'tyre':
+       if(!s.live&&(s.phase==='race'||s.phase==='chase'&&s.level===5&&s.week.forecast?.change)&&Sectores.tyres[i])s.week.tyre=i
+       return update()
      case 'sprint':t.day.sprint=i;return update()
      case 'press':{
        const r=s.history.at(-1)
@@ -253,31 +258,19 @@ const Gloria=(()=>{
    el.append(panel)
    const switcher=$('helmet20')
    switcher.textContent=prefs.helmet?'Ver mapa':'Casco'
-   let lastVoice=-20,lastPos,gear=1
-   const {ctx,bus}=Atmosphere.output()
-   const oscillators=[]
-   if(ctx)for(const type of ['sawtooth','triangle','sine','triangle']){
-     const o=ctx.createOscillator(),v=ctx.createGain(),f=ctx.createBiquadFilter()
-     f.frequency.value=type==='sawtooth'?750:450
-     o.type=type;v.gain.value=0;o.connect(f).connect(v).connect(bus);o.start()
-     oscillators.push([o,v])
-   }
-   signal.addEventListener('abort',()=>{Dubbing.stop();for(const [o,v] of oscillators){o.stop();v.disconnect()}})
-   function draw(x,active){
-     const u=x.at*3,turn=Math.sin((u+G.trackId(s))*Math.PI*2)*.7+Math.sin(u*3.13)*.3
-     const speed=Math.floor((119+37*s.level)*(1-.59*Math.abs(turn)))
-     const rpm=4600+speed%43*176
-     const shift=Math.min(6,1+Math.floor(speed/43))
-     const ahead=x.order[x.pos-2],dist=ahead===undefined?9999:x.gaps[0]-x.gaps[ahead]
-     const vol=active&&!x.done&&!x.paused&&!document.hidden&&!Atmosphere.silent()&&!$('film')
-     for(const [j,[o,v]] of oscillators.entries()){
-       o.frequency.setTargetAtTime([rpm/54,86+speed/3,54,164+Math.sin(u*3)*12][j],ctx.currentTime,.065)
-       const pulse=Math.max(0,Math.sin(x.at*69))**10
-       const gain=[shift!==gear?.012:.059,.022+.016*Math.sin(u*5),pulse*(dist<450?.11:.045),Math.max(0,1-dist/600)*.065][j]
-       v.gain.setTargetAtTime(vol?gain:0,ctx.currentTime,.045)
+   let lastVoice=-20,lastPos
+   const sound=Atmosphere.trackside(signal,s.level)
+   signal.addEventListener('abort',()=>Dubbing.stop())
+   function draw(x,active,pose){
+     if(!pose){
+       const u=x.at*3,turn=Math.sin((u+G.trackId(s))*Math.PI*2)*.7+Math.sin(u*3.13)*.3
+       const speed=Math.floor((119+37*s.level)*(1-.59*Math.abs(turn)))
+       pose=[speed,20,65,0,Math.min(6,1+Math.floor(speed/43))]
      }
-     if(lastPos&&x.pos&&x.pos!==lastPos&&prefs.vibrate)navigator.vibrate?.(27)
-     lastPos=x.pos;gear=shift
+     x.lastLap=x.lap===run.total
+     sound(x,pose,active)
+     if(lastPos&&x.pos&&x.pos!==lastPos&&prefs.vibrate&&!x.reduced&&!x.paused)navigator.vibrate?.(27)
+     lastPos=x.pos
    }
    function talk(v){
      if(prefs.helmet||s.live?.paused||v.at-lastVoice<.65&&!['Meta','Caída'].includes(v.kind))return
@@ -295,8 +288,18 @@ const Gloria=(()=>{
    if(!status)return
    status.textContent='Preparando los archivos de esta instalación…'
    try{
-     await navigator.serviceWorker.register('./sw.js')
-     const reg=await navigator.serviceWorker.ready
+     const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+     const fresh=reg.installing||reg.waiting
+     if(fresh&&fresh.state!=='activated')await new Promise((ok,fail)=>{
+       const change=()=>{
+         if(fresh.state==='activated'||fresh.state==='redundant'){
+           fresh.removeEventListener('statechange',change)
+           fresh.state==='activated'?ok():fail()
+         }
+       }
+       fresh.addEventListener('statechange',change);change()
+     })
+     await navigator.serviceWorker.ready
      const pipe=new MessageChannel()
      pipe.port1.onmessage=x=>status.textContent=x.data
      reg.active.postMessage('precargar',[pipe.port2])

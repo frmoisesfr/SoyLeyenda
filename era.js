@@ -259,7 +259,7 @@ const Era=(()=>{
    if(t.own.includes(2))s.energy=clamp(s.energy+3)
    if(t.own.includes(5))limit(s,6,-3)
    if(t.own.includes(8))s.fans+=45
-   if(s.rapport<30&&rng(s,454)<.3){t.chief=1+(t.chief||0);bulletin(s,'La dirección cambia el responsable de desarrollo. Berto sigue en pista.')}
+   if(s.rapport<30&&rng(s,454)<.3){t.chief=1+(t.chief||0);bulletin(s,'La dirección cambia el responsable de desarrollo.'+(s.road?.mentor?' Berto sigue asesorando desde el taller.':' Berto sigue en pista.'))}
    universe(s,r)
    if(r.pos===1||r.crash||!r.round||r.week?.start===1||r.round===rounds(s)-1)t.book.push({n:now(s),pic:r.crash?8:r.pos===1?13:r.week?.start===1?4:2})
  }
@@ -268,7 +268,9 @@ const Era=(()=>{
  const mental=s=>{
    if(!active(s))return 0
    const [c,f,p,k,m,h,b,o]=s.tour.mind
-   return (c+k+m+h-f-p-b-170)/36+o/110-s.tour.wounds.filter(x=>x.scar).length
+   const scars=s.tour.wounds.filter(x=>x.scar).length
+   const penalty=s.road&&now(s)>=s.road.from?Math.min(5,Math.sqrt(scars)):scars
+   return (c+k+m+h-f-p-b-170)/36+o/110-penalty
  }
  const setup=s=>active(s)?(s.tour.bikes[s.team].reduce((a,b)=>a+b)/8-51)*.17+mental(s):0
  function tuning(s,j){

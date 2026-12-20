@@ -26,7 +26,8 @@ const Cast=(()=>{
   }
   function pause(person,line){
     const text=spoken(person,line)
-    if(/…|miedo|perdón|lo siento|te prometí|despedida/i.test(text))return 435
+    if(/dormirme|guardé porque|me enteré|última (caja|temporada)|guardar el secreto|una hoja en blanco/i.test(text))return 620
+    if(/…|miedo|perdón|lo siento|te prometí|despedida|volver a confiar|dos sacos/i.test(text))return 470
     if(/[!?]$/.test(text))return text.length<30?170:220
     return text.length>68?325:245
   }
@@ -149,7 +150,7 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
   function start(root,one){
     stop()
     if(!available(root))return
-    const lines=one?[one]:[...root.querySelectorAll('.take')]
+    const lines=one?[one]:[...root.querySelectorAll('.take')].filter(el=>!el.closest('details:not([open])'))
     if(!lines.length)return
     const run=current={root,controller:new AbortController(),...Atmosphere.output()}
     root.querySelector('.listen-all')?.setAttribute('aria-pressed','true')
@@ -190,7 +191,7 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
   function auto(root){
     if(!root||!av.autoVoice||!root.querySelector('.take'))return
     // Se puede abrir una película en el mismo turno que el capítulo.
-    queueMicrotask(()=>{if(available(root))start(root)})
+    queueMicrotask(()=>{if(available(root)&&!root.querySelector('#r22-play[data-paused]'))start(root)})
   }
   function portraits(root){
     for(const take of root.querySelectorAll('.speech .take')){

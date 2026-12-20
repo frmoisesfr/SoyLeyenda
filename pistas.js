@@ -36,6 +36,7 @@ const Pistas=(()=>{
  ]
  function flash(s,run,E){
   const part=s.week.log.length
+  if(run.entry.v22)return s.week.flashes?.[part]?null:run.entry.signal
   if(!s.visor||E.now(s)<s.visor.from||!run.entry.frames||run.entry.crash||s.week.flashes?.[part]||part&&E.draw(s,4101+part,4)>1)return
   const index=E.draw(s,4120+part,run.entry.frames.length-1)+1
   let id=E.draw(s,4140+part,10)
@@ -45,6 +46,7 @@ const Pistas=(()=>{
   return {at:run.start+index/3,index,id,part}
  }
  function resolve(s,event,pick,E){
+  if(event?.v22)return (typeof module==='undefined'?Curvas:require('./curvas')).resolve(s,event,pick)
   const w=s.week
   w.flashes??={}
   if(w.flashes[event.part]||![0,1,2,3].includes(pick)||event.part!==w.log.length)return

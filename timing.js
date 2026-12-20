@@ -52,8 +52,9 @@ const Timing=(()=>{
   function build(s,entry){
     const w=s.week,part=w.log.length,total=game.laps(s)
     const cuts=[0,Math.ceil(total/2)-1,total-1,total]
-    const start=cuts[part],end=entry.crash?start+2/3:cuts[part+1]
+    const start=cuts[part],end=entry.crash?start+(entry.v22?entry.frames.length:2)/3:cuts[part+1]
     const first=checkpoint(w.log.at(-1),w.grid)
+    if(entry.v22&&!part)first.order.forEach((v,i)=>first.gaps[v]=!v&&w.pit?4300:i*90)
     const last=checkpoint(entry,w.grid)
     if(entry.crash){
       // Hasta la caída el piloto sigue rodando en el grupo.
@@ -80,20 +81,28 @@ const Timing=(()=>{
       }
       const prev=nodes.at(-1)
       nodes.push(node)
-      for(const pass of crossings(prev,node)){
+      const crosses=node.apex?
+        crossings(prev,node.apex).map(p=>({...p,t:p.t/2})).concat(crossings(node.apex,node).map(p=>({...p,t:.5+p.t/2}))):
+        crossings(prev,node)
+      for(const pass of crosses){
+        if(entry.fall&&k===count&&(!pass.winner||!pass.loser))continue
         events.push({...pass,at:start+(k-1+pass.t)/3,sector:(k-1)%3+1,lap:start+Math.ceil(k/3)})
       }
     }
     function sample(at){
-      const elapsed=Math.max(0,Math.min(count,(at-start)*3))
+      const raw=Math.max(0,Math.min(count,(at-start)*3))
+      const elapsed=Math.abs(raw-Math.round(raw))<1e-8?Math.round(raw):raw
       const i=Math.min(count-1,Math.floor(elapsed))
-      const frame=sector(nodes[i],nodes[i+1],elapsed-i)
+      const apex=nodes[i+1].apex,u=elapsed-i
+      const frame=apex?(u<.5?sector(nodes[i],apex,u*2):sector(apex,nodes[i+1],u*2-1)):sector(nodes[i],nodes[i+1],u)
       const done=at>=end
       const lap=Math.min(Math.floor(at)+1,Math.ceil(end))
       if(done&&entry.crash)frame.order=entry.order
       const pos=frame.order.indexOf(0)+1
       const initial=entry.set!=null&&w.log.length&&entry.set!==w.log.at(-1).set?100:w.grip
-      return {...frame,wet:nodes[i+1].wet??wet,lap,pos,done,at,grip:Math.round(initial+(entry.grip-initial)*elapsed/count)}
+      const info=nodes[i+1]
+      const grip=entry.v22?Math.round((nodes[i].grip??initial)+(info.grip-(nodes[i].grip??initial))*(elapsed-i)):Math.round(initial+(entry.grip-initial)*elapsed/count)
+      return {...frame,wet:info.wet??wet,lap,pos,done,at,grip,...(entry.v22?{rain:info.rain,light:info.light,zone:info.zone,metric:entry.trace[i],part:elapsed-i}:{})}
     }
     return {events,sample,start,end,total,lapMs,entry,wet}
   }
@@ -137,15 +146,22 @@ const Timing=(()=>{
       const moves=events.filter(e=>e.lap===lap)
       for(const pass of moves){
         const {winner,loser,sector,pos:p}=pass
-        const zone=['al frenar en el primer sector','en la zona enlazada','en el último sector'][sector-1]
+        const zone=entry.v22?'en '+game.A.zone(game.trackId(s),pass.sector-1).name:['al frenar en el primer sector','en la zona enlazada','en el último sector'][sector-1]
         const text=winner===0?'¡Pasas a '+who(loser)+' '+zone+'! '+(p===1?'Te pones en cabeza.':'Subes a P'+p+'.'):
           loser===0?who(winner)+' te supera '+zone+'. Caes a P'+(p+1)+'.':
           who(winner)+' adelanta a '+who(loser)+' '+zone+' y '+(p===1?'toma el mando.':'se coloca en P'+p+'.')
         add(pass.at,lap,text,winner===0?'Adelantas':loser===0?'Te superan':p===1?'Nuevo líder':'Adelantamiento')
       }
     }
+    if(entry.v22&&entry.flash){
+      const f=entry.flash,z=game.A.zone(game.trackId(s),f.index)
+      const step=entry.frames[f.index],p=step.order.indexOf(0)+1
+      const msg=game.C.incidents[f.id][f.pick+1]+' en '+z.name+'. '+(step&&f.target?
+        (step.gaps[0]>step.gaps[f.target]?who(f.target)+' sigue por delante.':'Tienes a '+who(f.target)+' detrás.'):'El muro te marca P'+p+'.')
+      if(f.at+1/3<end-1e-6)add(f.at+1/3,Math.floor(f.at)+1,msg,'Tu maniobra')
+    }
     const finish=sample(end)
-    const text=entry.crash?'¡Caída en el segundo sector! Quedas fuera de carrera.':
+    const text=entry.fall?'¡Caída en '+game.A.zone(game.trackId(s),entry.fall.sector-1).name+'! '+entry.fall.cause+'.':entry.crash?'¡Caída en el segundo sector! Quedas fuera de carrera.':
       end===total?(finish.pos===1?'¡Victoria! Cruzas la meta con '+seconds(finish.gaps[finish.order[1]])+' de ventaja.':
       'Bandera a cuadros. Gana '+who(finish.order[0])+'. Terminas en P'+finish.pos+' a '+seconds(finish.gaps[0])+'.'):
       'El muro te marca P'+finish.pos+'. '+(end===total-1?'Queda una vuelta. Decide cómo afrontar el final.':'Llega el momento de ajustar la estrategia.')

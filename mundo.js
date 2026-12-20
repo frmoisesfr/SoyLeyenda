@@ -39,6 +39,8 @@ const Mundo=(function(){
   const v=s.visor,n=Era.now(s),r=s.history.at(-1),win=r?.pos===1
   const head=[r?position(r)+' en '+r.track:'Un dorsal nuevo en el paddock',r?.risk21?'¿Demasiado riesgo en el box?':'¿Quién ocupará el próximo asiento?',r?.week?'El coste de salir desde P'+r.week.start:'Primera toma de contacto',G.classes[s.level]+' · '+s.country+' sigue a su piloto',s.family<50?'El precio de tantos viajes':'La gente detrás del casco',win?'La voz de la victoria':'El domingo, desde dentro']
   const line=[r?'Suma '+r.points+' puntos en la carrera principal.':'El equipo prepara el estreno.',s.tour.pre!=null?'Hay un preacuerdo para la próxima temporada.':'La fábrica evita confirmar movimientos.',r?.week?'Goma restante al cierre, '+r.week.grip+' %.':'Aún faltan referencias.',G.legacy(s).wins+' victorias en la trayectoria.','La relación familiar marca '+s.family+' sobre 100.','La última tertulia ya está disponible.']
+  const item=s.road?.letters.find(l=>l.open&&n-l.n<=1)
+  if(item&&i===1){head[i]='Lo que se oyó en el paddock';line[i]=item.text}
   if(v.lineage.length&&i===3){
    const l=v.lineage.at(-1)
    line[i]+=' '+l.name+(l.gp?' lo comenta en la cabina.':' sigue la carrera desde el muro de su escudería.')
@@ -103,8 +105,14 @@ const Mundo=(function(){
   })
   for(const m of v.mem){
    const p=Libreto.scripts[m.id]
-   out.push([p.title,m.people.join(', ')+' · «'+p.lines[m.j]+'» '+(m.i===4?'Guardé silencio.':'Respondí «'+(m.j===0&&m.i===0?Hilos[m.id][1]:Libreto.replies[m.j][m.i])+'»')+(m.promise?' Cumplí mi promesa.':'')+(m.shared?' Lo supo '+m.shared+'.':''),[0,2,21,3,4,10,16,12,20,8][p.group],m.n])
+   out.push([p.title,m.people.join(', ')+' · «'+p.lines[m.j]+'» '+(m.i===4?'Guardé silencio.':'Respondí «'+Replicas.answer(m.id,m.j,m.i,!!m.text22)+'»')+(m.promise?' Cumplí mi promesa.':'')+(m.shared?' Lo supo '+m.shared+'.':''),[0,2,21,3,4,10,16,12,20,8][p.group],m.n])
   }
+  for(const c of s.road?.chapters||[]){
+   const p=Tramas.book[c.id]
+   c.dates.forEach((n,j)=>out.push([p.title,j===2?(p.closing||c.who)+' · «'+p.ends[Cronicas.route(c)]+'»':(j===0?c.who:personName(p.second,c))+' · «'+(j===0?p.open:(c.picks[0]?p.right:p.left)[0])+'» Respondí «'+Cronicas.historyLine(c,j)+'»',p.art,n]))
+  }
+  function personName(name,c){return name==='Pareja'?c.who:name}
+  for(const [n,i,who] of s.road?.quiet||[]){const [label,pic,,line,desc]=Tramas.quiet[i];out.push([label,who+' · «'+line+'» '+desc,pic,n])}
   for(const [n,i] of v.rareLog||[])out.push(['Fuera de programa',Director.rare[i]+' Decidí echar una mano.',9,n])
   for(const [n,i,yes] of v.covers)out.push([media[i],writers[i]+' pidió una entrevista. '+(yes?'Le conté mi versión.':'Preferí callar.'),17,n])
   for(const [n,i] of v.posts)out.push(['Mensaje a la grada',posts[i],14,n])
@@ -119,7 +127,7 @@ const Mundo=(function(){
   const list=chapters(),[title,text,pic,n]=list[i]
   modal('Mi autobiografía',`<div class="cover21">${art(pic)}<small>${day(n)} · ${Era.age(s,n)} años</small><h2>${html(title)}</h2></div><p>${html(text)}</p>
   <div class="gl-menu">${i?b('book-'+(i-1),'‹ Anterior','link'):''}${i<list.length-1?b('book-'+(i+1),'Siguiente ›','link'):''}</div>`+
-  b('pdf','Descargar biografía PDF','primary full')+b('films','Cine de mi carrera')+b('lineage','Mi universo')+
+  btn('r-cinema','Documentales y repeticiones','secondary full')+b('pdf','Descargar biografía PDF','primary full')+b('films','Cine de mi carrera')+b('lineage','Mi universo')+
   '<details><summary>Índice · '+list.length+' capítulos</summary>'+list.map(([title,,,n],j)=>b('book-'+j,day(n)+' · '+html(title))).join('')+'</details>','Capítulo '+(i+1)+' de '+list.length)
  }
  // PDF 1.4 con fuentes de navegador rasterizadas. Sin dependencias ni servicios externos.
@@ -156,7 +164,7 @@ const Mundo=(function(){
     for(const line of lines){c.fillText(line,65,y,890);y+=36}
     y+=39;i++
    }
-   c.fillText('Detrás del visor     /     '+(kids.length+1),65,1405)
+   c.fillText('La memoria del asfalto     /     '+(kids.length+1),65,1405)
    const jpeg=Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.84).split(',')[1]),x=>x.charCodeAt(0))
    const id=3+kids.length*3,cmd='q 512 0 0 724 0 0 cm /Foto Do Q'
    kids.push(id+' 0 R')

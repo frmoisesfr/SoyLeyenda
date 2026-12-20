@@ -93,7 +93,7 @@ const anchor=i=>i%2?'Cruz':'Alma'
 const farewell='Vamos, hijo. Ponte el casco. Hoy empieza todo.'
 function catalogue(record){
  for(const [id,p] of scripts.entries()){
-  const ages=[0,1,2,3,5,7].includes(p.group)?[12,24]:[24]
+  const ages=[0,1,2,3,5,7].includes(p.group)||id===54||id===55?[12,24]:[24]
   for(const age of ages){
    record('Yo',p.question,age);record('Yo',extras[id][1],age)
    for(const a of p.who==='Pareja'?partners:[p.who]){

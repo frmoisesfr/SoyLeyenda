@@ -47,6 +47,7 @@ Un jubilado busca al compañero con el que pintó la primera línea de meta.|La 
   const open=v.threads.filter(t=>t.picks.length<5&&(L.scripts[t.id].group!==4||t.person===s.partner))
   const list=L.scripts.filter(p=>{
    const t=v.threads.find(t=>t.id===p.id)
+   if(s.road&&n>=s.road.from&&!t&&(p.id===46||p.id===31&&s.road.mentor||p.group===6&&s.road.independent))return false
    if(soft&&intense.includes(p.id)||p.group===4&&(!s.partner||a<18||t&&t.person!==s.partner))return false
    if(p.group===2&&a>=19||p.group===6&&a<18||p.group===8&&a<29||p.group===9&&p.id>=56&&a<28)return false
    if(t)return t.picks.length<5&&n>=t.next
@@ -90,7 +91,7 @@ Un jubilado busca al compañero con el que pintó la primera línea de meta.|La 
   const axis=p.group<3?'family':p.group===4?'love':p.group===7?'tension':'rapport'
   s[axis]=clamp(s[axis]+(axis==='tension'?-1:1)*Math.sign(delta)*2)
   E.shift(s,[i===3?-2:1,0,i===3?4:-2,0,0,i===0?3:-1])
-  const m={n,id,j,i,special:c.special,age:age(s),people,delta,promise,absent:p.group===0&&!people.includes('Mamá')?'Mamá':'',mood:s.mood,weight:1+(j===4?4:j===2?3:0)}
+  const m={n,id,j,i,text22:!!s.road&&n>=s.road.from,special:c.special,age:age(s),people,delta,promise,absent:p.group===0&&!people.includes('Mamá')?'Mamá':'',mood:s.mood,weight:1+(j===4?4:j===2?3:0)}
   if(i===1&&j===2&&id<40){
     m.shared=p.group<3?'Inés':'Cruz'
     E.bulletin(s,actor+' ha sabido que hablaste con '+m.shared+' sobre «'+p.title+'».')

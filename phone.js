@@ -26,7 +26,9 @@ const Phone=(()=>{
   function inbox(u){
     const rows=[...new Map(items.messages.slice().reverse().map(x=>[x.contact,x])).values()].sort((a,b)=>b.at-a.at)
     const notes=Object.values(s.calls||{}).filter(i=>i===2).length
-    return Paths.phoneLink()+button('voices',icon('audio',21)+'<span><b>Personas y voces</b><small>Relaciones · '+notes+' '+(notes===1?'nota de voz':'notas de voz')+'</small></span>'+icon('chevron-right',16),'inbox-row to-voices')+
+    const privateCount=s.road?.letters.filter(x=>!x.open).length||0
+    const people=s.road?btn('r-life',icon('message-circle',21)+'<span><b>Mi entorno</b><small>'+privateCount+' mensajes privados · Historias personales</small></span>'+icon('chevron-right',16),'inbox-row to-voices'):''
+    return people+Paths.phoneLink()+button('voices',icon('audio',21)+'<span><b>Personas y voces</b><small>Relaciones · '+notes+' '+(notes===1?'nota de voz':'notas de voz')+'</small></span>'+icon('chevron-right',16),'inbox-row to-voices')+
       `<div class="inbox-title"><b>Conversaciones</b>${u.messages?button('read','Marcar como leídas'):''}</div>`+
       rows.map(m=>{
         const id=m.contact,[name,role]=Mobile.people[id]
@@ -79,7 +81,8 @@ const Phone=(()=>{
       }).join('')+more(items.social)
   }
   function news(){
-    return btn('v-press','Portadas y radio','secondary full')+`<div class="paper"><div class="eyebrow">Prensa del campeonato</div>`+
+    const hot=s.road?.letters.filter(l=>l.open).slice(0,4).map(l=>'<details class="article"><summary><span class="byline"><b>Desde el paddock</b><small>'+Gloria.day(l.n)+'</small></span><span class="paper-title">'+html(l.text)+icon('chevron-down',16)+'</span></summary><p>'+html(l.who)+' · Prensa del campeonato</p></details>').join('')||''
+    return btn('v-press','Portadas y radio','secondary full')+hot+`<div class="paper"><div class="eyebrow">Prensa del campeonato</div>`+
       items.news.slice(0,limit).map((article,i)=>`<details class="article" ${i?'':'open'}>
         <summary><span class="byline"><b>${html(article.source)}</b><small>${stamp(article.at)}</small></span>
         <span class="paper-title">${html(article.title)}${icon('chevron-down',16)}</span></summary>

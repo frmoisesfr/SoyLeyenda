@@ -64,6 +64,66 @@ const Partida=(()=>{
       if(depth!==0||k!=='name')check(v,depth+1)
     }
   }
+  // Solo las partidas con el bloque nuevo pasan por estas comprobaciones.
+  // Los guardados antiguos reciben su primera semana al cerrar la ronda actual.
+  function valid22(s){
+    const x=s.road,A=game.A,n=E.now(s),total=E.total(s)
+    if(x===undefined)return !s.history.some(r=>r?.reels||r?.week?.log?.[0]?.v22)
+    const list=(a,k,p)=>Array.isArray(a)&&a.length<=k&&a.every(p)
+    const dict=a=>a&&typeof a==='object'&&!Array.isArray(a)
+    const str=x=>typeof x==='string'
+    const metric=a=>A.vector(a,11,-180,600)
+    const safeText=t=>str(t)&&!/[<>"&]/.test(t)
+    const actor=t=>safeText(t)&&t.length<=48
+    const map=a=>A.vector(a,12,0,11)&&new Set(a).size===12
+    const stats=a=>a&&map(a.order)&&A.vector(a.gaps,12,0,900000)
+    if(!x||!s.tour||!s.visor||!int(x.mode,0,2)||!int(x.from,1,n+1)||!A.vector(x.body,3)||!A.vector(x.strength,2)||
+       !A.vector(x.skill,5,0,30000)||!int(x.trust,0,100)||!dict(x.fear)||!dict(x.scouts))return false
+    const zones=o=>dict(o)&&Object.keys(o).every(k=>int(+k,0,65)&&String(+k)===k)
+    if(!zones(x.fear)||!Object.values(x.fear).every(v=>int(v,0,100))||!Object.entries(x.scouts).every(([key,v])=>
+        /^(p[0-9]{1,2}|g[0-9]{1,2}_[0-9]{1,10})$/.test(key)&&zones(v)&&Object.values(v).every(a=>A.vector(a,3,0,total)&&a[0]<=5&&a[1]<=5&&a[2]<=n)))return false
+    if(!list(x.chapters,12,c=>c&&int(c.id,0,11)&&actor(c.who)&&int(c.track,0,21)&&int(c.due,1,total+E.rounds(s))&&
+      list(c.picks,2,v=>int(v,0,1))&&c.picks.length>0&&(!c.closed||c.picks.length===2)&&
+      A.vector(c.dates,c.picks.length+Number(!!c.closed),1,n)&&c.dates.every((d,i)=>!i||c.dates[i-1]<=d)&&
+      list(c.known,15,actor)&&c.known.includes('Yo')&&c.known.includes(c.who)&&(c.id!==3||int(c.scar,0,65)))||
+      new Set(x.chapters.map(c=>c.id)).size!==x.chapters.length||!list(x.quiet,12,a=>Array.isArray(a)&&int(a[0],1,n)&&int(a[1],0,11)&&actor(a[2]))||
+      !list(x.letters,150,l=>l&&int(l.n,1,n)&&actor(l.who)&&str(l.text)&&int(l.topic,-1,11)&&typeof l.open==='boolean'))return false
+    if(x.apology&&(!game.H.at(s,2)?.closed||!int(x.apology.due,1,total)))return false
+    const w=x.week
+    if(!w&&n>=x.from)return false
+    if(w){
+      if(w.n!==n||!list(w.runs,4,r=>r&&A.vector(r.conf,4,-2,2)&&int(r.part,0,3)&&int(r.symptom,0,3)&&A.vector(r.laps,3,1000,220000)&&
+        r.ms===Math.min(...r.laps)&&Array.isArray(r.data)&&r.data.length===3&&r.data.every(a=>A.vector(a,3,0,200000))&&
+        r.laps.every((a,j)=>a===r.data.reduce((v,col)=>v+col[j],0)))||!int(w.selected,0,Math.max(0,w.runs.length-1))||
+        w.lock&&!w.runs.length||w.work!=null&&!int(w.work,0,4)||w.diagnosis!=null&&!int(w.diagnosis,0,3))return false
+      if(w.follow){
+        const {id,k,phase,info}=w.follow,c=game.H.at(s,id)
+        if(!c||!int(k,0,2)||c.dates[k]!==n||phase!==s.phase||!['practice','result'].includes(phase)||!str(info))return false
+      }
+    }
+    const flash=f=>f&&f.v22&&int(f.id,0,6)&&int(f.pick,0,3)&&int(f.part,0,2)&&int(f.index,0,71)&&int(f.target,0,11)&&
+       int(f.zone,0,65)&&int(f.ms,-5000,5000)&&Array.isArray(f.deltas)&&f.deltas.length===2&&f.deltas.every(Number.isFinite)&&Number.isFinite(f.risk)
+    const lab=l=>l&&A.vector(l.conf,4,-2,2)&&int(l.part,0,3)&&int(l.delta,-2000,2000)
+    const validWeek=v=>v&&lab(v.lab)&&int(v.experience,0,2)&&(!v.flashes||Object.values(v.flashes).every(flash))&&
+      list(v.log,3,e=>e?.v22&&int(e.set,0,3)&&int(e.choice,0,2)&&list(e.splits,72,Number.isFinite)&&
+        (!e.flash||flash(e.flash))&&(!e.frames||e.frames.length===e.splits.length&&list(e.frames,72,q=>stats(q)&&stats(q.apex)&&int(q.zone,0,65))&&
+        list(e.stock,12,t=>Array.isArray(t)&&t.length===8&&t.every(y=>Number.isFinite(y)&&y>=0&&y<=136))&&e.stock.length===12&&A.vector(e.compound,12,0,3)&&
+        e.trace?.length===e.splits.length&&Array.isArray(e.moments))&&
+        (!e.trace||list(e.trace,72,metric)&&list(e.refTrace,72,metric)&&e.trace.length===e.refTrace.length))
+    if(n>=x.from&&s.week&&(s.week.lab||game.segments.includes(s.phase)||s.phase==='qualifying')&&!validWeek(s.week))return false
+    if(n>=x.from&&game.segments.includes(s.phase)&&(!s.week?.forecast||!int(s.week.tyre,0,3)||!s.week.log.every(e=>e.frames)))return false
+    return s.history.every((r,i)=>{
+      if(!r)return false
+      if(!r.reels)return !r.week?.log?.[0]?.v22
+      if(i+1<x.from||!int(r.circuit,0,21)||!validWeek(r.week)||!r.reels.length)return false
+      return list(r.reels,4,v=>{
+        const m=v?.m
+        return actor(v?.name)&&metric(v.metric)&&int(v.light,0,3)&&A.vector(m,11,-900000,900000)&&int(m[0],0,4)&&int(m[1],0,71)&&
+          m[2]===r.circuit*3+m[1]%3&&int(m[3],1,12)&&int(m[4],0,12)&&int(m[5],0,11)&&int(m[8],0,1)&&int(m[9],-1,3)&&
+          (v.move==null||int(v.move,0,6)&&m[9]>=0)&&(m[0]!==2||r.fall?.zone===m[2]&&str(r.fall.cause))
+      })
+    })
+  }
   function decode(raw){
     requireValid(typeof raw==='string'&&raw.length<=limit)
     const file=JSON.parse(unpack(raw))
@@ -88,7 +148,7 @@ const Partida=(()=>{
         v.lineage.every(l=>typeof l.name==='string'&&typeof l.rival==='string')&&
         (!v.day||Array.isArray(v.day.used)&&int(v.day.left,0,6)))
     }
-    requireValid(game.bonds.valid(c)&&game.lives.valid(c))
+    requireValid(game.bonds.valid(c)&&game.lives.valid(c)&&valid22(c))
     const p=game.restore(c)
     requireValid(['energy','health','mood','family','speed','corner','control','rapport','prestige','love','tension'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100)&&
       Number.isFinite(p.fans)&&Number.isFinite(p.cash)&&p.cash>=0&&Number.isFinite(p.setup)&&

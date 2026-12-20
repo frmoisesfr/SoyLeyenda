@@ -1,8 +1,92 @@
-# Soy Leyenda · 0.21 · Detrás del visor
+# Soy Leyenda · 0.22 · La memoria del asfalto
 
 Campaña individual de motociclismo en español. Edición exclusivamente web para navegadores de ordenador y móvil. Este apartado sustituye las reglas de las ediciones anteriores cuando difieren. El resto del documento conserva el historial de diseño.
 
-[Jugar](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar la web para jugar sin red](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.21) · [Instrucciones](README.md)
+[Jugar](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar la web para jugar sin red](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.22) · [Instrucciones](README.md)
+
+## 0.22 · Alcance y experiencias
+
+Edición estática individual para ordenador y móvil. La portada, el motor, los rivales, la música, los vídeos, la voz, los reglajes, el teléfono y los guardados funcionan en el navegador. GitHub Pages es el punto de distribución y el ZIP se abre desde disco. No hay cuentas, clasificación remota, analítica, servicios de IA en ejecución ni servidor de partidas. Las clasificaciones corresponden a los participantes simulados de la carrera.
+
+En la bienvenida y en **Ajustes** se elige una experiencia para cada piloto. Es independiente del aspecto, la vista Aventura o Gestión y la duración del calendario. La selección viaja en el JSON. Si el tramo ya está en directo se conserva su decisión pendiente hasta terminarlo.
+
+| Experiencia | Preparación | Directo |
+|---|---|---|
+| Narrativa | Completa las tareas del día y delega la comparación. El equipo explica su elección y la diferencia de tiempo | Menos interrupciones y prioridad a los duelos decisivos |
+| Inmersiva, inicial | Ofrece la rutina, entrenamiento y tandas con opción de delegar | Muestra la zona, el estado del carril y el agarre de cada rueda |
+| Simulación | Abre el ajuste fino, muestra componentes y tiempos detallados | Indica agua, desgaste de flancos, temperaturas y más oportunidades contextuales |
+
+### Fase 1 · Leer la pista
+
+[Asfalto](asfalto.js) define tres referencias de frenada, paso por curva o aceleración para cada uno de los 22 trazados. Cada zona tiene nombre, lado, geometría, desnivel, anchura útil, irregularidad, drenaje y desgaste. Son trazados y parciales ficticios. El tiempo puede cambiar de forma escalonada entre sectores. El carril de paso se limpia antes que los extremos.
+
+[Curvas](curvas.js) evalúa a doce participantes y mantiene el orden y las diferencias en milisegundos. Para cada moto sigue goma delantera, trasera, temperaturas y cuatro flancos. El compuesto, el material, el ritmo, el apoyo, la trazada, los errores y la lluvia afectan al paso. Se conservan las tres decisiones estratégicas de salida, mitad y última vuelta. Una bandera amarilla impide ganar puestos y una roja reagrupa. En MotoGP se mantiene el cambio de moto por variación del tiempo.
+
+- En cada tramo puede surgir una decisión adicional de ataque, defensa, agua, goma, avería, cansancio o miedo. La oportunidad se calcula a la entrada. Para atacar debe existir un rival inmediatamente delante dentro del margen de esa curva. Para defenderlo debe haber otro piloto cerca por detrás. Una situación sin decisión puede transcurrir en silencio.
+- Hay cuatro respuestas por incidente, de mayor a menor riesgo. Se ponderan el hueco, la defensa rival, los datos de las gomas, el agua, el reglaje y la propia maniobra. [Pistas](pistas.js) conserva el sistema previo en rondas antiguas. La elección se guarda una sola vez. Saltar un tramo respeta la pausa de decisión y el cronómetro opcional.
+- Los pilotos pueden destacar en lluvia, frenada, presión, aceleración, conservación o exterior. La lectura del interior y el cruce se guarda por piloto y curva durante tres temporadas. Un sustituto tiene su propia identidad. Compartir pista con Nico le enseña la frenada y permite al protagonista aprender su salida.
+- Los puntos de entrada, vértice y salida alimentan el [cronometraje](timing.js), los adelantamientos, la narración y la cámara. Una caída termina la simulación del piloto en su sector y registra vuelta, causa y curva. La revisión de la maniobra comienza en la decisión, sin recalcular el pasado con otra tirada.
+
+### Fase 2 · Aprender a pilotar
+
+[Mi preparación y Mi box](garaje22.js) se integran entre las conversaciones y el fin de semana. En las primeras edades se trabaja con la referencia de tiza de papá. La formación júnior enseña a interpretar sensaciones. Desde MotoJunior se pueden comparar horquilla, basculante y cambio de prueba. Berto mantiene el contacto desde el taller si ya se retiró.
+
+1. Antes de rodar cabe una actividad de antebrazos, cuello y tronco, sueño, movilidad o visualización. La fuerza y estabilidad se entrenan con un coste inmediato. Las cargas, el viaje y las caídas afectan al descanso. El miedo se conserva en la curva concreta y disminuye con tiempo, rodaje y trabajo mental. La baja médica se respeta.
+2. La tanda A fija tres vueltas de serie. El jugador describe el problema. Acertar suma afinidad y preparación. Puede probar hasta tres configuraciones más de tres vueltas cada una, a dos de energía por prueba manual adicional, con excepciones por colaboración de fábrica. Los cuatro ajustes van de −2 a +2. Los extremos introducen compromisos en otros sectores.
+3. La comparación enseña vueltas y diferencias por sector. El jugador puede montar cualquiera de sus tandas. Al delegar se compara la referencia con una alternativa si hace falta y se elige la mejor vuelta. El reglaje queda fijado para clasificación y carrera. La última tanda de libres conserva las estrategias de velocidad, duración y suspensión.
+4. Agresivo, Técnico, Calculador, Espectacular y Especialista en lluvia se construyen con el pilotaje. Los puntos anteriores pierden un 20 % de peso en invierno. El ritmo tiene rendimiento decreciente cerca del límite de cada categoría. No depende de la posición actual. Las secuelas recurrentes tienen un efecto acumulado limitado en el rendimiento mental.
+
+Se mantienen los requisitos de promoción. Para MotoGP hay que cumplir edad, campeonato de Moto2, puntos, victorias, podios y duelos en la misma temporada. En 22 rondas se exigen 468 puntos, 17 podios, 11 victorias y 17 duelos, además del título y la edad mínima. La carrera más larga suma 25 temporadas y 550 rondas.
+
+### Fase 3 · Elegir las palabras
+
+[Tramas](tramas.js) y [Crónicas](cronicas.js) añaden doce historias. Cada una tiene dos decisiones binarias, una segunda conversación que depende de la primera y cuatro cierres. Cada cierre tiene su propia consecuencia escrita. Pueden transcurrir varias rondas entre actos. La fecha, edad, pareja, alta, resultados, presencia del rival y elecciones condicionan la aparición. Una sola campaña puede dejar historias sin abrir. Hay además doce escenas cotidianas sin pregunta.
+
+| Historia | Qué recuerda la partida |
+|---|---|
+| Dos sacos de dormir | Turnos de papá, viaje compartido y ahorro familiar antes de Moto3 |
+| La firma que faltaba | Intermediación, revisión de ofertas, dinero y prestigio |
+| Dos vueltas | Rodaje con Nico, confidencia, entrevista con Alma y cita para recuperar la confianza |
+| La marca en el asfalto | Retorno a la curva de la caída y trabajo con Cruz |
+| Un casco en la cuna | Nacimiento, intimidad, actos de patrocinio y vida en pareja |
+| El domingo sin ruido | Agotamiento, amistad con Ari y motivación |
+| Dos cajas, una pieza | Reparto de material, tandas y desarrollo técnico |
+| Dos llaves y un mapa | Traslado, viajes, descanso y relación a distancia |
+| La última llave de Berto | Relevo en el box, clases y asesoramiento desde el taller |
+| Ocho segundos | Contexto de una entrevista, confianza y audiencia |
+| El otro dorsal | Mentoría, tiempos de prueba, prestigio y escuela |
+| La última caja | Anuncio público o privado y despedida tras la última prueba |
+
+**Mi entorno** registra por separado los mensajes privados, los hechos públicos y las personas que conocen una confidencia. Las decisiones del entorno llegan aunque el piloto no abra el móvil. Una ruptura pone en pausa los diálogos de esa pareja. Una disculpa a Nico solo reabre la relación si se acude a la cita. La opción de drama reducido aparta los conflictos intensos. La escena familiar, la prensa y las negociaciones tienen pantallas y momentos distintos.
+
+Las 60 conversaciones de Aventura usan [réplicas](replicas.js), [respuestas adicionales](ecos22.js) y [preguntas personales](hilos.js). Suman 1.200 respuestas propias, cuatro por etapa en cinco etapas, más la opción de silencio. Las ya elegidas en las versiones anteriores conservan sus palabras en los recuerdos y el libro.
+
+### Fase 4 · Volver a la curva
+
+[Cámara](camara.js), [directo](live.js) y [sonido](atmosphere.js) comparten el estado de carrera. La representación WebGL anima piloto, moto, rivales, asfalto y entorno, con visor, vibración, lluvia, reflejos y cuatro condiciones de luz. La alternativa en lienzo permite continuar sin WebGL. El motor cambia con categoría y marcha. La proximidad modula rival estéreo, grada, respiración y música. Los diálogos tienen pausa, timbre según edad, emoción y tomas alternativas. El archivo de [arte y sonido](ARTE.md) detalla las dos láminas y el catálogo de 8.592 voces sintéticas locales.
+
+[La sala de cine](cine22.js) conserva hasta cuatro instantes por carrera disputada con las reglas nuevas. Reconstruye pasos, adelantamientos, caídas o llegada con los nombres y los datos de ese día. Son reconstrucciones, no grabaciones de vídeo. Se puede pausar, arrastrar, cambiar entre 0,5×, 1× y 2×, pasar de escena y salir. La vuelta al mismo circuito, el duelo con Nico o la mentoría pueden ofrecer una repetición opcional. Verla no cambia el resultado.
+
+El documental de temporada y el de trayectoria ordenan fotografías, mensajes, declaraciones, decisiones y carreras de la partida. Se abren al final o desde el archivo, incluso con una campaña incompleta. Los grandes premios anteriores a la 0.22 aportan resultados e imágenes al relato. Los datos finos de telemetría se mantienen para la última carrera disputada. Las anteriores conservan sus resúmenes e instantes.
+
+### Compatibilidad, distribución y verificación de la 0.22
+
+[Partida](local.js) mantiene las diez ranuras, los respaldos de la bóveda y el JSON portátil. Las partidas anteriores se inicializan al abrirlas y activan la nueva simulación en la siguiente ronda. Si la historia ya acabó, se respeta el final. Cambiar de navegador, perfil, dispositivo, carpeta o dirección puede separar los almacenes. Conviene exportar cada partida antes y comprobar la importación antes de borrar nada.
+
+El [paquete local](tools/local.cjs) incluye fuentes y voces para abrir `index.html` desde disco. En la web, **Preparar juego sin conexión** crea una copia voluntaria del [inventario](archivos.js). La marca de disponibilidad se escribe al terminar. Si falla la descarga puede reanudarse. Se probó la recuperación de una caché anterior con una interrupción provocada en el entorno de pruebas. El navegador puede liberar espacio y borrar recursos locales. El ZIP y el JSON permiten mantener copias independientes.
+
+**Pruebas reproducibles.** `node --test` incluye [las pruebas de esta edición](asfalto.test.js). `node tools/auditar22.cjs 8` ejecuta ocho semillas por calendario y estrategia. Las cuatro estrategias en 4, 9 y 22 rondas sumaron 96 campañas y 25.024 fines de semana. Alcanzaron MotoGP las siguientes campañas de cada ocho.
+
+| Estrategia de prueba | 4 rondas | 9 rondas | 22 rondas |
+|---|---:|---:|---:|
+| Base | 0 | 1 | 0 |
+| Gestión de box con ataques | 0 | 0 | 0 |
+| Preparación y ritmo adaptados | 2 | 8 | 8 |
+| Atacar siempre | 0 | 0 | 0 |
+
+Son estrategias fijas de prueba. Estos resultados no predicen la probabilidad de ascenso de una persona. En otra tanda de ocho campañas de 550 rondas se contrastaron 9.161 decisiones y sus 36.644 variantes. La segunda respuesta produjo 363 diferencias distintas en el sector. Ningún ataque apuntó a un rival inexistente y las decisiones respetaron los parciales previos. En 221 casos la elección cambió si el piloto acababa cayéndose en ese tramo.
+
+Se comprobaron 53 guardados de prueba de 0.21, tres directos pausados con idéntico tramo, tres historias terminadas y 50 transiciones al nuevo motor. Se verificaron también la recuperación de una copia dañada, el PDF, el reinicio, la dinastía, los cinco temas, Chrome a 320, 390, 844 y 1.440 px y WebKit a 390 px. Las pantallas móviles se emularon en el Mac. Los 8.592 MP3 se decodificaron y compararon con sus copias empaquetadas. El ZIP pasó la comprobación de integridad.
 
 ## 0.21 · Vivir la historia
 
@@ -52,6 +136,7 @@ GitHub Pages sirve recursos estáticos. El ZIP abre desde archivo local e incorp
 
 | Revisión | Alcance | Verificaciones |
 |---|---|---|
+| 0.22 | La memoria del asfalto. Carrera por zonas, puesta a punto, vida del piloto, historias y cine local | 131 pruebas, 48 cierres, 96 campañas de equilibrio, 36.644 variantes en directo, 53 guardados de 0.21, 8.592 MP3, Chrome, WebKit, instalación interrumpida y ZIP verificado |
 | 0.21 | Aventura, personas, competición y memoria local | 115 pruebas de Node, lectura de 738 estados de prueba de 0.19, migración de guardados de 0.20, copia dañada y recuperación, simulación de 550 rondas, PDF de 12 páginas, reinicio y dinastía, Chrome sin conexión a 320, 390 y 1.366 px, instalación web y verificación de ZIP |
 
 Las comprobaciones de móvil se hicieron mediante emulación en Chrome. No se verificaron teléfonos físicos. Los paquetes nativos descritos en el historial corresponden a versiones anteriores.

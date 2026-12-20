@@ -8,7 +8,7 @@ const Atmosphere=(()=>{
   const still=()=>reduce.matches||!settings.motion
   // Se conservan las dos posiciones durante la sesión. El bus de efectos es independiente.
   const songs=new Map()
-  let track=null,unlocked=false,speaking=false
+  let track=null,unlocked=false,speaking=false,intensity=1
   function duck(value){
     if(speaking===value)return
     speaking=value
@@ -59,7 +59,7 @@ const Atmosphere=(()=>{
     for(const entry of songs.values()){
       if(entry!==song&&!entry.audio.paused)mix(entry,0,.65)
     }
-    mix(song,settings.music/100*(speaking ? .21 : 1),speaking ? .09 : .45)
+    mix(song,settings.music/100*intensity*(speaking ? .21 : 1),speaking ? .09 : .45)
     if(song.audio.paused)song.audio.play().catch(()=>{}) // Otro gesto puede desbloquear el audio.
   }
   function score(phase){
@@ -67,6 +67,71 @@ const Atmosphere=(()=>{
     if(track===next)return
     track=next
     soundtrack()
+  }
+  function tension(level){
+    if(level===intensity)return
+    intensity=level;soundtrack()
+  }
+  // Motor, perseguidor, aire dentro del casco, respiración y tribuna. Se destruyen juntos.
+  function trackside(signal,level){
+    let kit=null,gear=1,change=-1
+    function setup(){
+      wake()
+      if(!ctx)return
+      const root=ctx.createGain(),pan=ctx.createStereoPanner?.()||ctx.createGain(),noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate)
+      let seed=3151
+      const data=noise.getChannelData(0)
+      for(let j=0;j<data.length;j++){seed=Math.imul(seed,1664525)+1013904223|0;data[j]=seed/2147483648}
+      root.gain.value=0;root.connect(bus);pan.connect(root)
+      const channels=['sawtooth','triangle','sawtooth','air','air','air','sine'].map((shape,j)=>{
+        const hum=shape==='air',o=hum?ctx.createBufferSource():ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter()
+        if(hum){o.buffer=noise;o.loop=true}else o.type=shape
+        g.gain.value=0
+        f.type=hum?'bandpass':'lowpass'
+        f.frequency.value=[480+level*111,700,780,1350,570,900,120][j]
+        f.Q.value=hum?[0,0,0,.8,1.8,.65,0][j]:.43
+        o.connect(f).connect(g).connect(j===2?pan:root);o.start()
+        return {o,g,f}
+      })
+      kit={root,channels,pan}
+    }
+    function quiet(){
+      if(kit)kit.root.gain.setTargetAtTime(0,ctx.currentTime,.025)
+      tension(1)
+    }
+    signal.addEventListener('abort',()=>{
+      quiet()
+      if(!kit)return
+      const saved=kit
+      for(const {o} of saved.channels)o.stop(ctx.currentTime+.12)
+      setTimeout(()=>saved.root.disconnect(),220)
+      kit=null
+    })
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()},{signal})
+    return (x,pose,immersive=true)=>{
+      if(signal.aborted||x.done||x.paused||document.hidden||silent()||document.getElementById('film')||!pose)return quiet()
+      if(!kit)setup()
+      if(!kit)return
+      const {root,channels,pan}=kit,[speed,brake,gas,,next]=pose,t=ctx.currentTime
+      const nearest=x.order.filter(Boolean).sort((a,b)=>Math.abs(x.gaps[0]-x.gaps[a])-Math.abs(x.gaps[0]-x.gaps[b]))[0]
+      const delta=nearest?x.gaps[0]-x.gaps[nearest]:2200,close=Math.max(0,1-Math.abs(delta)/625)
+      if(next!==gear){gear=next;change=t}
+      const top=[9900,11900,13300,13900,14600,17300][level],ratio=Math.min(1,speed/((24+level*5)*gear))
+      const rpm=top*(.31+.52*ratio+gas*.0016)*(t-change<.09?.78:1),freq=rpm/[118,109,91,92,76,61][level]
+      const heat=Math.min(1,.17+brake*.003+close*.48+(x.lastLap?.15:0)),pulse=1+Math.sin(t*4.2),lap=x.at%1
+      const stand=Math.max(0,Math.cos(lap*Math.PI*4))**7
+      const volumes=[.036+gas*.00032,.027,.059*close,.031+speed*.00033+Number(!!x.rain)*.055,.037*heat*pulse,.15*stand*(.38+close),.068*heat*Math.max(0,Math.sin(t*(8+heat*5)))**13]
+      const pitch=[freq,freq*.497,freq*(.94+.14*Math.tanh(-delta/235)),1000+speed*3,500+pulse*170,640+380*stand,56]
+      for(const [j,{o,g,f}] of channels.entries()){
+        const param=o.frequency||f.frequency
+        param.setTargetAtTime(pitch[j],t,.045)
+        g.gain.setTargetAtTime(volumes[j],t,j===5?.15:.04)
+      }
+      pan.pan?.setTargetAtTime((nearest%2?1:-1)*(.22+.64*close),t,.085)
+      const enabled=!Aventura.pref.ambient
+      root.gain.setTargetAtTime(!enabled?0:(immersive?1:.43)*(speaking?.4:1),t,.08)
+      tension(close>.5?.54:x.lastLap?.94:.73)
+    }
   }
   function unlock(){
     if(!track||document.getElementById('film'))return
@@ -200,5 +265,5 @@ const Atmosphere=(()=>{
     else if(!silent())wake()
   })
   sync()
-  return {duck,output,settings,score,soundtrack,cue,sparks,change,silent,reduce}
+  return {duck,output,settings,trackside,score,soundtrack,cue,sparks,change,silent,reduce}
 })()
