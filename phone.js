@@ -5,7 +5,7 @@ const Phone=(()=>{
   const button=(key,text,cls='',attrs='')=>`<button type="button" class="${cls}" data-phone="${key}" ${attrs}>${text}</button>`
   const badge=n=>n?`<span class="phone-count">${n}</span>`:''
   const stamp=at=>Mobile.day(Math.floor(at/100))
-  const status=()=>s.beat&&s.beat!=='office'?'Termina la escena para responder.':s.phase==='end'?'La campaña ha terminado. Puedes releer tu historia.':'En pista solo puedes leer. Podrás responder después de la carrera.'
+  const status=()=>s.world?.now||s.beat&&s.beat!=='office'?'Termina la escena para responder.':s.phase==='end'?'La campaña ha terminado. Puedes releer tu historia.':'En pista solo puedes leer. Podrás responder después de la carrera.'
   function shortcut(){
     const total=Mobile.unread(s).all
     return `<button class="tool phone-launch" data-do="phone" aria-label="Móvil del piloto · ${total} novedades" title="Móvil del piloto">${icon('phone',21)}${badge(total)}</button>`
@@ -26,7 +26,7 @@ const Phone=(()=>{
   function inbox(u){
     const rows=[...new Map(items.messages.slice().reverse().map(x=>[x.contact,x])).values()].sort((a,b)=>b.at-a.at)
     const notes=Object.values(s.calls||{}).filter(i=>i===2).length
-    return button('voices',icon('audio',21)+'<span><b>Personas y voces</b><small>Relaciones · '+notes+' '+(notes===1?'nota de voz':'notas de voz')+'</small></span>'+icon('chevron-right',16),'inbox-row to-voices')+
+    return Paths.phoneLink()+button('voices',icon('audio',21)+'<span><b>Personas y voces</b><small>Relaciones · '+notes+' '+(notes===1?'nota de voz':'notas de voz')+'</small></span>'+icon('chevron-right',16),'inbox-row to-voices')+
       `<div class="inbox-title"><b>Conversaciones</b>${u.messages?button('read','Marcar como leídas'):''}</div>`+
       rows.map(m=>{
         const id=m.contact,[name,role]=Mobile.people[id]
@@ -203,10 +203,10 @@ const Phone=(()=>{
     const scroll=device.querySelector('.phone-scroll')?.scrollTop||0
     const active=document.activeElement?.dataset.phone
     items=Mobile.timeline(s)
-    if(tab!=='market'&&tab!=='voices'&&(chat||tab!=='messages')&&Mobile.mark(s,chat||tab,items))save()
+    if(tab!=='circle'&&tab!=='market'&&tab!=='voices'&&(chat||tab!=='messages')&&Mobile.mark(s,chat||tab,items))save()
     const u=Mobile.unread(s,items)
-    const label=tab==='voices'?'Personas y voces':chat?Mobile.people[chat][0]:sections.find(x=>x[0]===tab)[1]
-    const inside=tab==='voices'?Calls.inbox(button):chat?messages():tab==='messages'?inbox(u):tab==='social'?social():tab==='market'?market():news()
+    const label=tab==='circle'?'Mi círculo':tab==='voices'?'Personas y voces':chat?Mobile.people[chat][0]:sections.find(x=>x[0]===tab)[1]
+    const inside=tab==='circle'?Paths.inbox():tab==='voices'?Calls.inbox(button):chat?messages():tab==='messages'?inbox(u):tab==='social'?social():tab==='market'?market():news()
     device.innerHTML=`<div class="phone-status"><span>${Mobile.day(Story.number(s))}</span><i></i>
       <span>${icon('zap',13)} ${s.energy}%</span></div>
       <div class="phone-top">${chat?button('back',icon('arrow-left'),'phone-circle','aria-label="Conversaciones"')+portrait(chat):''}
@@ -224,6 +224,13 @@ const Phone=(()=>{
     const key=event.target.closest('[data-phone]')?.dataset.phone
     if(!key)return
     const [action,value]=key.split('-')
+    if(action==='dial'||action==='meet'){
+      if(action==='dial'?Lives.contact(s,$('person').value):Lives.invitation(s,+value)){
+        changed=true;save();paint()
+        if(action==='dial')Dubbing.auto(device.querySelector('.current-video'))
+      }
+      return
+    }
     if(action==='close'||action==='resume')return device.close()
     if(['offer','counter','review','sign','cancel'].includes(action))negotiate(action,value)
     else if(action==='chat'||action==='back')chat=value

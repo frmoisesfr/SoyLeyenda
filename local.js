@@ -14,7 +14,7 @@ const Partida=(()=>{
     if(typeof value==='string')requireValid(value.length<=1000&&!/[<>"]/.test(value))
     if(typeof value==='number')requireValid(Number.isFinite(value))
     if(value&&typeof value==='object')for(const [k,v] of Object.entries(value)){
-      requireValid(/^[a-zA-Z0-9_]+$/.test(k)&&!['__proto__','prototype','constructor'].includes(k))
+      requireValid((/^[a-zA-Z0-9_]+$/.test(k)||['Papá','Mamá','Inés','Nico Weber'].includes(k))&&!['__proto__','prototype','constructor'].includes(k))
       if(depth!==0||k!=='name')check(v,depth+1)
     }
   }
@@ -30,7 +30,7 @@ const Partida=(()=>{
       Array.isArray(c.actions)&&c.actions.length<=500&&c.actions.every(x=>int(x,0,4)))
     delete c.daily
     check(c)
-    requireValid(game.bonds.valid(c))
+    requireValid(game.bonds.valid(c)&&game.lives.valid(c))
     const p=game.restore(c)
     requireValid(['energy','health','mood','family','speed','corner','control','rapport','prestige','love','tension'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100)&&
       Number.isFinite(p.fans)&&Number.isFinite(p.cash)&&p.cash>=0&&Number.isFinite(p.setup)&&

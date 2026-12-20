@@ -24,7 +24,7 @@ for(const name of fs.readdirSync('assets/voces')){
   const file='assets/voces/'+name
   write(file+'.js',"document.currentScript.take='"+base64(file)+"'\n")
 }
-write('LEEME.txt',`Soy Leyenda · 0.18 · Campaña individual
+write('LEEME.txt',`Soy Leyenda · 0.19 · Campaña individual
 
 Extrae la carpeta completa y abre index.html con un navegador moderno.
 No muevas los archivos por separado. Todo el juego funciona sin Internet.

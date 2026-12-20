@@ -84,6 +84,18 @@ function catalogue(){
   for(const next of G.classes.slice(1))record('Representante','Hay sitio para ti en '+next+'. ¿Con quién quieres dar el salto?')
   for(const p of ['Dani','Alexis','Vega','Noa'])record(p,'He visto cada vuelta. Cuando vuelvas, cenamos y me cuentas esa última curva')
   for(const [n,who,line] of require("../bonds.js").lines()){years=S.ageAt(n);record(who,line)}
+  for(const yearsAt of [12,16,24]){
+    years=yearsAt
+    const ch=require('../chapters.js')
+    for(const c of ch.deck){
+      if(years>=18||'jhfr'.includes(c.kind)||+c.kind>=0){
+        record(c.who,c.line)
+        for(const text of c.answers)record('Yo',text)
+      }
+      for(const text of c.echo)record(c.who,text)
+    }
+    for(const [person,line] of ch.extras?.(years)||[])record(person,line)
+  }
   return [...takes.values()]
 }
 if(require.main===module)console.log(JSON.stringify(catalogue()))

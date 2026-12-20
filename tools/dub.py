@@ -35,6 +35,8 @@ def render(root, seed, selected):
     todo = {}
     for take in takes:
         name = Path(take['file']).stem
+        if not selected and (HERE.parent / take['file']).exists():
+            continue
         if selected and name not in selected:
             continue
         if not selected and (target / (name + '.wav')).exists():

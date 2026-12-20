@@ -230,7 +230,7 @@ const Live=(()=>{
       last=0
       if(!done&&!state.paused&&!document.hidden&&!$('film'))frame=requestAnimationFrame(tick)
     }
-    dialog.addEventListener('close',()=>{stop();save()},{signal})
+    dialog.addEventListener('close',()=>{if(!dialog.open){stop();save()}},{signal})
     window.addEventListener('pagehide',save,{signal})
     document.addEventListener('visibilitychange',()=>{save();resume()},{signal})
     dialog.addEventListener('click',e=>{

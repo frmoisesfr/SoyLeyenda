@@ -4,7 +4,7 @@ const Mobile=(()=>{
   const game=typeof module==='undefined'?Game:require('./engine.js')
   const number=game.script.number
   const actions=new Set(['life','event','practice','qualifying','result','talk','contract'])
-  const canUse=s=>(!s.beat||s.beat==='office')&&!s.live&&actions.has(s.phase)
+  const canUse=s=>!s.world?.now&&(!s.beat||s.beat==='office')&&!s.live&&actions.has(s.phase)
   const day=n=>'T'+Math.ceil(n/4)+' · R'+((n-1)%4+1)
   const people={
     dad:['Papá','Familia','wrench','#ff995e'],
@@ -308,6 +308,9 @@ const Mobile=(()=>{
         article(post.at-b+1,'Redes',headline,name+' '+copy+' «'+post.text+'»','social')
         if(post.choice===2)msg(post.at-b+1,team,'Hemos leído tu reto. La próxima vez avísanos antes de subir el listón.')
       }
+      for(const x of s.world?.news||[]){
+        if(x.n===n&&!x.private&&!x.deleted)article(87,'Alrededor del box',x.who+' · '+x.text,x.who+' · '+x.text+'. '+(x.invite?'Tienes una invitación en tu círculo.':'Las noticias circulan por el paddock.'),'press')
+      }
       if(n===52&&s.phase==='end'){
         const end=game.endings(s).find(x=>x.id===s.ending)
         article(end?99:98,'Especial',end?name+' · '+end.title:'El adiós de '+name,game.legacy(s).verdict+' tras 52 rondas. '+(end?'Su próximo proyecto será '+end.action.toLowerCase()+'.':'Termina la carrera deportiva del dorsal '+tag+'.'),end?.art||'sunset')
@@ -359,6 +362,12 @@ const Mobile=(()=>{
     const delta=game.changes(s,reply?replySet(s,id)[choice][1]:pitch.delta)
     for(const [key,value] of Object.entries(delta))s[key]+=value
     entry[kind]=reply?{at,id,topic:topic(s,id),choice,delta}:{at,choice,delta,text:pitch.text,likes:Math.max(1,Math.round(s.fans*[.12,.08,.19][choice]))}
+    if(s.world){
+      const key=reply?3:6
+      s.world.traits[key]=Math.max(0,Math.min(100,s.world.traits[key]+(reply&&choice===1?-1:2)))
+      const who=reply&&people[id][0],p=s.world.people[who]
+      if(p)p[0]=Math.max(0,Math.min(100,p[0]+(choice?-1:3)))
+    }
     mark(s,reply?id:'social')
     return entry[kind]
   }

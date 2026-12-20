@@ -157,6 +157,7 @@ const Prologue=(()=>{
         <h1 id="welcome-title">Bienvenida <em>al box</em></h1>
         <p>En el taller, papá despega unos números de una hoja de adhesivos. ${Dubbing.mark('Papá','Mañana corres tu primera carrera. ¿Qué ponemos en el carenado?',12,'«Mañana corres tu primera carrera. ¿Qué ponemos en el carenado?»')}</p>
         ${Partida.issue?'<p class="storage-warning" role="alert">'+html(Partida.issue)+'</p>':''}
+        ${Paths.originForm()}
         <div class="debut-fields">
           <label>Nombre del piloto<input name="name" autocomplete="nickname" placeholder="Tu nombre o apodo" required maxlength="24" pattern=".*\\S.*" title="Escribe un nombre o apodo"></label>
           <label>Dorsal<input type="number" name="number" inputmode="numeric" min="1" max="99" required value="${s.number}"></label>
@@ -179,12 +180,14 @@ const Prologue=(()=>{
       $('style-preview').innerHTML=`<p>${styles[style]}</p><div>${G.styles[style][1].map((v,i)=>`<span>${G.labels[G.stats[i]]} <b>${v}</b></span>`).join('')}</div>`
     }
     form.oninput=preview
+    Paths.listen(form)
     preview()
     form.onsubmit=e=>{
       e.preventDefault()
       if(!form.reportValidity())return
       applyProfile(s,form)
       s.introduced=true
+      Paths.begin(form)
       save()
       navigate('home')
       Atmosphere.cue('tap')

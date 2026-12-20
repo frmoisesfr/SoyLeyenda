@@ -1,5 +1,6 @@
 // Motor local de la campaña.
 const Game = (() => {
+  const lives=typeof module==='undefined'?Lives:require('./lives.js')
   const episodes=typeof module==='undefined'?Episodes:require('./episodes.js')
   const script=typeof module==='undefined'?Story:require('./story.js')
   const bonds=typeof module==='undefined'?Bonds:require('./bonds.js')
@@ -504,7 +505,7 @@ const Game = (() => {
   }
   const points=[25,20,16,13,11,10,9,8,7,6,5,4]
   function standings(s){
-    const names=[s.name,...rivals], races=seasonRaces(s)
+    const names=[s.name,...(s.world?s.world.grid.map(i=>s.world.drivers[i].name):rivals)], races=seasonRaces(s)
     return names.map((name,id)=>{
       const results=races.map(r=>r.order.indexOf(id))
       return {id,name,points:results.reduce((a,p)=>a+(points[p]||0),0),results}
@@ -522,7 +523,7 @@ const Game = (() => {
   // Una misma parrilla conserva su ritmo de referencia durante todo el domingo.
   function field(s){
     const base=[46,56,69,83,102,104][s.level]+Math.min(6,(age(s)-ages[s.level])*.65)
-    return rivals.map((_,j)=>({id:j+1,score:base+5-j*1.35+roll(s,j+3)*15-7.5+
+    return rivals.map((_,j)=>({id:j+1,score:base+5-j*1.35+lives.pace(s,j,wet(s))+roll(s,j+3)*15-7.5+
       (j+1===rivalId(s)?(s.stance===1?1:0)+(s.tension>=70?2:0):0)}))
   }
   const wet=s=>track(s)[3]==='Lluvia'
@@ -672,6 +673,7 @@ const Game = (() => {
     if(report&&pos)record.report=report
     s.history.push(record)
     settle(s,record)
+    lives.classify(s,record)
     record.rank=rank(s)
     s.phase='result'
   }
@@ -703,7 +705,8 @@ const Game = (() => {
     else if(previous!=='letter'&&s.phase==='event'&&s.health<65&&script.echo(s))s.beat='letter'
   }
   function advance(s,i){
-    if(s.beat)throw Error('Termina la escena actual')
+    if(s.beat||lives.pending(s))throw Error('Termina la escena actual')
+    const previousPhase=s.phase
     const limit=s.phase==='talk'?2:s.phase==='contract'?teams.length:s.phase==='life'?relationship(s).length-2:3
     if(!Number.isInteger(i)||i<0||i>=limit)throw Error('Elección incorrecta')
     if(s.phase==='talk'){
@@ -748,6 +751,8 @@ const Game = (() => {
       sign(s,i)
     }else throw Error('Partida terminada')
     s.actions.push(i)
+    lives.learn(s,previousPhase,i)
+    if(s.phase==='event'||s.phase==='life')lives.plan(s)
   }
   function prepare(s){
     s.week=null
@@ -777,12 +782,12 @@ const Game = (() => {
     const verdict=legend?'Leyenda':gp?'Campeón de MotoGP':s.level===5?'Piloto de élite':s.level>=3?'Mundialista':titles.length?'Campeón de cantera':'Promesa'
     return {titles,gp,wins,podiums,verdict}
   }
-  const endings=s=>script.endings(s,legacy(s))
+  const endings=s=>script.endings(s,legacy(s)).concat(lives.endings(s,legacy(s)))
   function seal(s,id){
     if(s.phase!=='end'||s.ending||!endings(s).some(e=>e.id===id))throw Error('Final no disponible')
     s.ending=id
   }
-  return {script,bonds,respond,endings,seal,needsProfile,practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,track,dates,changes,advance,
+  return {lives,script,bonds,respond,endings,seal,needsProfile,practice,qualifying,moves,incident,laps,segments,segment,trackId,roll,rivalId,create,classes,teams,styles,stats,labels,age,story,track,dates,changes,advance,
     restore,manage,relationship,proposal,bargain,teamLock,terms,nextLevel,packages,stances,rival,duelRecord,sponsors,sponsorProgress,upgrades,factor,promotion,openMarket,performance,
     choose,resume,validBeat,brandWindow,brandPackages,brandLock,brandTerms,brandProposal,brandBargain,teamProgress,teamGoal,
     standings,seasonRaces,rank,targets,qualifies,premium,risk,legacy}

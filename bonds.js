@@ -202,6 +202,10 @@ const Bonds=(()=>{
       entry.diff=values.map((v,i)=>Math.min(100,Math.max(0,v+delta[i]))-v)
       entry.diff.forEach((v,i)=>values[i]+=v)
     }
+    const person=s.world?.people[who]
+    if(person){
+      values[0]=person[1];values[1]=person[0];values[2]=person[2];values[4]=person[3]
+    }
     const [friend,trust,respect,competition,hurt]=values
     const state=hurt>=18?'Hay cuentas pendientes':trust>=80?'Confianza plena':competition>=75?'Duelo personal':
       friend>=65?'Muy cerca de ti':respect>=67?'Respeto ganado':trust>=50?'En sintonía':'Con reservas'
@@ -234,6 +238,11 @@ const Bonds=(()=>{
     if(bonus>0&&trust>=70)delta.mood=(delta.mood||0)+2
     if(hurt>=12&&['limite','corte'].includes(style))delta.mood=(delta.mood||0)-3
     const applied=changes(s,delta)
+    if(s.world){
+      const p=s.world.people[who],d=change(who,style)
+      for(const [k,v] of [d[1],d[0],d[2],d[4]].entries())p[k]=Math.min(100,Math.max(0,p[k]+v))
+      if(who===rival)s.world.drivers[2].relation=p[0]
+    }
     ;(s.calls??={})[n]=i
     for(const k in applied)s[k]+=applied[k]
     return applied

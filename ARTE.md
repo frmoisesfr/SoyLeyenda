@@ -151,3 +151,9 @@ Los siete archivos WebP de `assets/rostros0.webp` a `assets/rostros6.webp` conti
 `Calls.face` selecciona la fila según el personaje y la edad del protagonista. El estilo de la intervención activa muestra la expresión sobre el retrato en reposo. El piloto, papá, Inés, Nico, Ari, Lía, Cruz y Berto tienen dos variantes de edad. Las cuatro etapas de las viñetas panorámicas se mantienen por separado.
 
 El catálogo de voz recorre también `Bonds.lines()`. Se añaden 138 archivos MP3 a las 1.127 tomas de la 0.16. Se han usado las mismas referencias y la misma mezcla, con una comprobación por transcripción automática y una segunda toma de siete frases. El juego asigna la intención escrita de cada apertura y reacción, o una interpretación basada en el texto para las demás líneas. La velocidad se combina con la curva de edad. Los filtros y las pausas de `voices.js` se aplican al reproducir, también al consultar recuerdos.
+
+## Vidas cruzadas · 0.19
+
+Los cinco atlas originales `assets/mundo0.png` a `assets/mundo4.png` se crearon con ImageGen. Cada uno contiene dieciséis fotografías sintéticas de ficción dispuestas en una cuadrícula de cuatro por cuatro. El índice de plano empieza en cero. Los grupos representan orígenes, vida cotidiana, circuito, prensa y legado. [La interfaz](crossroads.js) recorta la celda para cada encuadre. [Los cortos](cinematics.js) cambian de plano con luz, partículas, sonido local y subtítulos.
+
+El catálogo de voces añade 2.048 archivos a partir de las referencias ficticias anteriores. Las nuevas líneas y sus variantes se encuentran en [chapters.js](chapters.js). Se han repetido seis tomas tras revisar las duraciones. La validación automática verifica cobertura y presencia de archivos, sin sustituir una escucha humana completa de cada interpretación.

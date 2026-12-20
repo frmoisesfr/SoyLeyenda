@@ -121,7 +121,7 @@ const Narrator=(()=>{
       modal(e.title,`<p>${e.scene}</p>${exchange([e.who,e.line,e.response],G.age(s)+1)}
         <p class="afterword">${e.close}</p><p>${html(Story.coda(s))}</p>
         <div class="finish-line">#${s.number} · ${html(s.name)} · ${verdict}</div>${summary()}
-        ${btn('download','Descargar mi historia '+icon('download',17),'primary full')}${btn('legacy','Volver a Legado','secondary full')}`,
+        ${btn('path-bio','Ver mi documental','primary full')}${btn('download','Descargar mi historia '+icon('download',17),'primary full')}${btn('legacy','Volver a Legado','secondary full')}`,
         'Epílogo · Un año después',e.art)
       return
     }

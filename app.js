@@ -71,6 +71,7 @@ function storyCard(){
     contract:['Fin de temporada','Tu próximo equipo','Revisa tus ofertas para la próxima temporada.'],
     end:['Retirada',G.legacy(s).verdict,'Repasa los momentos decisivos de tu trayectoria.']
   }[s.phase]
+  if(Lives.pending(s)){const {a,c,line}=Lives.details(s);copy.splice(0,3,a.echo?'Un recuerdo vuelve':'Vidas cruzadas',c.title,html(line))}
   if(s.phase==='end')copy.splice(0,3,'Retirada',s.ending?G.endings(s).find(e=>e.id===s.ending)?.title:'El lunes siguiente',s.ending?'Tu epílogo está guardado en Legado.':'Elige qué hacer después de la última carrera.')
   if(incoming)copy.splice(0,3,'Llamada entrante',incoming.who,'Puedes contestar o dejar que salte el buzón de voz.')
   if(s.live)copy.splice(0,3,'Carrera en curso','Volver al directo','Tu estrategia está guardada. Sigue la carrera desde el punto en que la dejaste.')
@@ -209,7 +210,7 @@ function contracts(){
 }
 
 function home(){
-  return hero()+Phone.preview()+managementBar()+`<div class="grid">${status()}${nextCard()}${storyCard()}</div>`+road()
+  return hero()+Paths.strip()+Phone.preview()+managementBar()+`<div class="grid">${status()}${nextCard()}${storyCard()}</div>`+road()
 }
 const heading=(label,extra='')=>`<div class="heading"><div><div class="eyebrow">${'Temporada '+s.season} · ${category()}</div><h1>${label}</h1></div>${extra}</div>`
 const position=r=>!r?'':r.crash?'Caída':r.skip?'Baja médica':r.pos+'.º puesto'
@@ -220,7 +221,7 @@ function pilot(){
    <section class="panel">${title('gauge','Pilotaje')}<h3>${html(s.name)} · #${s.number}</h3><p>${countries[s.country]} ${s.country} · ${G.age(s)} años · ${G.styles[s.style][0]}</p>
     ${stat('speed','zap','#ff752c')}${stat('corner','route','#ff752c')}${stat('control','gauge','#ff752c')}</section>
    <section class="panel">${title('wrench','Escudería')}${picture('pit','','story-scene')}<h3>${G.teams[s.team][0]}</h3><p>${G.teams[s.team][1]}</p>${stat('rapport','handshake','#66bcff')}</section>
-  </div>${personal()}<section class="panel">${title('message-circle','Vida fuera de pista')}${picture('family','','memory-photo')}
+  </div>${Paths.profile()}${personal()}<section class="panel">${title('message-circle','Vida fuera de pista')}${picture('family','','memory-photo')}
     <p>${s.family>=75?'Tu familia viaja contigo. Recuperas 6 de energía y 4 de ánimo extra entre rondas.':s.family<45?'Hay tensión en casa. Pierdes 9 de ánimo entre rondas.':'Mejora tu relación familiar hasta 75 para recibir apoyo entre rondas.'}</p>
     <p>${G.premium(s)&&s.history.length?'Estás en el radar de Vértice Motor.':'Para atraer a Vértice Motor, termina entre los tres primeros, alcanza 85 de confianza del equipo o consigue '+num(2000*[1,2,4,10,25,100][s.level])+' seguidores.'}</p>
     ${s.history.slice(-5).reverse().map(r=>`<div class="record"><b>T${r.season} · R${r.round+1}</b> ${r.decision} · ${position(r)}</div>`).join('')}
@@ -263,7 +264,7 @@ function legacy(){
   return heading('Legado',btn('download',icon('download',18)+'Historial','secondary'))+`
     <section class="panel">${title('trophy',l.verdict)}${summary()}
     <p>Para ser Leyenda, termina con dos títulos de MotoGP o más, 100.000 seguidores, salud de 65 y al menos 60 en familia y ánimo.</p></section>
-    ${Narrator.diary()+Prologue.library()+road()+tributes()}
+    ${Paths.library()}${Narrator.diary()+Prologue.library()+road()+tributes()}
     <section class="panel">${title('history','Historial')}
     ${s.history.length?s.history.slice().reverse().map(r=>`<div class="record"><b>T${r.season} · R${r.round+1}</b><div>${G.classes[r.level]} · ${r.track}<br><small>${G.teams[r.team][0]} · ${r.decision} · ${r.strategy}</small>${raceLog(r)}</div><strong>${position(r)} · ${r.points} pts</strong></div>`).join(''):'<p>Tu historia empieza en Valencia. Aquí se guardará el resultado de cada carrera.</p>'}
     </section>`
@@ -271,11 +272,12 @@ function legacy(){
 function render(){
   Atmosphere.score(s.beat?'event':s.phase)
   if(G.needsProfile(s))return Prologue.welcome()
+  if(!s.world)Lives.init(s,0,[],true)
   $('head').innerHTML=`<div class="wrap">${btn('home','<img src="marca.svg" alt=""> <span>Soy <em>Leyenda</em></span>','logo')}
     <nav>${nav.map(([id,i,t])=>btn(id,icon(i,18)+(['table','calendar'].includes(id)?`<span class="nav-long">${t}</span><span class="nav-short">${id==='table'?'Tabla':'Fechas'}</span>`:t),page===id?'active':'')).join('')}</nav>
     <div class="tools">${audioButton()}${Phone.shortcut()}${tool('options','settings','Ajustes')}${btn('pilot','<span class="portrait-'+Story.stage(G.age(s))+'" aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
   $('main').innerHTML=({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`${btn('backups','<span data-save></span>','save-access')}<small>v0.18</small>${btn('news',icon('bell',16)+'Resumen')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${btn('reset',icon('history',16)+'Reiniciar juego')}`
+  $('footer').innerHTML=`${btn('backups','<span data-save></span>','save-access')}<small>v0.19</small>${btn('news',icon('bell',16)+'Resumen')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${btn('reset',icon('history',16)+'Reiniciar juego')}`
   Partida.indicator()
 }
 const dialog=$('dialog')
@@ -309,6 +311,7 @@ const go=(text)=>btn('pick0',text+icon('chevrons-right'),'primary full')
 function play(){
   if(s.beat)return Narrator.closeScene()
   if(s.live)return Live.start()
+  if(Lives.pending(s))return Paths.scene()
   const incoming=Bonds.pending(s)
   if(incoming)return Calls.ring(incoming)
   if(s.phase==='talk')return Narrator.conversation()
@@ -356,6 +359,8 @@ function edit(){
 }
 function help(){
   modal('Cómo jugar',`<p>Empiezas a los 12 años en MotoMini. Personaliza tu estilo antes de tomar tu primera decisión.</p>
+    <h3>Vidas cruzadas</h3><p>Tu origen cambia el presupuesto, las relaciones y la primera charla. Puedes callar, dejar una escena pendiente o retomarla más tarde. En Mi piloto verás cómo evoluciona tu personalidad.</p>
+    <p>En Generación puedes seguir a los rivales y en Mi círculo llamar o aceptar una invitación antes de la carrera. Mi historia monta un documental con lo que llevas vivido. En Ajustes puedes cambiar el aspecto del juego.</p>
     <h3>1 · Prepara la ronda</h3><p>Elige cómo pasar el tiempo fuera de pista. Una familia unida ayuda a recuperar fuerzas. La confianza del equipo y los seguidores abren contratos.</p>
     <h3>Paddock</h3><p>Desde el primer viernes, abre Mi móvil → Contratos para negociar un patrocinio antes de confirmar la clasificación. Al acabar la temporada negocia con las escuderías. Puedes enviar una contraoferta por entidad y consultar tu progreso en el móvil. Invierte en la moto o en recuperación y decide cómo tratar al rival. En la segunda ronda a partir de los 18 años también decides sobre tu vida sentimental.</p>
     <h3>Fin de semana</h3><p>El viernes pruebas el reglaje. El sábado eliges cuánto arriesgar en clasificación. Antes de clasificar aún puedes ajustar tu preparación. El domingo tomas tres decisiones, en la salida, a mitad de carrera y en la última vuelta. Cada una modifica la posición, la energía y el agarre. Sin goma pierdes ritmo y sube el riesgo. La ventaja de la parrilla disminuye con cada tramo.</p>
@@ -418,7 +423,7 @@ function confirmRestart(){
 function showOptions(){
   modal('Ajustes',`<p>${Partida.description()}</p>
       ${btn('backups',icon('download',17)+'Mi partida','secondary full')}
-      ${preferences()}${btn('intro','Ver introducción','secondary full')}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
+      ${Paths.themes()}${preferences()}${btn('intro','Ver introducción','secondary full')}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
       ${btn('reset',icon('triangle-alert',17)+'Reiniciar juego','secondary full restart')}`,'Soy Leyenda')
 
   $('voices').oninput=e=>Atmosphere.change('voices',Number(e.target.value))
@@ -441,7 +446,7 @@ function news(){
 function download(){
   const content=['SOY LEYENDA',s.name+' #'+s.number+' · '+s.country,G.legacy(s).verdict,
     num(s.fans)+' seguidores · Salud '+s.health+' · Familia '+s.family+' · Ánimo '+s.mood,
-    ...Narrator.transcript(),
+    ...Paths.transcript(),...Narrator.transcript(),
     ...s.lifeLog.map(l=>'T'+l.season+' · '+l.label+(l.ended?' · Ruptura':'')),
     ...s.history.map(r=>['T'+r.season,'R'+(r.round+1),G.classes[r.level],G.teams[r.team][0],r.track,r.decision,r.strategy,position(r),r.points+' puntos',...(r.week?['Parrilla P'+r.week.start,...r.week.log.map(e=>'V'+e.lap+' '+e.name+' '+(e.crash?'NC':'P'+e.pos))]:[]),...(r.duel?[G.packages[r.deal][0],G.sponsors[r.sponsor]?.name||'Sin patrocinio',r.duel.name+(r.duel.won?' · Duelo ganado':' · Duelo perdido'),signed(r.net),'Saldo '+money(r.cash)]:[])].join(' · '))]
   Partida.download(content.join('\n'),'Soy-Leyenda.txt','text/plain')
@@ -453,6 +458,7 @@ function navigate(id){
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-do]')?.dataset.do
   if(!a)return
+  if(a.startsWith('path-'))return Paths.handle(a)
   if(a==='sound'||a==='motion'||a==='autoVoice'){
     Dubbing.stop()
     Atmosphere.change(a,!Atmosphere.settings[a])

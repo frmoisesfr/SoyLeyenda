@@ -1,21 +1,82 @@
-# Soy Leyenda · 0.18
+# Soy Leyenda · 0.19
 
 Campaña narrativa individual de motociclismo en español para ordenador, Android, iPhone y iPad.
 
 ## Jugar
 
-La [versión web](https://frmoisesfr.github.io/SoyLeyenda/) usa GitHub Pages para servir los archivos estáticos. Necesita conexión para cargarlos. La campaña y los guardados se gestionan en el dispositivo. Los [paquetes descargables](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.18) incluyen todos los recursos para jugar sin red.
+La [versión web](https://frmoisesfr.github.io/SoyLeyenda/) usa GitHub Pages para servir los archivos estáticos. Necesita conexión para cargarlos. La campaña y los guardados se gestionan en el dispositivo. Los [paquetes descargables](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.19) incluyen todos los recursos para jugar sin red.
 
 En ordenador, extrae el paquete completo y abre `index.html`. En Android, instala el APK local. En iPhone y iPad, el proyecto de Xcode incluye los mismos recursos y requiere firma para instalarlo en un dispositivo. Consulta la [guía de instalación y copias](README.md).
+
+## Vidas cruzadas · 0.19
+
+### Fase 1 · Origen y decisiones
+
+En [la bienvenida](welcome.js) se puede elegir un contexto familiar o delegar en la semilla de la campaña con **Sorpréndeme**. La selección se fija al empezar. Los cambios se aplican una sola vez. Las campañas anteriores mantienen el presupuesto y la parrilla de su temporada y entran en la nueva programación a partir del capítulo siguiente.
+
+| Origen | Dificultad | Saldo inicial | Diferencia de partida |
+|---|---|---:|---|
+| El hijo del mecánico | Media | 1.200 € | Control +3 y confianza del equipo +4 |
+| El último sacrificio | Muy alta | 250 € | Familia +6 y energía −8 |
+| Sangre de campeón | Media | 1.200 € | Prestigio +10, seguidores +80 y ánimo −12 |
+| Talento descubierto | Alta | 650 € | Trazada +4 y confianza −8 |
+| La familia acomodada | Normal | 2.900 € | Confianza −15 y prestigio −5 |
+| Contra todos | Extrema | 500 € | Familia −48 y ánimo −8 |
+| El hermano pequeño | Alta | 850 € | Tensión +25 y velocidad +2 |
+| Segunda oportunidad | Extrema | 750 € | Salud −28, energía −12 y control +3 |
+
+[El director narrativo](lives.js) elige una situación elegible al cambiar de ronda. Evita las llamadas programadas y las cartas de la historia principal. Espera al cierre de los diálogos personales. Los pesos consideran edad, categoría, últimos resultados, lesiones, presupuesto, familia, pareja, confianza, tensión, seguidores, carácter y contactos recientes. Algunas rondas quedan libres. La selección se guarda antes de mostrarla.
+
+[El catálogo](chapters.js) ofrece 100 situaciones de apertura y 100 posibles reencuentros. Hay 15 situaciones secretas dentro de las 100. Una campaña de 52 capítulos muestra un subconjunto. Ninguna situación inicial se repite en ella. Se penalizan los últimos 45 identificadores vistos en el dispositivo. Este historial independiente no incluye nombres, elecciones ni resultados.
+
+La primera intervención admite dos respuestas o silencio. El segundo intercambio cambia según la respuesta, el recuerdo y el resentimiento. A partir de 62 de lealtad, 64 de carácter o 60 de fortaleza mental aparece otra réplica. La resolución se aplica una sola vez. Un reencuentro puede entrar en la cola después de 4 a 12 capítulos. Puede quedar fuera si termina la carrera antes de presentarse. No se asigna al silencio una frase que el piloto no haya pronunciado.
+
+### Fase 2 · Personas y generación de pilotos
+
+El perfil del protagonista combina ambición, valentía, humildad, lealtad, disciplina, carácter, sociabilidad y fortaleza mental. Los rasgos y los resultados generan un apodo. Las llamadas, mensajes, promesas y conversaciones cambian el trato de los personajes. Diez contactos mantienen valores de confianza, cariño, respeto, resentimiento, lealtad y ambición. Las noticias personales evolucionan aunque el piloto no llame.
+
+Las 24 fichas deportivas guardan especialidad, equipo, categoría, forma, victorias, relación, bajas y retiradas. Nico también pertenece al círculo personal. Once contrincantes salen a pista cada temporada. Tres plazas estables preservan la continuidad de los duelos anteriores y ocho provienen del resto de la generación. La parrilla se fija para las cuatro rondas. Se conserva la correspondencia de rivales en cada resultado. Los atributos afectan al ritmo y a la competitividad bajo lluvia. Los fichajes y ascensos se pueden consultar en **Generación**.
+
+### Fase 3 · El móvil, el sonido y los cortos
+
+**Mi círculo** está en la portada y en Mensajes. Una llamada saliente por ronda cuesta 2 de energía y mejora el ánimo en 2. Es una videollamada simulada con retrato animado y voz del personaje. Las notas y fotos recuperan el tema de conversaciones anteriores. Una invitación puede aceptarse o rechazarse y caduca al avanzar de ronda. Se simulan mensajes eliminados, rumores y filtraciones. No se usa la cámara, la agenda, el micrófono ni ninguna cuenta.
+
+La ampliación contiene 1.526 textos de diálogo distintos, contando respuestas alternativas y variantes construidas alrededor de cada recuerdo. Hay 2.048 nuevas tomas sintéticas con variantes de edad. Las voces se generan y mezclan antes de distribuir el juego. El lector local usa el catálogo de 3.313 archivos. No requiere instalar el sintetizador.
+
+Los 20 montajes nuevos de [cinematics.js](cinematics.js) se componen dentro del juego con tres planos cada uno, títulos, subtítulos, grano fotográfico, partículas y ambientes sintetizados de lluvia, carretera, motor, público, pulso, hospital o silencio. Se suman a los 24 archivos MP4 existentes. El montaje se reencuadra en vertical y horizontal, se puede detener, avanzar o saltar. Con movimiento reducido se omite su arranque automático y sigue disponible en Legado.
+
+### Fase 4 · Documental, finales y conservación
+
+**Mi historia** produce nueve capítulos a partir del piloto, el debut, la familia, las bajas, los rivales, los resultados y los recuerdos. Tras la retirada incorpora el final confirmado. Hay once desenlaces nuevos junto a los nueve originales. Los requisitos son independientes y se evalúan antes de confirmar.
+
+| Desenlace nuevo | Condición |
+|---|---|
+| La casa sin visitas | Título de MotoGP y familia por debajo de 60 o lealtad por debajo de 38 |
+| Siempre a una curva | Al menos un subcampeonato |
+| El sueño de papá | Familia desde 75 |
+| Punto y aparte | Ánimo inferior a 55 o tensión desde 60 |
+| Al otro lado del muro | Relación con Nico desde 60 y una escena nueva con él |
+| En lo más alto | Victoria en el último campeonato |
+| La vida que elegí | Pareja y vínculo desde 60 |
+| La voz de la afición | Al menos 5.000 seguidores |
+| Metros de película | Confianza de Inés desde 75 |
+| Un mapa del agua | Participación en una tercera ronda y valentía inferior a 60 |
+| El box de todos | Confianza del equipo desde 75 |
+
+El objeto opcional `world` se guarda junto al piloto. Incluye la escena en curso, la lista de recuerdos, el reparto, la parrilla, las llamadas e invitaciones y los cortos descubiertos. El importador comprueba el estado antes de sustituir la historia local. El historial descargable incluye las situaciones nuevas. La tabla de campeonatos conserva los criterios deportivos anteriores.
+
+### Aspecto y accesibilidad
+
+La bienvenida y **Ajustes → Aspecto del juego** permiten cambiar entre Oscuro, Claro, Moderno, Vintage y Neón sin recargar. [La hoja de temas](themes.css) separa las superficies de lectura de la fotografía. Cada tema tiene acento, fondo, contraste y tratamiento de bordes propios. Moderno cambia la tipografía, Vintage utiliza serif y un matiz cálido, y Neón resalta títulos y paneles. Las películas y los mapas mantienen su contraste. El dispositivo guarda la preferencia en `leyenda-theme`, fuera del piloto y del archivo exportado.
 
 ### Campaña local · Versión 0.18
 
 El juego empieza con el prólogo y la ficha del piloto. Las siguientes sesiones recuperan la carrera activa. Todos los rivales y personajes pertenecen a la simulación. La clasificación de temporada decide ascensos y títulos. Se han retirado el acceso online, las cuentas, el guardado remoto, los retos diarios y la clasificación entre jugadores.
 
-- **Autonomía.** La distribución incluye el motor, las fuentes, las ilustraciones, 24 vídeos, 1.265 tomas de voz y dos canciones. La política de contenido prohíbe conexiones por script con `connect-src 'none'`. El APK carece de permiso de Internet y bloquea la carga de red. El proyecto de iOS abre la carpeta local del paquete y limita la navegación a archivos.
+- **Autonomía.** La distribución incluye el motor, las fuentes, las ilustraciones, 24 vídeos, 3.313 tomas de voz y dos canciones. La política de contenido prohíbe conexiones por script con `connect-src 'none'`. El APK carece de permiso de Internet y bloquea la carga de red. El proyecto de iOS abre la carpeta local del paquete y limita la navegación a archivos.
 - **Guardado.** [El gestor de la partida](local.js) conserva una carrera activa por perfil y ubicación en `leyenda1-career`. Guarda al confirmar decisiones, al ocultar el juego y periódicamente durante el directo. El indicador al pie muestra el estado. Los ajustes audiovisuales se conservan aparte en `leyenda-av`.
 - **Recuperación.** En los guardados ordinarios se intenta conservar el estado anterior en `leyenda1-career-previous`. Si falla la lectura se intenta recuperar ese estado. Si ambos son ilegibles, se avisa y se evita sobrescribir la partida automáticamente. Si otra ventana ha cambiado la carrera o falla el almacenamiento, se muestra un aviso y se puede exportar.
-- **Copias.** En **Ajustes → Mi partida** se exporta un archivo JSON legible sin cifrar. El formato `soy-leyenda`, versión 1, contiene la campaña y excluye las preferencias. Se acepta también el estado local de la 0.17 en JSON. Se comprueban tamaño, versión, estructura, fase, historial, móvil, llamadas y final. La importación muestra una ficha y pide confirmación antes de reemplazar la partida. Se puede importar desde la bienvenida. El informe de Legado en texto sirve para leer la historia y no restaura el progreso.
+- **Copias.** En **Ajustes → Mi partida** se exporta un archivo JSON legible sin cifrar. El formato `soy-leyenda`, versión 1, contiene la campaña y excluye las preferencias. Se acepta también el estado local de las versiones 0.17 y 0.18 en JSON. Se comprueban tamaño, versión, estructura, fase, historial, móvil, llamadas y final. La importación muestra una ficha y pide confirmación antes de reemplazar la partida. Se puede importar desde la bienvenida. El informe de Legado en texto sirve para leer la historia y no restaura el progreso.
 - **Límites.** El navegador separa los datos por perfil y ubicación. Mover archivos, cambiar de aplicación, desinstalar o borrar datos puede dejar la partida inaccesible. Antes de hacerlo, exporta la carrera. La edición local no accede al progreso almacenado en otros sitios.
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
@@ -53,9 +114,9 @@ Las conversaciones se reproducen por turnos en español. Se ilumina la intervenc
 - **Conversación**. Las 298 opciones que antes se leían como etiquetas tienen una réplica en primera persona. Tras elegir **Aprender con papá**, la voz y el texto dicen «Me quedo contigo, papá. ¿Me enseñas?». El historial del motor conserva **Aprender con papá** para que las consecuencias y las partidas antiguas funcionen igual.
 - **Ritmo**. La pausa prevista entre turnos es de 170 a 220 ms tras una pregunta o exclamación, de 245 a 325 ms para las demás frases y de 435 ms en momentos de duda o disculpa. La decodificación local puede alargarla. Las versiones infantiles se generan con una referencia propia. Los ajustes por cumpleaños durante la reproducción se mantienen dentro del 3,5 % de la velocidad de cada toma.
 - **Memoria**. Al recibir una carta se recupera la voz de la respuesta original y después se escucha al remitente con su edad en la fecha de entrega. El diario conserva ambas fechas al releerlo, incluso después de la retirada.
-- **Cobertura**. Se doblan las conversaciones de los 52 capítulos y sus variantes, las decisiones confirmadas, las respuestas, las conversaciones personales y de recuperación, las cartas y los nueve epílogos. También hay intervenciones en la bienvenida, la oficina, el box y la negociación de temporada. Los textos descriptivos, los chats escritos, las noticias y los rótulos siguen siendo de lectura. El nombre personalizado se conserva en pantalla y se omite en la toma de voz.
+- **Cobertura**. Se doblan las conversaciones de los 52 capítulos y sus variantes, las decisiones confirmadas, las respuestas, las conversaciones personales y de recuperación, las cartas y los veinte epílogos. También hay intervenciones en la bienvenida, la oficina, el box y la negociación de temporada. Los textos descriptivos, los chats escritos, las noticias y los rótulos siguen siendo de lectura. El nombre personalizado se conserva en pantalla y se omite en la toma de voz.
 - **Controles**. Los diálogos automáticos empiezan activados. El nivel inicial de voces es el 90 % del volumen general. El control de música es independiente y la pista baja al 21 % de su nivel mientras se habla. El silencio general tiene prioridad. Las preferencias se guardan en este navegador. Los vídeos conservan su propio audio y las conversaciones empiezan al terminar o saltar la escena. El móvil del piloto, un cambio de pantalla o esconder la pestaña interrumpen la reproducción.
-- **Distribución**. Las 1.265 tomas MP3 se generan antes de publicar en mono a 24 kHz y 80 kb/s. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Los paquetes locales encapsulan cada toma en un archivo de JavaScript para que Web Audio aplique los filtros de voz al abrir el juego desde el disco. El directorio fuente reproduce los MP3 directamente.
+- **Distribución**. Las 3.313 tomas MP3 se generan antes de publicar en mono a 24 kHz y 80 kb/s. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Los paquetes locales encapsulan cada toma en un archivo de JavaScript para que Web Audio aplique los filtros de voz al abrir el juego desde el disco. El directorio fuente reproduce los MP3 directamente.
 - **Compatibilidad**. Se admiten las partidas anteriores sin el registro de llamadas. Se mantienen las reglas de puntuación. La elección de voz se obtiene al presentar cada escena. Los ajustes del dispositivo se guardan aparte de la carrera.
 
 La [guía de producción](ARTE.md#voces-de-la-campaña--016) recoge la generación de las tomas y las pruebas de cobertura.
@@ -137,7 +198,7 @@ La reproducción se activa con la primera interacción compatible del jugador en
 ### Cómo se eligen las historias
 
 - Hay cuatro debuts posibles y dos versiones de la segunda previa. Al borrar una campaña desde Ajustes, el nuevo debut se elige entre los tres restantes. Cada inicio conserva la conexión con papá y los amigos. La respuesta concreta permanece en el historial.
-- Para cada carrera profesional se eligen 13 de 18 situaciones nuevas y se reparten sin repetir en 13 de las 25 rondas que admiten sustitución. Cada situación incluye imagen, diálogo, tres decisiones, consecuencias y tres réplicas. Las otras rondas conservan los acontecimientos del guion. Se mantienen los seis compromisos posteriores a la carrera, sus cartas y los requisitos de los nueve finales.
+- Para cada carrera profesional se eligen 13 de 18 situaciones nuevas y se reparten sin repetir en 13 de las 25 rondas que admiten sustitución. Cada situación incluye imagen, diálogo, tres decisiones, consecuencias y tres réplicas. Las otras rondas conservan los acontecimientos del guion. Se mantienen los seis compromisos posteriores a la carrera, sus cartas y los requisitos de los nueve finales originales.
 - La recuperación tiene prioridad cuando la salud está por debajo de 65. Hay tres escenas posibles y la réplica corresponde a la elección tomada aunque se recupere el alta. Una baja puede desplazar una situación prevista.
 - La vida sentimental adulta incorpora otro encuentro y dos dilemas de pareja. Nueve temas del móvil incorporan una segunda pareja de respuestas con sus réplicas. Los mensajes enviados conservan la variante elegida.
 - La selección depende de la semilla de la campaña y la ronda. Se calcula por separado de las tiradas deportivas. Cambiar de pantalla, abrir el móvil o recargar conserva la propuesta. Las elecciones sí alteran los atributos y los resultados posteriores.
@@ -263,7 +324,7 @@ Papá guarda los recuerdos del taller. Inés, la hermana del piloto, quiere deci
 Los diálogos también reaccionan a elecciones fuera de las seis conversaciones. Por ejemplo, la asistencia a la función escolar de Inés modifica su invitación de cumpleaños. Las decisiones sentimentales de la etapa adulta tienen conversaciones propias. La pareja, el vínculo, las rupturas y la relación familiar influyen en las últimas líneas de la despedida.
 
 <details>
-<summary>Contenido de diseño con revelaciones sobre las doce ramas y los nueve finales</summary>
+<summary>Contenido de diseño con revelaciones sobre las doce ramas y los nueve finales originales</summary>
 
 ### Calendario de las cartas
 
@@ -398,7 +459,7 @@ Desde los 18 años hay una decisión personal adicional en la segunda ronda de c
 
 ## Verificación y mantenimiento
 
-Desde esta carpeta, `node --test engine.test.js` comprueba la campaña, el guardado y los recursos. `node balance.js` compara cinco estrategias con las mismas mil semillas. `node tools/local.cjs destino` crea una carpeta local nueva para distribuir. La [guía](README.md) detalla cómo generar los paquetes móviles.
+Desde esta carpeta, `node --test engine.test.js narrative.test.js` comprueba la campaña, el guardado y los recursos. `node balance.js` compara cinco estrategias con las mismas mil semillas. `node tools/local.cjs destino` crea una carpeta local nueva para distribuir. La [guía](README.md) detalla cómo generar los paquetes móviles.
 
 ### Historial de versiones
 
@@ -425,3 +486,4 @@ Las entradas anteriores describen la versión de su fecha. Las funciones de red 
 | 18/12/2026 | 0.16 | Nuevo doblaje en español con referencias sintéticas por personaje, 298 respuestas conversacionales, ritmo según la frase y mezcla revisada. | 99 pruebas aprobadas. 1.127 MP3 decodificados y cotejados con transcripción automática, escucha de muestras y repetición de ocho frases. Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. |
 | 20/12/2026 | 0.17 | Personajes vivos, 18 llamadas en seis historias, notas de voz, relaciones, recuerdos, doblaje emocional y 112 retratos. | 104 pruebas del motor y servidor. Chrome con móvil emulado y escritorio, recarga, audio por edad, buzón, temporizador y transición al cerrar el móvil. |
 | 20/12/2026 | 0.18 | Campaña individual sin servicios externos. Guardado automático, recuperación y copias JSON. Paquetes de ordenador, Android e iOS. | 90 pruebas, 3.252 estados simulados de la 0.17. Chrome sin red en escritorio y móvil emulado, llamada, carrera, recarga, reinicio e importación. APK firmado y verificado sin permisos. Compilación iOS sin firma. Sin pruebas en dispositivos físicos. |
+| 20/12/2026 | 0.19 | Vidas cruzadas, ocho orígenes, evolución personal y deportiva, móvil ampliado, 20 cortos, documental, 20 finales y cinco temas. | 98 pruebas, cobertura de los 100 inicios de escena, 20 cortos y 20 finales. Chrome sin red en escritorio y móvil emulado, importación, reinicio, carrera y documental. Firma APK compatible, iOS compilado sin firma y 3.408 archivos idénticos entre paquetes. Sin pruebas en dispositivos físicos. |
