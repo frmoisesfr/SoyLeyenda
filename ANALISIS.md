@@ -106,4 +106,4 @@ En la versión 0.1, los tres planes fijos llegaban a la categoría reina en 2.99
 
 ### Límites del prototipo
 
-El reto diario conserva su motor de cuatro rondas sin gestión. Su tabla en memoria compara secuencias válidas. No hay clasificación por cuentas, mensajería, publicidad, pagos, telemetría de usuarios ni conexión a redes sociales reales. El [documento de especificaciones](ESPECIFICACIONES.md) describe la migración y el funcionamiento del Paddock.
+La edición 0.18 centra el juego en la carrera individual. El campeonato, la prensa, el móvil y los seguidores se simulan dentro de la partida. El [documento de especificaciones](ESPECIFICACIONES.md) explica el guardado y la continuidad entre dispositivos mediante archivos.

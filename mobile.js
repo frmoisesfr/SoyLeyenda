@@ -4,7 +4,7 @@ const Mobile=(()=>{
   const game=typeof module==='undefined'?Game:require('./engine.js')
   const number=game.script.number
   const actions=new Set(['life','event','practice','qualifying','result','talk','contract'])
-  const canUse=s=>(!s.beat||s.beat==='office')&&!s.daily&&!s.live&&actions.has(s.phase)
+  const canUse=s=>(!s.beat||s.beat==='office')&&!s.live&&actions.has(s.phase)
   const day=n=>'T'+Math.ceil(n/4)+' · R'+((n-1)%4+1)
   const people={
     dad:['Papá','Familia','wrench','#ff995e'],
@@ -149,7 +149,6 @@ const Mobile=(()=>{
   ]
   function timeline(s){
     const messages=[],social=[],news=[]
-    if(s.daily)return {messages,social,news}
     const current=number(s),name=s.name,tag='#'+s.number
     for(let n=1;n<=current;n++){
       if(n===current&&s.beat==='answer')break
@@ -320,7 +319,6 @@ const Mobile=(()=>{
   }
   function current(s){return s.mobile?.rounds?.[number(s)]||{}}
   function data(s){
-    if(s.daily)throw Error('Móvil fuera de campaña')
     return s.mobile??={seen:{},rounds:{},likes:{}}
   }
   function unread(s,items=timeline(s)){

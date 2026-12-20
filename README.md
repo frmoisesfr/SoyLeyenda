@@ -1,6 +1,26 @@
-# Soy Leyenda · 0.17
+# Soy Leyenda · 0.18
 
-[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/)
+[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargas de la versión 0.18](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.18)
+
+La web carga el juego desde GitHub Pages y guarda tu carrera en el navegador. Para jugar sin conexión desde el primer arranque, descarga el paquete de tu dispositivo.
+
+## Jugar sin conexión
+
+- **Ordenador.** Descomprime `Soy-Leyenda-0.18.zip` en una carpeta estable y abre `index.html` con un navegador moderno. Conserva todos los archivos juntos. Si estás en el proyecto fuente, también puedes [abrir el juego](index.html).
+- **Android.** Copia `Soy-Leyenda-0.18.apk` al móvil e instala la aplicación. Necesitas Android 8 o posterior y un WebView actualizado. El APK tiene firma local y funciona en modo avión.
+- **iPhone y iPad.** Descomprime `Soy-Leyenda-0.18-iOS.zip` en un Mac y abre `SoyLeyenda.xcodeproj`. Sigue [las instrucciones de firma](platforms/ios/LEEME.txt) para instalarlo en un dispositivo con iOS o iPadOS 17 o posterior.
+
+## Conservar tu historia
+
+La carrera se guarda automáticamente en este dispositivo. Para continuar en el ordenador usa la misma carpeta, navegador y perfil. Evita las ventanas privadas. Si el almacenamiento está bloqueado, exporta antes de cerrar.
+
+1. Abre **Ajustes → Mi partida → Exportar partida** y guarda el JSON en una carpeta privada.
+2. Copia el archivo al otro dispositivo, por ejemplo por cable. Abre el juego y elige **Importar partida** en la bienvenida o en **Ajustes → Mi partida**.
+3. Revisa el piloto, la temporada y la ronda. Si ya juegas una campaña, puedes exportarla antes de confirmar la sustitución.
+
+Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación tiene una carrera activa independiente. Los datos locales de la 0.17 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
+
+## Tu carrera
 
 Empiezas con 12 años en MotoMini. Decide cómo prepararte, negocia con los equipos y compite por una plaza en MotoGP. La familia, el presupuesto, la salud y los resultados condicionan tu próxima temporada.
 
@@ -74,27 +94,13 @@ La campaña tiene 52 capítulos con diálogos, seis conversaciones que vuelven a
 
 El vídeo se adapta a la orientación del móvil. Puedes girar el teléfono durante la introducción sin volver al principio. Para verla de nuevo, abre **Ajustes → Ver introducción**.
 
-[Vídeo vertical](https://frmoisesfr.github.io/SoyLeyenda/assets/intro-vertical.mp4) · [Vídeo panorámico](https://frmoisesfr.github.io/SoyLeyenda/assets/intro.mp4) · [Bienvenida](bienvenida-0.7.jpg) · [Vista móvil](bienvenida-movil-0.7.jpg)
+[Vídeo vertical](assets/intro-vertical.mp4) · [Vídeo panorámico](assets/intro.mp4) · [Bienvenida](bienvenida-0.7.jpg) · [Vista móvil](bienvenida-movil-0.7.jpg)
 
 La primera vez verás una película de 14 segundos. El sonido está activado de forma predeterminada. Se respeta el silencio que hayas elegido en el juego. Si el navegador requiere un gesto, pulsa **Reproducir con sonido**. Puedes saltarla y volver a verla desde **Ajustes**. Si has reducido el movimiento, empieza directamente en la bienvenida.
 
 Escribe tu nombre o apodo, elige dorsal, país y estilo de pilotaje. Pulsa **Empezar mi historia** para entrar en el taller de tu padre. Lo que decidas esa tarde se reflejará en tus primeros entrenamientos. El juego abre cada capítulo al terminar el anterior. Cierra la escena para explorar el paddock y pulsa **Continuar carrera** para retomarla.
 
-Para empezar desde cero, pulsa **Reiniciar juego** en el pie de página o en **Ajustes**. Lee el [aviso de pérdida del progreso](reinicio-0.14.jpg). Puedes cancelar o pulsar **Borrar progreso y reiniciar**. La confirmación sustituye la carrera del navegador o de tu cuenta online. Se conservan el reto diario, la cuenta, los ajustes y los puntos publicados.
-
-## Cuenta de piloto y clasificación
-
-[Crear cuenta con correo y contraseña](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/#registro) · [Iniciar sesión](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/)
-
-Elige un alias público de 3 a 18 caracteres y una contraseña de 12 a 128 caracteres. Cualquier jugador puede registrarse sin cuenta de ChatGPT. Tu correo y tu partida son privados.
-
-**Guarda el código de recuperación** que aparece al registrarte. Solo se muestra una vez. Para restablecer la contraseña, selecciona **He olvidado mi contraseña** e introduce tu correo y el código. El juego no envía mensajes de verificación ni de recuperación.
-
-Si ya jugabas con ChatGPT, entra como siempre y pulsa tu alias y **Añadir acceso con correo**. Conservarás la carrera y los resultados de esa cuenta. Si juegas como invitado, pulsa **Entrar o registrarse** y **Llevar mi partida al modo online** para conservar el progreso. Espera al indicador **En la nube** antes de cambiar de dispositivo.
-
-El reto diario propone cuatro rondas iguales para todos. Al completarlo, pulsa **Verificar y publicar resultado**. El servidor reproduce tus decisiones y admite un resultado por cuenta y día UTC. Puedes consultar la tabla del día o la histórica. Las carreras de campaña se disputan contra once rivales simulados.
-
-[Registro](registro-0.6.jpg) · [Clasificación con perfiles de prueba](clasificacion-0.5.jpg)
+Para empezar desde cero, pulsa **Reiniciar juego** en el pie de página o en **Ajustes**. Lee el [aviso de pérdida del progreso](reinicio-0.14.jpg). Puedes cancelar o pulsar **Borrar progreso y reiniciar**. La confirmación borra la carrera de este dispositivo y su respaldo automático. Las copias que guardaste en archivos y los ajustes se conservan.
 
 ## Domingo de carreras
 
@@ -109,6 +115,10 @@ Pulsa **Continuar carrera** y completa la previa, los libres y la clasificación
 
 ## Desarrollo
 
-El cliente para invitados funciona en GitHub Pages o con `node server.js` y [localhost](http://127.0.0.1:4187/). Los archivos de la API de competición se encuentran en [online](online). El servidor de producción es un Worker con una base D1 vinculada como `DB`. Consulta la [guía del servidor](online/README.md).
+El juego no requiere herramientas de desarrollo para jugar en ordenador. Para recrear los paquetes desde el código se usa Node.js 24.
 
-Ejecuta `node --test engine.test.js online/service.test.mjs` en Node 24 o superior para probar el motor y la API. Ejecuta `node balance.js` para simular cinco estrategias. Consulta las [especificaciones](ESPECIFICACIONES.md) y la [guía de arte y licencias](ARTE.md).
+- **Ordenador.** Ejecuta `node tools/local.cjs salida` con una carpeta de destino que todavía no exista. Comprime su contenido completo.
+- **Android.** Ejecuta `bash platforms/android/build.sh` con `ANDROID_HOME`, `JAVA_HOME`, `KEYSTORE` y `PASSFILE` definidos. Se usan el SDK 36, Build Tools 36.0.0, JDK 17 y una clave privada externa. Para actualizar una instalación conserva el mismo identificador y firma.
+- **iOS.** Genera los recursos con `node tools/local.cjs platforms/ios/Juego` antes de abrir el proyecto de Xcode. En el ZIP de entrega ya están incluidos.
+
+Ejecuta `node --test engine.test.js` para comprobar el motor y las partidas. Ejecuta `node balance.js` para simular cinco estrategias. Consulta las [especificaciones](ESPECIFICACIONES.md) y la [guía de arte y licencias](ARTE.md).

@@ -1,7 +1,7 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const G=require('./engine.js')
-const makeServer=require('./server.js')
+const asset=name=>require('node:fs').readFileSync(__dirname+'/assets/'+name)
 
 function runRound(s,choice=0){
   for(let n=0;n<7&&s.phase!=='result';n++)G.advance(s,G.segments.includes(s.phase)?choice:0)
@@ -94,33 +94,6 @@ test('Cien carreras completas respetan edades, categorías, clasificación y ret
   }
   assert.ok(legends>0&&legends<100)
 })
-test('El reto es reproducible y rechaza secuencias no válidas',()=>{
-  const day='2026-12-17'
-  const s=finish(G.challenge(day),s=>plan(s,1))
-  assert.equal(s.history.length,4)
-  assert.equal(G.replay(day,s.actions.join('')).points,s.history.reduce((a,r)=>a+r.points,0))
-  assert.throws(()=>G.replay(day,'000'))
-  assert.throws(()=>G.replay(day,'222222222222'))
-})
-test('Servidor local, validación, datos privados y duplicados',async t=>{
-  const server=makeServer()
-  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
-  t.after(()=>server.close())
-  const base='http://127.0.0.1:'+server.address().port
-  const post=payload=>fetch(base+'/api/reto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-  assert.equal((await fetch(base+'/server.js')).status,404)
-  assert.equal((await fetch(base+'/')).status,200)
-  const day=new Date().toISOString().slice(0,10)
-  const body={day,actions:'000000000000',points:9999}
-  assert.equal((await post({...body,day:'2001-01-01'})).status,400)
-  assert.equal((await post({...body,actions:'000'})).status,400)
-  for(let i=0;i<2;i++){
-    const reply=await (await post(body)).json()
-    assert.equal(reply.rows.length,1)
-    assert.equal(reply.rows[0].points,G.replay(day,body.actions).points)
-    assert.ok(!('actions' in reply.rows[0]))
-  }
-})
 
 test('Una partida de la versión 0.1 conserva su piloto y el punto de reanudación',()=>{
   const state=G.create(14)
@@ -136,13 +109,7 @@ test('Una partida de la versión 0.1 conserva su piloto y el punto de reanudaci�
   assert.ok(Number.isInteger(s.cash))
   assert.equal(s.history[0].duel.name,'Nico Weber')
 })
-test('El reto no permite gestionar ni altera los resultados de 0.1',()=>{
-  const s=G.challenge('2026-12-17')
-  assert.throws(()=>G.manage(s,'upgrade',1))
-  assert.throws(()=>G.manage(s,'sponsor',1))
-  assert.equal(G.relationship(s),null)
-  assert.deepEqual(G.replay(s.daily,'010010010010'),{points:81,wins:1,balance:300})
-})
+
 test('Presupuesto, inversión limitada y patrocinio exclusivo con objetivo',()=>{
   const s=G.create(1)
   G.advance(s,0)
@@ -460,26 +427,11 @@ test('El prólogo identifica fichas nuevas y conserva carreras, personalizacione
   }
   G.advance(base,1)
   assert(!G.needsProfile(base))
-  assert(!G.needsProfile(G.challenge('2026-12-17')))
+
 })
 for(const name of ['intro','amanecer','parrilla','llave','podio','podio1','podio2','podio3','dieciseis','veintidos','treinta','despedida'])for(const file of [name+'.mp4',name+'-vertical.mp4']){
-  test('El reproductor puede solicitar '+file+' completo o por intervalos',async t=>{
-    const server=makeServer()
-    await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
-    t.after(()=>server.close())
-    const url='http://127.0.0.1:'+server.address().port+'/assets/'+file
-    const head=await fetch(url,{method:'HEAD'})
-    assert.equal(head.headers.get('content-type'),'video/mp4')
-    const size=+head.headers.get('content-length')
-    assert(size>0)
-    const read=range=>fetch(url,{headers:{range}})
-    const clip=await read('bytes=4-7')
-    assert.equal(clip.status,206)
-    assert.equal(clip.headers.get('content-range'),'bytes 4-7/'+size)
-    assert.equal(await clip.text(),'ftyp')
-    assert.equal((await (await read('bytes=-10')).arrayBuffer()).byteLength,10)
-    assert.equal((await read('bytes='+size+'-')).status,416)
-  })
+  test('Clip local '+file,()=>assert.equal(asset(file).toString('ascii',4,8),'ftyp'))
+
 }
 
 test('Cada capítulo ofrece diálogo, réplica y tres reacciones, también en recuperación',()=>{
@@ -563,7 +515,7 @@ test('Nueve finales alcanzables jugando, sin reescribir el palmarés ni cambiar 
   const found=new Set()
   const a=G.create()
   assert.throws(()=>G.seal(a,'road'))
-  assert.throws(()=>G.seal(finish(G.challenge('2026-12-17'),()=>0),'road'))
+
   for(let seed=1;seed<=100&&found.size<9;seed++){
     for(const decide of [standard,()=>0,s=>s.phase==='talk'?1:s.phase==='event'?0:standard(s)]){
       const s=finish(G.create(seed),decide)
@@ -690,7 +642,7 @@ test('El móvil refleja contrato, objetivos, resultados y cambio de equipo sin i
   assert(now.news.some(m=>m.source==='Mercado'&&m.text.includes('Norte Academy')))
   assert.throws(()=>Mobile.send(s,'reply',0,'team0'))
 })
-test('Pista, retirada y reto diario impiden cambiar la carrera por teléfono',()=>{
+test('Pista y retirada impiden cambiar la carrera por teléfono',()=>{
   const s=G.create(5)
   G.advance(s,0);G.advance(s,0);G.advance(s,1)
   const snapshot=structuredClone(s)
@@ -701,11 +653,7 @@ test('Pista, retirada y reto diario impiden cambiar la carrera por teléfono',()
   finish(s,()=>0);G.seal(s,'road')
   assert.throws(()=>Mobile.send(s,'post',0))
   assert.match(Mobile.timeline(s).news[0].title,/Kilómetro cero/)
-  const daily=G.challenge('2026-12-17')
-  assert.equal(Mobile.unread(daily).all,0)
-  assert.throws(()=>Mobile.send(daily,'post',2))
-  assert.throws(()=>Mobile.mark(daily,'social'))
-  assert.equal(daily.mobile,undefined)
+
 })
 test('52 rondas con móvil completo, historial ordenado y restauración en cada sesión',()=>{
   let s=G.create(42)
@@ -790,7 +738,7 @@ test('Una marca puede rechazar la oferta y una segunda aceptar la suya sin salta
   assert.throws(()=>G.manage(s,'sponsor',1))
   while(s.phase!=='contract')G.advance(s,0)
   assert.throws(()=>G.brandBargain(s,2,1))
-  for(const x of [G.challenge('2026-12-17'),{...s,phase:'end'}]){
+  for(const x of [{...s,phase:'end'}]){
     assert.throws(()=>G.brandBargain(x,0,1))
     assert.throws(()=>G.bargain(x,0,1))
   }
@@ -896,7 +844,7 @@ test('Una campaña de 0.10 conserva la escena pendiente y recibe variantes en la
   assert.equal(G.story(old)[0],'El taller de papá')
   assert.equal(G.story(G.create(2))[0],'El cuaderno de tapas rojas')
   assert.equal(G.restore(old).narrativeFrom,2)
-  assert.equal(require('./episodes.js').pick(G.challenge('2026-12-17')),null)
+
 })
 
 test('Las variaciones del debut conservan la memoria del padre, el historial y los mensajes privados',()=>{
@@ -916,17 +864,8 @@ test('Las variaciones del debut conservan la memoria del padre, el historial y l
   }
 })
 
-test('La banda sonora sirve ambas pistas AAC por intervalos con tipo de audio',async t=>{
-  const server=makeServer()
-  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
-  t.after(()=>server.close())
-  for(const song of ['batman','rush']){
-    const url='http://127.0.0.1:'+server.address().port+'/assets/'+song+'.m4a'
-    const res=await fetch(url,{headers:{range:'bytes=4-7'}})
-    assert.equal(res.headers.get('content-type'),'audio/mp4')
-    assert.equal(res.status,206)
-    assert.equal(await res.text(),'ftyp')
-  }
+test('Banda sonora local',()=>{
+  for(const name of ['batman','rush'])assert.equal(asset(name+'.m4a').toString('ascii',4,8),'ftyp')
 })
 
 test('Los cuatro debuts cierran la conversación antes del primer mensaje y de la negociación',()=>{
@@ -1041,15 +980,11 @@ test('El vídeo del podio se elige por la primera llegada al cajón al releer la
     assert.equal(G.script.filmFile(s,'llave'),'llave')
   }
 })
-test('El servidor local entrega los diez atlas de edad en WebP',async t=>{
-  const server=makeServer()
-  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
-  t.after(()=>server.close())
+test('Diez atlas de edad en WebP',()=>{
+
   for(const file of ['garaje','familia','boxedad','salud','victoria','rival','escuela','prensa','pareja','acuerdo']){
-    const response=await fetch('http://127.0.0.1:'+server.address().port+'/assets/'+file+'.webp')
-    assert.equal(response.status,200)
-    assert.equal(response.headers.get('content-type'),'image/webp')
-    assert.equal(Buffer.from(await response.arrayBuffer()).toString('ascii',8,12),'WEBP')
+    assert.equal(asset(file+'.webp').toString('ascii',8,12),'WEBP')
+
   }
 })
 
@@ -1109,18 +1044,7 @@ test('El timbre sigue al personaje y la fecha, sin enviar nombres personalizados
   }
 })
 
-test('El servidor entrega MP3 de voz por rangos y restringe las rutas',async t=>{
-  const server=makeServer()
-  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok))
-  t.after(()=>server.close())
-  const url='http://127.0.0.1:'+server.address().port+'/'
-  const clip=await fetch(url+'assets/voces/67129e30.mp3',{headers:{range:'bytes=0-31'}})
-  assert.equal(clip.status,206)
-  assert.equal(clip.headers.get('content-type'),'audio/mpeg')
-  assert.equal((await clip.arrayBuffer()).byteLength,32)
-  assert.equal((await fetch(url+'assets/voces')).status,404)
-  assert.equal((await fetch(url+'tools/dub.py')).status,404)
-})
+test('Muestra de voz local',()=>assert(asset('voces/67129e30.mp3').length>1000))
 
 test('Las decisiones se pronuncian como respuestas sin modificar el historial de campaña',()=>{
   const V=require('./voices.js'),replies=require('./replies.js')
@@ -1211,13 +1135,13 @@ test('El móvil recupera promesas antiguas sin inventar llamadas y conserva la e
   assert.equal(B.profile(old,'Papá').log[0].say,G.script.threads[0].paths[0].say)
   assert.equal(B.profile(old,'Papá').log.filter(x=>x.call).length,0)
   assert.notEqual(B.opening({...old,calls:{2:0}},c),B.opening({...old,calls:{2:1}},c))
-  assert.equal(B.pending({...old,daily:'2026-12-19'}),undefined)
+
   const Cast=require('./voices.js')
   const files=new Set(require('./tools/voice-lines.cjs')().map(t=>t.file))
   for(const [n,who,line] of B.lines())assert(files.has(Cast.key(who,line,G.script.ageAt(n)).file))
   assert.equal(B.lines().length,138)
 })
-test('La personalidad modifica la confianza y el ánimo sin alterar la parrilla del reto',()=>{
+test('La personalidad modifica la confianza y el ánimo',()=>{
   const B=G.bonds,s=G.create(3)
   while(!B.pending(s))G.advance(s,0)
   const a=structuredClone(s),b=structuredClone(s)
@@ -1225,9 +1149,7 @@ test('La personalidad modifica la confianza y el ánimo sin alterar la parrilla 
   G.respond(a,2,0);G.respond(b,2,1)
   assert(B.profile(a,'Papá').values[1]>B.profile(b,'Papá').values[1])
   assert(a.mood>b.mood)
-  const daily=G.challenge('2026-12-19')
-  assert.throws(()=>G.respond(daily,2,0))
-  assert.equal(daily.calls,undefined)
+
   const Cast=require('./voices.js')
   assert.deepEqual(['¡Bien!','Me da miedo','¡Se acabó!','Lo siento','¿Y si pierdo?'].map(Cast.emotion),
     ['alegría','preocupación','enfado','decepción','nervios'])
@@ -1251,5 +1173,80 @@ test('Cada interpretación de las llamadas tiene una expresión y los veinte act
     const m=B.profile(s,c.who).log.at(-1)
     assert(Cast.moods[m.mood])
     if(m.say)assert(Cast.moods[m.response])
+  }
+})
+
+const P=require('./local.js')
+function memory(){
+  const data=new Map()
+  const io={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
+  return {data,open:()=>P.storage(io)}
+}
+test('La partida de la 0.17 se reanuda en el mismo punto de la carrera',()=>{
+  const {data,open}=memory(),s=G.create(14)
+  s.daily=''
+  while(s.phase!=='race')G.advance(s,0)
+  s.live={choice:0,at:0.45,speed:2,paused:true,selected:1,real:false}
+  data.set('leyenda1-career',JSON.stringify(s))
+  const p=open().load(G.create)
+  delete s.daily
+  assert.deepEqual(p,s)
+  assert.deepEqual(P.decode(P.encode(p)),p)
+})
+test('Las escenas, contratos, lesiones y finales admiten exportación y reanudación',()=>{
+  for(const tactic of [0,2,4]){
+    let s=G.create(21+tactic)
+    s.introduced=true
+    for(let n=0;s.phase!=='end'&&n<600;n++){
+      if(s.beat)G.resume(s)
+      else G.choose(s,plan(s,tactic))
+      const raw=P.encode(s)
+      s=P.decode(raw)
+      assert.deepEqual(JSON.parse(P.encode(s)),JSON.parse(raw))
+    }
+    G.seal(s,G.endings(s)[0].id)
+    assert.equal(P.decode(P.encode(s)).ending,s.ending)
+  }
+})
+test('Recuperación ante corrupción y reinicio sin restaurar la partida borrada',()=>{
+  const {data,open}=memory(),session=open(),s=session.load(G.create)
+  s.introduced=true
+  session.write(s)
+  G.choose(s,0);session.write(s)
+  data.set('leyenda1-career','{')
+  const recovered=open()
+  assert.equal(recovered.load(G.create).introduced,true)
+  assert(recovered.recovered)
+  assert(recovered.write(G.create(7),true))
+  assert.equal(data.size,1)
+  assert.equal(open().load(G.create).seed,7)
+})
+test('Una pestaña desactualizada no sobrescribe la campaña',()=>{
+  const {open}=memory(),a=open(),b=open()
+  const s=a.load(G.create),t=b.load(G.create)
+  G.choose(s,1);a.write(s)
+  G.choose(t,2)
+  assert.equal(b.write(t),false)
+  assert(b.issue)
+  assert.equal(open().load(G.create).scene.choice,1)
+})
+test('Almacenamiento bloqueado y copias inválidas',()=>{
+  const store=P.storage({getItem(){throw Error()}})
+  const s=store.load(G.create)
+  assert(store.issue)
+  assert.equal(store.write(s),false)
+  assert.equal(P.decode(P.encode(s)).name,s.name)
+  for(const patch of [{daily:'2026-01-01'},{round:4},{history:[{}]},{phase:'test'},{message:'<b>'},{actions:[99]},{calls:{2:0}}]){
+    assert.throws(()=>P.decode(P.encode({...s,...patch})))
+  }
+  assert.throws(()=>P.decode('{"format":"soy-leyenda","version":2}'))
+})
+test('La distribución no contiene servicios ni peticiones externas',()=>{
+  const fs=require('node:fs'),source=name=>fs.readFileSync(__dirname+'/'+name,'utf8')
+  const doc=source('index.html')
+  assert.match(doc,/connect-src 'none'/)
+  for(const f of ['cloud.js','cloud.css','server.js','online'])assert(!fs.existsSync(__dirname+'/'+f))
+  for(const f of ['index.html',...Array.from(doc.matchAll(/(?:src|href)="([^"]+)"/g),m=>m[1])]){
+    assert.doesNotMatch(source(f),/https?:\/\/(?!www.w3.org\/)|\bfetch\(|\bXMLHttpRequest\b|\bWebSocket\b|sendBeacon|Reto diario|Juego online|Clasificación mundial/i)
   }
 })

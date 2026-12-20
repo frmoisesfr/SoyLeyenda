@@ -7,12 +7,10 @@ const Phone=(()=>{
   const stamp=at=>Mobile.day(Math.floor(at/100))
   const status=()=>s.beat&&s.beat!=='office'?'Termina la escena para responder.':s.phase==='end'?'La campaña ha terminado. Puedes releer tu historia.':'En pista solo puedes leer. Podrás responder después de la carrera.'
   function shortcut(){
-    if(daily)return ''
     const total=Mobile.unread(s).all
     return `<button class="tool phone-launch" data-do="phone" aria-label="Móvil del piloto · ${total} novedades" title="Móvil del piloto">${icon('phone',21)}${badge(total)}</button>`
   }
   function preview(){
-    if(daily)return ''
     const timeline=Mobile.timeline(s),u=Mobile.unread(s,timeline)
     const m=timeline.messages.find(x=>u.count[x.contact])||timeline.messages[0]
     const latest=m&&Mobile.people[m.contact]
@@ -249,7 +247,7 @@ const Phone=(()=>{
     paint(action==='like'||action==='more')
   }
   function open(section='messages'){
-    if(daily||device?.open)return
+    if(device?.open)return
     Dubbing.stop()
     device=document.createElement('dialog')
     device.id='mobile'

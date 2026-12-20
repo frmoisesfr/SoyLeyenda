@@ -66,7 +66,6 @@ const Narrator=(()=>{
     modal(title,'<div class="exchange">'+content+'</div>'+btn('beat',next+icon('chevrons-right',18),s.beat==='office'&&s.sponsor===null?'secondary full':'primary full'),time,art)
   }
   function chapterText(desc){
-    if(daily)return `<p>${desc}</p>`
     const n=Story.number(s)
     const text=n===1&&s.health>=65&&!Episodes.pick(s)?`Papá escribe «${html(s.name)}» bajo el dorsal ${s.number}. Mañana debutas en Valencia. Fuera, tus amigos arrancan las motos.`:chapter(desc)
     if(s.health>=65&&Story.echo(s))return '<div class="exchange">'+letter()+'</div>'
@@ -136,7 +135,7 @@ const Narrator=(()=>{
       verdict+' · '+G.age(s)+' años','sunset')
   }
   function confirm(id){
-    if(daily||s.phase!=='end'||s.ending)return
+    if(s.phase!=='end'||s.ending)return
     const e=G.endings(s).find(x=>x.id===id)
     if(!e)return
     modal(e.action,`<p>${e.why}</p><p>Al confirmar, este será el final de tu carrera. Podrás volver a leerlo en Legado.</p>

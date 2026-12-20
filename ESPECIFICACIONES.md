@@ -1,12 +1,22 @@
-# Soy Leyenda · 0.17
+# Soy Leyenda · 0.18
 
-Simulador de estrategia de motociclismo en español para navegador, independiente de Unity y de Mini Skate.
+Campaña narrativa individual de motociclismo en español para ordenador, Android, iPhone y iPad.
 
 ## Jugar
 
-[Jugar en GitHub Pages](https://frmoisesfr.github.io/SoyLeyenda/). La rama `main` sirve el juego desde la raíz con rutas relativas. También puedes abrir [index.html](index.html) o ejecutar `node server.js` y abrir [la edición local](http://127.0.0.1:4187/). Los invitados guardan el progreso por navegador y origen.
+La [versión web](https://frmoisesfr.github.io/SoyLeyenda/) usa GitHub Pages para servir los archivos estáticos. Necesita conexión para cargarlos. La campaña y los guardados se gestionan en el dispositivo. Los [paquetes descargables](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.18) incluyen todos los recursos para jugar sin red.
 
-El [servidor de competición](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/) está abierto a cualquier jugador. Las clasificaciones diaria e histórica se pueden consultar sin sesión. Puedes [crear una cuenta con correo y contraseña](https://soy-leyenda-paddock.frmoisesfr-6401.chatgpt.site/#registro) o entrar con ChatGPT. Cada jugador solo puede cargar y actualizar su propia partida. La base D1 guarda el identificador de la cuenta en este sitio, el alias, la revisión, el momento de guardado y el progreso. El alias es público, único sin distinguir mayúsculas y de 3 a 18 caracteres alfanuméricos ASCII o guiones bajos. La clasificación no muestra correos, credenciales ni datos de la partida privada.
+En ordenador, extrae el paquete completo y abre `index.html`. En Android, instala el APK local. En iPhone y iPad, el proyecto de Xcode incluye los mismos recursos y requiere firma para instalarlo en un dispositivo. Consulta la [guía de instalación y copias](README.md).
+
+### Campaña local · Versión 0.18
+
+El juego empieza con el prólogo y la ficha del piloto. Las siguientes sesiones recuperan la carrera activa. Todos los rivales y personajes pertenecen a la simulación. La clasificación de temporada decide ascensos y títulos. Se han retirado el acceso online, las cuentas, el guardado remoto, los retos diarios y la clasificación entre jugadores.
+
+- **Autonomía.** La distribución incluye el motor, las fuentes, las ilustraciones, 24 vídeos, 1.265 tomas de voz y dos canciones. La política de contenido prohíbe conexiones por script con `connect-src 'none'`. El APK carece de permiso de Internet y bloquea la carga de red. El proyecto de iOS abre la carpeta local del paquete y limita la navegación a archivos.
+- **Guardado.** [El gestor de la partida](local.js) conserva una carrera activa por perfil y ubicación en `leyenda1-career`. Guarda al confirmar decisiones, al ocultar el juego y periódicamente durante el directo. El indicador al pie muestra el estado. Los ajustes audiovisuales se conservan aparte en `leyenda-av`.
+- **Recuperación.** En los guardados ordinarios se intenta conservar el estado anterior en `leyenda1-career-previous`. Si falla la lectura se intenta recuperar ese estado. Si ambos son ilegibles, se avisa y se evita sobrescribir la partida automáticamente. Si otra ventana ha cambiado la carrera o falla el almacenamiento, se muestra un aviso y se puede exportar.
+- **Copias.** En **Ajustes → Mi partida** se exporta un archivo JSON legible sin cifrar. El formato `soy-leyenda`, versión 1, contiene la campaña y excluye las preferencias. Se acepta también el estado local de la 0.17 en JSON. Se comprueban tamaño, versión, estructura, fase, historial, móvil, llamadas y final. La importación muestra una ficha y pide confirmación antes de reemplazar la partida. Se puede importar desde la bienvenida. El informe de Legado en texto sirve para leer la historia y no restaura el progreso.
+- **Límites.** El navegador separa los datos por perfil y ubicación. Mover archivos, cambiar de aplicación, desinstalar o borrar datos puede dejar la partida inaccesible. Antes de hacerlo, exporta la carrera. La edición local no accede al progreso almacenado en otros sitios.
 
 **Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
 
@@ -27,10 +37,10 @@ El primer teléfono suena tras la primera carrera, una vez cerrada la conversaci
 2. **Personalidad y vínculos.** Amistad, confianza, respeto, rivalidad y resentimiento se calculan entre 0 y 100 a partir de los recuerdos. Una respuesta afín al personaje suma cuatro puntos extra de amistad y seis de confianza y reduce el resentimiento en cinco. La confianza previa de al menos 70 refuerza el ánimo en dos puntos ante respuestas favorables. Con 12 o más de resentimiento, marcar distancias o cortar la conversación resta tres puntos más de ánimo. Según el contacto cambian familia, equipo o tensión. La pantalla de cierre muestra los efectos reales tras aplicar los límites.
 3. **Doblaje emocional.** Las 138 tomas nuevas usan las voces sintéticas del reparto. Las aperturas y reacciones de cada llamada tienen indicaciones de interpretación. Las demás intervenciones reciben una intención a partir del texto. El reproductor combina edad, ritmo, pausas, graves y presencia para transmitir calma, alegría, preocupación, enfado, decepción o nervios. El filtro telefónico se aplica al interlocutor remoto con Web Audio.
 4. **Diálogo ilustrado.** Los 20 personajes tienen retrato. Las 28 variantes de personaje y edad disponen de cuatro expresiones cada una. La mirada, el marco y el foco visual acompañan a quien habla. El modo de movimiento reducido desactiva las transiciones y el pulso del teléfono.
-5. **Acontecimientos.** Se intercalan 18 escenas en los 52 capítulos. La primera llamada de papá depende de si hubo caída. La semilla de la campaña varía las demás aperturas iniciales. Las siguientes utilizan la respuesta anterior o la ausencia de respuesta. Las llamadas esperan a que termine el cierre de la escena y se presentan antes de la decisión del capítulo. No consumen una ronda ni cambian el reto diario.
+5. **Acontecimientos.** Se intercalan 18 escenas en los 52 capítulos. La primera llamada de papá depende de si hubo caída. La semilla de la campaña varía las demás aperturas iniciales. Las siguientes utilizan la respuesta anterior o la ausencia de respuesta. Las llamadas esperan a que termine el cierre de la escena y se presentan antes de la decisión del capítulo. No consumen una ronda.
 6. **Llamadas y buzón.** Contestar abre dos respuestas. Pasar al buzón guarda una nota de voz. Cerrar la ventana sin decidir deja la llamada pendiente. En los capítulos 11, 29 y 32 se puede activar un límite de 20 segundos antes de contestar. La cuenta se pausa durante el doblaje, con la pestaña oculta o al abrir una película o el móvil. Al agotarse el tiempo, se guarda la nota.
 
-El progreso privado añade el campo opcional `calls`. Las claves son los capítulos y los valores son 0 o 1 para las respuestas y 2 para el buzón. El motor impide resolver dos veces una llamada. La API de la 0.17 comprueba el capítulo y los valores al guardar. No se envían recuerdos al marcador y no cambia el esquema de base de datos. Una nueva campaña empieza sin recuerdos.
+El progreso privado añade el campo opcional `calls`. Las claves son los capítulos y los valores son 0 o 1 para las respuestas y 2 para el buzón. El motor impide resolver dos veces una llamada. El lector de partidas comprueba el capítulo y los valores. Una campaña nueva empieza sin recuerdos.
 
 ### Doblaje de personajes
 
@@ -41,22 +51,22 @@ Las conversaciones se reproducen por turnos en español. Se ilumina la intervenc
 - **Reparto**. Hay 20 voces sintéticas con perfiles fijos. Hay registros infantiles del piloto, Inés, Leo, Nico Weber, Ari y Lía. Leo solo interviene de niño. El nombre y el equipo elegidos no cambian la identidad de la voz. Los personajes con dos cargos, como Ari, mantienen la voz al cambiar de función.
 - **Edad**. El calendario de la campaña marca los 12 a 36 años y el epílogo transcurre a los 37. Para el reparto se usa una diferencia de edad fija respecto al protagonista. A los 24 del piloto, Lía tiene 10 en el doblaje. El motor calcula la afinación, la velocidad y los graves para cada intervención. Los personajes con grabación infantil pasan a la voz adulta al cumplir 16.
 - **Conversación**. Las 298 opciones que antes se leían como etiquetas tienen una réplica en primera persona. Tras elegir **Aprender con papá**, la voz y el texto dicen «Me quedo contigo, papá. ¿Me enseñas?». El historial del motor conserva **Aprender con papá** para que las consecuencias y las partidas antiguas funcionen igual.
-- **Ritmo**. La pausa prevista entre turnos es de 170 a 220 ms tras una pregunta o exclamación, de 245 a 325 ms para las demás frases y de 435 ms en momentos de duda o disculpa. La descarga puede alargarla. Las versiones infantiles se generan con una referencia propia. Los ajustes por cumpleaños durante la reproducción se mantienen dentro del 3,5 % de la velocidad de cada toma.
+- **Ritmo**. La pausa prevista entre turnos es de 170 a 220 ms tras una pregunta o exclamación, de 245 a 325 ms para las demás frases y de 435 ms en momentos de duda o disculpa. La decodificación local puede alargarla. Las versiones infantiles se generan con una referencia propia. Los ajustes por cumpleaños durante la reproducción se mantienen dentro del 3,5 % de la velocidad de cada toma.
 - **Memoria**. Al recibir una carta se recupera la voz de la respuesta original y después se escucha al remitente con su edad en la fecha de entrega. El diario conserva ambas fechas al releerlo, incluso después de la retirada.
 - **Cobertura**. Se doblan las conversaciones de los 52 capítulos y sus variantes, las decisiones confirmadas, las respuestas, las conversaciones personales y de recuperación, las cartas y los nueve epílogos. También hay intervenciones en la bienvenida, la oficina, el box y la negociación de temporada. Los textos descriptivos, los chats escritos, las noticias y los rótulos siguen siendo de lectura. El nombre personalizado se conserva en pantalla y se omite en la toma de voz.
 - **Controles**. Los diálogos automáticos empiezan activados. El nivel inicial de voces es el 90 % del volumen general. El control de música es independiente y la pista baja al 21 % de su nivel mientras se habla. El silencio general tiene prioridad. Las preferencias se guardan en este navegador. Los vídeos conservan su propio audio y las conversaciones empiezan al terminar o saltar la escena. El móvil del piloto, un cambio de pantalla o esconder la pestaña interrumpen la reproducción.
-- **Distribución**. Las 1.265 tomas MP3 se generan antes de publicar en mono a 24 kHz y 80 kb/s. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Para la mezcla completa se recomienda jugar por HTTP o HTTPS. Al abrir el archivo local directamente se usa la reproducción de audio del navegador.
+- **Distribución**. Las 1.265 tomas MP3 se generan antes de publicar en mono a 24 kHz y 80 kb/s. Se pide la frase visible y como máximo la siguiente. La clave depende del personaje, el texto del guion y la variante de edad. El juego no necesita un servicio de síntesis durante la partida. Si falta audio se mantiene el texto y se puede reintentar con el altavoz. Los paquetes locales encapsulan cada toma en un archivo de JavaScript para que Web Audio aplique los filtros de voz al abrir el juego desde el disco. El directorio fuente reproduce los MP3 directamente.
 - **Compatibilidad**. Se admiten las partidas anteriores sin el registro de llamadas. Se mantienen las reglas de puntuación. La elección de voz se obtiene al presentar cada escena. Los ajustes del dispositivo se guardan aparte de la carrera.
 
 La [guía de producción](ARTE.md#voces-de-la-campaña--016) recoge la generación de las tomas y las pruebas de cobertura.
 
 ### Reiniciar juego · Versión 0.14
 
-En la campaña, **Reiniciar juego** aparece al pie de página y en **Ajustes**. Durante el reto diario hay que volver primero a la campaña. El [aviso](reinicio-0.14.jpg) identifica al piloto por nombre, dorsal, temporada y edad. Indica si la pérdida afecta al navegador o a la cuenta sincronizada. El foco inicial está en **Cancelar y seguir jugando**. Cerrar el diálogo, cancelar o pulsar Escape conserva la carrera.
+En la campaña, **Reiniciar juego** aparece al pie de página y en **Ajustes**. El [aviso](reinicio-0.14.jpg) identifica al piloto por nombre, dorsal, temporada y edad. Indica que se perderá el progreso del dispositivo. El foco inicial está en **Cancelar y seguir jugando**. Cerrar el diálogo, cancelar o pulsar Escape conserva la carrera.
 
-**Borrar progreso y reiniciar** sustituye el piloto por una ficha nueva de 12 años en MotoMini. Se eliminan los resultados, atributos adquiridos, decisiones, móvil, objetivos, historial, contratos, recuerdos desbloqueados y epílogo de esa campaña. El juego vuelve a la bienvenida con una apertura diferente. Se conservan el reto diario, las preferencias del dispositivo, la cuenta y las puntuaciones publicadas.
+**Borrar progreso y reiniciar** sustituye el piloto por una ficha nueva de 12 años en MotoMini. Se eliminan los resultados, atributos adquiridos, decisiones, móvil, objetivos, historial, contratos, recuerdos desbloqueados y epílogo de esa campaña. El juego vuelve a la bienvenida con una apertura diferente. Se conservan las preferencias del dispositivo y las copias exportadas.
 
-El invitado sustituye únicamente la clave local de carrera. En el servidor, primero se guardan los cambios pendientes. El reinicio usa la revisión actual y la partida en memoria se sustituye al recibir confirmación. Un error muestra un aviso y permite reintentar. Una revisión desactualizada requiere revisar la sincronización para evitar sobrescribir otra sesión.
+Reiniciar o importar sustituye el guardado activo y descarta el respaldo anterior tras escribir el nuevo. Si falla la escritura se muestra un aviso.
 
 ### Edades y recuerdos
 
@@ -91,11 +101,11 @@ Los cierres de conversación, la vida personal y la respuesta a cada carta tiene
 | El primer podio | Al terminar por primera vez entre los tres primeros. Enlaces al montaje infantil | [9:16](assets/podio-vertical.mp4) | [16:9](assets/podio.mp4) |
 | El último domingo | Entre el resultado de la ronda 52 y el lunes de la retirada | [9:16](assets/despedida-vertical.mp4) | [16:9](assets/despedida.mp4) |
 
-Cada corto dura seis segundos en MP4 H.264 a 24 fps con sonido AAC. Utiliza la misma selección de encuadre que la introducción. Se respeta el sonido del juego, se pausa la banda sonora y se puede saltar la escena. El vídeo se activa al alcanzar el momento de la historia. Cerrar y volver a abrir la partida conserva la decisión. En **Legado → Escenas de mi carrera** se pueden repetir los cortos desbloqueados, incluso si se ha desactivado la reproducción automática con movimiento reducido. El reto diario queda fuera de esta secuencia.
+Cada corto dura seis segundos en MP4 H.264 a 24 fps con sonido AAC. Utiliza la misma selección de encuadre que la introducción. Se respeta el sonido del juego, se pausa la banda sonora y se puede saltar la escena. El vídeo se activa al alcanzar el momento de la historia. Cerrar y volver a abrir la partida conserva la decisión. En **Legado → Escenas de mi carrera** se pueden repetir los cortos desbloqueados, incluso si se ha desactivado la reproducción automática con movimiento reducido.
 
 ### Bienvenida y continuidad de la historia
 
-Al empezar una campaña nueva se reproduce **El primer dorsal**. Los dos montajes duran 14 segundos y comparten la pista de audio. Ambos se sirven en MP4 con vídeo H.264 a 30 fotogramas por segundo y sonido AAC.
+Al empezar una campaña nueva se reproduce **El primer dorsal**. Los dos montajes duran 14 segundos y comparten la pista de audio. Ambos se incluyen en MP4 con vídeo H.264 a 30 fotogramas por segundo y sonido AAC.
 
 - El [montaje vertical](assets/intro-vertical.mp4) mide 720 × 1280. Se selecciona en orientación vertical con una ventana de hasta 900 píxeles de ancho o un dispositivo con puntero principal de baja precisión, como una pantalla táctil. Entre las proporciones 3:7 y 9:16 el vídeo llena la pantalla. Fuera de ese intervalo se mantiene el encuadre completo.
 - El [montaje panorámico](assets/intro.mp4) mide 1280 × 720. Se usa en horizontal, en escritorios grandes y como alternativa si el archivo vertical no se carga.
@@ -103,27 +113,11 @@ Al empezar una campaña nueva se reproduce **El primer dorsal**. Los dos montaje
 
 El vídeo intenta comenzar con sonido desde el primer fotograma, salvo que el jugador haya desactivado el sonido o dejado el volumen a cero. Si el navegador bloquea el inicio, aparece [Reproducir con sonido](audio-0.14.jpg) y la película espera el gesto del jugador. Permite silenciar, pausar, reanudar, salir con Escape o saltar la presentación. Ante un fallo de carga se puede seguir jugando. Si se reduce el movimiento, la reproducción es manual. Se puede volver a ver desde la bienvenida y los ajustes.
 
-La ficha pide nombre o apodo de hasta 24 caracteres, dorsal del 1 al 99, país y uno de cuatro estilos. La vista previa muestra las tres habilidades iniciales. Al confirmar se guarda el piloto y se abre la primera decisión. El alias de la clasificación sigue siendo independiente. Las fichas de ejemplo intactas de las versiones anteriores pasan por la bienvenida. Las partidas personalizadas, con decisiones o inversiones, y el reto diario mantienen su estado.
+La ficha pide nombre o apodo de hasta 24 caracteres, dorsal del 1 al 99, país y uno de cuatro estilos. La vista previa muestra las tres habilidades iniciales. Al confirmar se guarda el piloto y se abre la primera decisión. Las fichas de ejemplo intactas de las versiones anteriores pasan por la bienvenida. Las partidas personalizadas o con decisiones o inversiones mantienen su estado.
 
 La historia enlaza hasta 52 capítulos. El primer entrenamiento y la primera llegada a meta recuerdan la tarde previa al debut. La narración recoge ascensos, lesiones, energía y vínculos familiares. Al completar la ronda, la siguiente escena se abre directamente. Cerrar el diálogo da acceso a los paneles sin tomar una decisión. La despedida refleja el camino elegido al retirarse.
 
 [Bienvenida en escritorio](bienvenida-0.7.jpg) · [Bienvenida en móvil](bienvenida-movil-0.7.jpg)
-
-### Acceso con correo
-
-La contraseña debe tener entre 12 y 128 caracteres. Al crear la cuenta o vincular el correo, se emite un código privado de recuperación. El correo se usa como identificador sin verificar la titularidad del buzón. No se envían mensajes. Si el jugador olvida la contraseña, necesita su correo y el código de recuperación. Restablecerla invalida el código anterior y las sesiones por correo, y entrega otro código. Si se pierden tanto la contraseña como el código, una cuenta exclusivamente de correo no puede recuperarse.
-
-El acceso de ChatGPT es opcional. Para conservar una cuenta anterior, se debe acceder con ChatGPT y elegir **Añadir acceso con correo** en el panel del alias. La asociación se hace desde la sesión autenticada. El registro independiente crea un perfil nuevo. Ninguna dirección de correo da acceso automático a un perfil existente.
-
-### Sincronización
-
-El invitado puede llevar una copia de la campaña y del reto diario. La transferencia usa un fragmento comprimido que se retira de la dirección antes del inicio de sesión. El fragmento contiene datos privados. No compartas la dirección durante el traslado. En una cuenta ya registrada se conserva la partida de la nube hasta que el jugador elige sustituirla. La partida de invitado permanece en su navegador.
-
-El guardado online se agrupa durante 550 ms tras una acción y hasta siete segundos en pista. Se conserva temporalmente una copia pendiente en la pestaña para reintentar tras una desconexión. La sincronización compara las versiones antes de escribir. Si dos dispositivos avanzan por separado se deben comparar y elegir las partidas. Los controles de volumen y movimiento se conservan en el dispositivo. El historial de texto permite consultar resultados pero no restaurar el progreso.
-
-### Competición entre jugadores
-
-El reto diario tiene cuatro carreras rápidas y una semilla común según la fecha UTC. El jugador decide si publica. La API calcula puntos, victorias y equilibrio personal al reproducir las doce acciones con el mismo motor. Cada cuenta puede publicar una vez por día UTC. En la pestaña histórica se suman los resultados publicados. Desempatan las victorias, luego el equilibrio y, por último, el alias. Se muestran los 50 primeros y el puesto propio. Las campañas privadas no aportan puntos a estas clasificaciones. La competición es asíncrona.
 
 ## Música, narrativa variable y pantallas · Versión 0.11
 
@@ -136,9 +130,9 @@ El reto diario tiene cuatro carreras rápidas y una semilla común según la fec
 | [Batman](assets/batman.m4a) | 4 min 06 s | Bienvenida, vida privada, previa, resultado, conversaciones, negociación y retirada |
 | [Rush](assets/rush.m4a) | 6 min 17 s | Libres, clasificación, parrilla y tramos de carrera |
 
-Los dos archivos se conservan completos, en AAC dentro de M4A. El servidor local admite peticiones parciales de audio. La edición online obtiene los archivos desde GitHub Pages. Se carga cada pista al necesitarla. La fase del piloto determina la música, incluso al consultar el móvil durante una sesión deportiva.
+Los dos archivos se conservan completos, en AAC dentro de M4A. Las pistas se incluyen en el dispositivo. Se carga cada pista al necesitarla. La fase del piloto determina la música, incluso al consultar el móvil durante una sesión deportiva.
 
-La reproducción se activa con la primera interacción compatible del jugador en el juego. La introducción conserva su propio sonido. Ver el vídeo, ocultar la pestaña o silenciar el juego pausa la música. Cada pista se repite y conserva su posición durante la sesión. Al cambiar de fase se atenúa una pista y entra la otra mediante Web Audio. En **Ajustes**, el volumen general controla voces, música y efectos. **Música** empieza al 65 % del nivel general y se puede bajar a cero manteniendo los efectos. Las preferencias se guardan por navegador.
+La reproducción se activa con la primera interacción compatible del jugador en el juego. La introducción conserva su propio sonido. Ver el vídeo, ocultar la pestaña o silenciar el juego pausa la música. Cada pista se repite y conserva su posición durante la sesión. Al cambiar de fase se selecciona la pista correspondiente. En **Ajustes**, el volumen general controla voces, música y efectos. **Música** empieza al 65 % del nivel general y se puede bajar a cero manteniendo los efectos. Las preferencias se guardan por navegador.
 
 ### Cómo se eligen las historias
 
@@ -146,14 +140,14 @@ La reproducción se activa con la primera interacción compatible del jugador en
 - Para cada carrera profesional se eligen 13 de 18 situaciones nuevas y se reparten sin repetir en 13 de las 25 rondas que admiten sustitución. Cada situación incluye imagen, diálogo, tres decisiones, consecuencias y tres réplicas. Las otras rondas conservan los acontecimientos del guion. Se mantienen los seis compromisos posteriores a la carrera, sus cartas y los requisitos de los nueve finales.
 - La recuperación tiene prioridad cuando la salud está por debajo de 65. Hay tres escenas posibles y la réplica corresponde a la elección tomada aunque se recupere el alta. Una baja puede desplazar una situación prevista.
 - La vida sentimental adulta incorpora otro encuentro y dos dilemas de pareja. Nueve temas del móvil incorporan una segunda pareja de respuestas con sus réplicas. Los mensajes enviados conservan la variante elegida.
-- La selección depende de la semilla de la campaña y la ronda. Se calcula por separado de las tiradas deportivas. Cambiar de pantalla, abrir el móvil o recargar conserva la propuesta. Las elecciones sí alteran los atributos y los resultados posteriores. El reto diario mantiene el mismo guion y condiciones para todos.
-- La propiedad `narrativeFrom` indica el primer capítulo que admite variantes. Las campañas anteriores a 0.11 conservan la decisión en curso y reciben variaciones desde la siguiente ronda. La nube admite los valores del 1 al 53. Las dos primeras escenas guardan también la intención de la decisión cuando cambia su redacción.
+- La selección depende de la semilla de la campaña y la ronda. Se calcula por separado de las tiradas deportivas. Cambiar de pantalla, abrir el móvil o recargar conserva la propuesta. Las elecciones sí alteran los atributos y los resultados posteriores.
+- La propiedad `narrativeFrom` indica el primer capítulo que admite variantes. Las campañas anteriores a 0.11 conservan la decisión en curso y reciben variaciones desde la siguiente ronda. El intervalo va del 1 al 53. Las dos primeras escenas guardan también la intención de la decisión cuando cambia su redacción.
 
 ### Adaptación de pantalla
 
 Los diálogos con decisiones ocupan dos columnas a partir de 780 píxeles de ancho y en pantallas bajas de al menos 620 píxeles de ancho. En vertical se conserva el orden de lectura, con las opciones bajo el diálogo. El móvil aprovecha la altura visible del navegador y amplía los controles táctiles. En horizontal, desde 600 píxeles de ancho y hasta 540 de alto, la clasificación se desplaza por separado del circuito y de los controles del directo.
 
-La verificación en Chrome incluyó 13 tamaños entre 320 × 568 y 1920 × 1080, nombres largos, presupuestos de ocho cifras, giro del circuito, pausa de música, reproducción del vídeo, continuidad de la escena, partida local y recuperación con el servidor de pruebas. Se usaron ventanas emuladas en un ordenador.
+La verificación en Chrome incluyó 13 tamaños entre 320 × 568 y 1920 × 1080, nombres largos, presupuestos de ocho cifras, giro del circuito, pausa de música, reproducción del vídeo, continuidad de la escena, partida local y recuperación. Se usaron ventanas emuladas en un ordenador.
 
 ## Contratos en el móvil · Versión 0.10
 
@@ -198,7 +192,7 @@ Cumplir suma 7 de confianza y 3 de prestigio, además de la prima escalada. Incu
 
 ### Continuidad y competición
 
-La moto inicial y los contratos de equipo ya firmados en partidas anteriores mantienen sus condiciones sin objetivos retroactivos. Los patrocinios anteriores conservan la modalidad base. Las respuestas pendientes de escuderías se respetan. El progreso guarda ofertas, decisiones, condiciones y resultados en el navegador o en el perfil privado. El servidor valida los tipos de acuerdo, los rangos y la coherencia de las respuestas con la tirada guardada. Las negociaciones no se publican en la clasificación y quedan fuera del reto diario.
+La moto inicial y los contratos de equipo ya firmados en partidas anteriores mantienen sus condiciones sin objetivos retroactivos. Los patrocinios anteriores conservan la modalidad base. Las respuestas pendientes de escuderías se respetan. El progreso guarda ofertas, decisiones, condiciones y resultados en el dispositivo.
 
 ## El móvil del piloto · Versión 0.9
 
@@ -242,11 +236,11 @@ Los seguidores se multiplican por el factor de la categoría. El resto de los in
 
 ### Persistencia y alcance
 
-[El modelo del móvil](mobile.js) reconstruye la cronología a partir de las rondas, la sesión en curso, las decisiones, el historial personal y el epílogo. [La interfaz](phone.js) y [sus estilos](phone.css) comparten estos datos en GitHub Pages y en el servidor online.
+[El modelo del móvil](mobile.js) reconstruye la cronología a partir de las rondas, la sesión en curso, las decisiones, el historial personal y el epílogo. [La interfaz](phone.js) y [sus estilos](phone.css) comparten los datos de la campaña local.
 
-La partida guarda `mobile.rounds` con las respuestas, publicaciones y sus efectos, `mobile.seen` con los últimos elementos leídos y `mobile.likes` con las reacciones activas. La API valida los contactos, opciones, tipos y límites al recibir la partida. No hay migraciones de base de datos. En una partida anterior el archivo se genera con los datos disponibles, sin inventar respuestas del jugador ni aplicar efectos retroactivos.
+La partida guarda `mobile.rounds` con las respuestas, publicaciones y sus efectos, `mobile.seen` con los últimos elementos leídos y `mobile.likes` con las reacciones activas. El lector local valida los contactos, opciones, tipos y límites de la copia. En una partida anterior el archivo se genera con los datos disponibles, sin inventar respuestas del jugador ni aplicar efectos retroactivos.
 
-Los chats, las noticias y las redes son ficción privada. No se conectan con redes externas, no contactan con terceros y no se envían a la clasificación. El reto diario sigue utilizando las mismas doce acciones verificables y carece de móvil.
+Los chats, las noticias y las redes son ficción privada. No se conectan con redes externas ni contactan con terceros.
 
 ## Las promesas del box · Versión 0.8
 
@@ -308,10 +302,10 @@ En esta tabla, completar una ruta significa dar la respuesta indicada y aceptar 
 
 ### Estado, guardado y compatibilidad
 
-[engine.js](engine.js) resuelve las decisiones y [story.js](story.js) determina las rutas, las cartas y los finales. [dialogues.js](dialogues.js) contiene las conversaciones y [narrator.js](narrator.js) las vistas de campaña. El servidor empaqueta el mismo motor y valida el estado de las conversaciones y los finales. Los datos se guardan en la partida privada. No se requieren tablas nuevas.
+[engine.js](engine.js) resuelve las decisiones y [story.js](story.js) determina las rutas, las cartas y los finales. [dialogues.js](dialogues.js) contiene las conversaciones y [narrator.js](narrator.js) las vistas de campaña. El estado de la conversación y el epílogo se guardan en la partida.
 
-- El campo opcional `beat` identifica una réplica, una contestación tras la meta, un cierre personal, una carta antes de la revisión o la visita a la oficina. El servidor comprueba su compatibilidad con la fase. Avanzar estas pantallas no consume turnos. Las firmas previas de partidas antiguas se mantienen.
-- La fase `talk` mantiene el resultado actual hasta que el jugador responde. El historial de acciones de campaña admite 392 entradas como máximo. Las seis nuevas respuestas no forman parte del reto diario.
+- El campo opcional `beat` identifica una réplica, una contestación tras la meta, un cierre personal, una carta antes de la revisión o la visita a la oficina. El lector de partidas comprueba su compatibilidad con la fase. Avanzar estas pantallas no consume turnos. Las firmas previas de partidas antiguas se mantienen.
+- La fase `talk` mantiene el resultado actual hasta que el jugador responde. El historial de acciones de campaña admite 392 entradas como máximo.
 - `scene` conserva la opción concreta y si correspondió a una recuperación o a la oferta de una carta. El registro de carrera guarda `reply`, el cambio inicial `replyEffect` y el cambio posterior `receipt` cuando procede. Leer una carta o recargar no vuelve a aplicar sus efectos.
 - `ending` identifica la despedida confirmada. La partida conserva el veredicto, los títulos y los resultados. Para jugar otro final hay que iniciar otra campaña.
 - Las partidas antiguas continúan desde la fase guardada. No se asignan respuestas retroactivas. Una carrera ya retirada sin epílogo puede elegir entre las opciones que justifiquen sus resultados y decisiones anteriores.
@@ -340,7 +334,7 @@ Simulación reproducible con `node balance.js`, semillas 1 a 1.000 por estrategi
 
 ## Fin de semana de la campaña
 
-En cada ronda se juega la previa y, si el piloto tiene el alta, cinco decisiones deportivas. La partida se guarda al confirmar cada una. Las partidas anteriores que quedaron pendientes de la antigua elección de ritmo se retoman en libres con la decisión de vida ya aplicada. Los resultados históricos se conservan. El reto diario mantiene el formato breve de una decisión personal y otra de ritmo por ronda.
+En cada ronda se juega la previa y, si el piloto tiene el alta, cinco decisiones deportivas. La partida se guarda al confirmar cada una. Las partidas anteriores que quedaron pendientes de la antigua elección de ritmo se retoman en libres con la decisión de vida ya aplicada. Los resultados históricos se conservan.
 
 | Sesión | Elección y efecto |
 |---|---|
@@ -368,7 +362,7 @@ El juego combina las ilustraciones de circuito, las escenas de contexto y las va
 
 ## Paddock y vida personal
 
-La campaña de 0.1 continúa en el mismo navegador y origen. Se conserva el historial y la fase pendiente. Al cargar por primera vez una partida anterior se asigna el presupuesto inicial de su categoría, con prestigio 30, contrato base y sin patrocinador. No se inventan transacciones pasadas. Los nuevos requisitos se aplican al siguiente contrato. El reto diario mantiene el formato y los resultados de 0.1.
+La campaña de 0.1 continúa en el mismo navegador y origen. Se conserva el historial y la fase pendiente. Al cargar por primera vez una partida anterior se asigna el presupuesto inicial de su categoría, con prestigio 30, contrato base y sin patrocinador. No se inventan transacciones pasadas. Los nuevos requisitos se aplican al siguiente contrato.
 
 ### Economía
 
@@ -404,7 +398,11 @@ Desde los 18 años hay una decisión personal adicional en la segunda ronda de c
 
 ## Verificación y mantenimiento
 
-Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprueba el motor, un servidor efímero y la API con SQLite en memoria. `node balance.js` compara cinco estrategias con las mismas mil semillas. Las pruebas de navegador se realizaron en Chrome con un perfil temporal. La [portada](vista-0.3.jpg), la [parrilla](parrilla-0.3.jpg) y la [vista móvil en carrera](carrera-0.3.jpg) muestran el recorrido.
+Desde esta carpeta, `node --test engine.test.js` comprueba la campaña, el guardado y los recursos. `node balance.js` compara cinco estrategias con las mismas mil semillas. `node tools/local.cjs destino` crea una carpeta local nueva para distribuir. La [guía](README.md) detalla cómo generar los paquetes móviles.
+
+### Historial de versiones
+
+Las entradas anteriores describen la versión de su fecha. Las funciones de red de las ediciones previas quedaron retiradas en la 0.18.
 
 | Fecha | Versión | Alcance | Verificaciones |
 |---|---|---|---|
@@ -426,3 +424,4 @@ Desde esta carpeta, `node --test engine.test.js online/service.test.mjs` comprue
 | 18/12/2026 | 0.15 | Doblaje por personaje y edad, recuerdos con fecha, repetición por frase y volumen de voces. | 95 pruebas aprobadas. 1.127 MP3 decodificados, 24 campañas de cobertura y pruebas de Chrome con pantallas emuladas de 320 × 568, 390 × 844, 844 × 390 y 1366 × 768. |
 | 18/12/2026 | 0.16 | Nuevo doblaje en español con referencias sintéticas por personaje, 298 respuestas conversacionales, ritmo según la frase y mezcla revisada. | 99 pruebas aprobadas. 1.127 MP3 decodificados y cotejados con transcripción automática, escucha de muestras y repetición de ocho frases. Chrome con pantallas emuladas de 320 × 568 a 1366 × 768. |
 | 20/12/2026 | 0.17 | Personajes vivos, 18 llamadas en seis historias, notas de voz, relaciones, recuerdos, doblaje emocional y 112 retratos. | 104 pruebas del motor y servidor. Chrome con móvil emulado y escritorio, recarga, audio por edad, buzón, temporizador y transición al cerrar el móvil. |
+| 20/12/2026 | 0.18 | Campaña individual sin servicios externos. Guardado automático, recuperación y copias JSON. Paquetes de ordenador, Android e iOS. | 90 pruebas, 3.252 estados simulados de la 0.17. Chrome sin red en escritorio y móvil emulado, llamada, carrera, recarga, reinicio e importación. APK firmado y verificado sin permisos. Compilación iOS sin firma. Sin pruebas en dispositivos físicos. |

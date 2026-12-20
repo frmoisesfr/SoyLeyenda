@@ -1,0 +1,39 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  AC0000000000000000000001 = {
+   isa = PBXProject; buildConfigurationList = AC0000000000000000000010;
+   compatibilityVersion = "Xcode 14.0"; developmentRegion = es;
+   knownRegions = (es, Base); mainGroup = AC0000000000000000000002;
+   productRefGroup = AC0000000000000000000003; projectDirPath = ""; projectRoot = "";
+   targets = (AC0000000000000000000004,);
+  };
+  AC0000000000000000000002 = {isa = PBXGroup; children = (AC0000000000000000000005, AC0000000000000000000006, AC0000000000000000000003,); sourceTree = "<group>"; };
+  AC0000000000000000000003 = {isa = PBXGroup; children = (AC0000000000000000000007,); name = Products; sourceTree = "<group>"; };
+  AC0000000000000000000004 = {
+   isa = PBXNativeTarget; buildConfigurationList = AC0000000000000000000011;
+   buildPhases = (AC0000000000000000000008, AC0000000000000000000009, AC000000000000000000000A,);
+   buildRules = (); dependencies = (); name = SoyLeyenda; productName = SoyLeyenda;
+   productReference = AC0000000000000000000007; productType = "com.apple.product-type.application";
+  };
+  AC0000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Carrera.swift; sourceTree = "<group>"; };
+  AC0000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = folder; path = Juego; sourceTree = "<group>"; };
+  AC0000000000000000000007 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = SoyLeyenda.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  AC0000000000000000000008 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AC000000000000000000000B,); runOnlyForDeploymentPostprocessing = 0; };
+  AC0000000000000000000009 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  AC000000000000000000000A = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (AC000000000000000000000C,); runOnlyForDeploymentPostprocessing = 0; };
+  AC000000000000000000000B = {isa = PBXBuildFile; fileRef = AC0000000000000000000005; };
+  AC000000000000000000000C = {isa = PBXBuildFile; fileRef = AC0000000000000000000006; };
+  AC0000000000000000000010 = {isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000012, AC0000000000000000000013,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  AC0000000000000000000011 = {isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000014, AC0000000000000000000015,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  AC0000000000000000000012 = {isa = XCBuildConfiguration; baseConfigurationReference = AC0000000000000000000016; buildSettings = { SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+  AC0000000000000000000013 = {isa = XCBuildConfiguration; baseConfigurationReference = AC0000000000000000000016; buildSettings = {}; name = Release; };
+  AC0000000000000000000014 = {isa = XCBuildConfiguration; buildSettings = {}; name = Debug; };
+  AC0000000000000000000015 = {isa = XCBuildConfiguration; buildSettings = {}; name = Release; };
+  AC0000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = SOURCE_ROOT; };
+ };
+ rootObject = AC0000000000000000000001;
+}

@@ -142,7 +142,7 @@ python3 tools/dub.py /ruta/al/estudio
 python3 tools/mix.py /ruta/al/estudio
 ```
 
-El sintetizador omite las tomas ya generadas. Para repetir una grabación concreta se puede añadir `--seed 220 --repeat 67129e30` al comando de síntesis y volver a mezclar. Si se cambia una réplica, su identificador de decisión sigue siendo el mismo. Hay que regenerar las variantes afectadas y revisar tanto lo que dice el piloto como la respuesta que recibe. Se comparan las transcripciones locales con el texto, se escuchan los casos dudosos y se repiten las tomas con errores. Para publicar se copian los MP3 revisados a `assets/voces`, se actualiza la versión de caché en el cliente y en la redirección del servidor y se ejecuta `node --test engine.test.js online/service.test.mjs`.
+El sintetizador omite las tomas ya generadas. Para repetir una grabación concreta se puede añadir `--seed 220 --repeat 67129e30` al comando de síntesis y volver a mezclar. Si se cambia una réplica, su identificador de decisión sigue siendo el mismo. Hay que regenerar las variantes afectadas y revisar tanto lo que dice el piloto como la respuesta que recibe. Se comparan las transcripciones locales con el texto, se escuchan los casos dudosos y se repiten las tomas con errores. Para preparar la edición local se copian los MP3 revisados a `assets/voces`, se ejecuta `node --test engine.test.js` y se vuelve a crear el paquete con `node tools/local.cjs destino`.
 
 ## Retratos e interpretación · 0.17
 

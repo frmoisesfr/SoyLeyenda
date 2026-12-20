@@ -75,24 +75,42 @@ const Dubbing=typeof document==='undefined'?null:(()=>{
     return enabled()&&root.isConnected&&!document.hidden&&!$('film')&&(!$('mobile')?.open||root.closest('#mobile'))&&
       (root.tagName!=='DIALOG'||root.open)
   }
+  // Los paquetes llevan cada toma en un script local para poder ecualizar
+  // desde file: sin XHR, servidor ni permisos de acceso al sistema de archivos.
+  function readTake(file,signal){
+    return new Promise((resolve,reject)=>{
+      const tag=document.createElement('script')
+      const clear=()=>{tag.remove();signal.removeEventListener('abort',cancel)}
+      const cancel=()=>{clear();reject(Error('Toma no disponible'))}
+      if(signal.aborted)return cancel()
+      signal.addEventListener('abort',cancel)
+      tag.onload=()=>{
+        clear()
+        try{resolve(Uint8Array.from(atob(tag.take),c=>c.charCodeAt(0)).buffer)}
+        catch(e){reject(e)}
+      }
+      tag.onerror=cancel
+      tag.src=file+'.js'
+      document.head.append(tag)
+    })
+  }
   async function load(el,run){
     const {actor,line,years}=el.dataset
-    const {file:path}=Cast.key(actor,line,Number(years))
-    const file=location.protocol==='file:'?path:path+'?v=16'
+    const {file}=Cast.key(actor,line,Number(years))
     const base=Cast.delivery(actor,Number(years))
     const [tempo,bass,presence]=Cast.moods[el.dataset.mood]
     const rate=base.rate*tempo,warmth=base.warmth+bass
     const remote=actor!=='Yo'&&!!el.closest('.handset')
-    if(!run.ctx||location.protocol==='file:')return {file,rate}
-    const res=await fetch(file,{signal:run.controller.signal})
-    if(!res.ok)throw Error('Toma no disponible')
-    const data=await res.arrayBuffer()
+    if(!document.documentElement.hasAttribute('data-takes'))return {file,rate}
+    const data=await readTake(file,run.controller.signal)
+    if(!run.ctx)return {file:URL.createObjectURL(new Blob([data],{type:'audio/mpeg'})),rate}
     return {buffer:await run.ctx.decodeAudioData(data),rate,warmth,presence,remote}
   }
   function play(run,take,done){
     const {ctx,bus}=run
     if(!take.buffer){
       const audio=new Audio(take.file)
+      if(take.file.startsWith('blob:'))audio.onloadeddata=()=>URL.revokeObjectURL(take.file)
       audio.preservesPitch=false
       audio.webkitPreservesPitch=false
       audio.playbackRate=take.rate

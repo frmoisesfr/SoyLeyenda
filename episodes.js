@@ -157,7 +157,7 @@ const Episodes=(()=>{
   }
   function pick(s,recovering=s.health<65){
     const n=(s.season-1)*4+s.round+1
-    if(s.daily||!s.narrativeFrom||n<s.narrativeFrom)return null
+    if(!s.narrativeFrom||n<s.narrativeFrom)return null
     if(recovering)return rehab[(s.seed+n)%rehab.length]
     return schedule(s.seed)[n]||null
   }

@@ -216,7 +216,7 @@ const Bonds=(()=>{
   const opening=(s,c)=>c.prompts[branch(s,c)]
   const direction=(s,c)=>cues[c.n][0][branch(s,c)]
   function pending(s){
-    if(s.daily||s.beat||s.phase!=='event')return
+    if(s.beat||s.phase!=='event')return
     const n=story.number(s)
     if(s.history.length!==n-1||s.calls?.[n]!==undefined)return
     return deck.find(c=>c.n===n)
@@ -240,7 +240,7 @@ const Bonds=(()=>{
   }
   function valid(s){
     if(s.calls===undefined)return true
-    if(!s.calls||typeof s.calls!=='object'||Array.isArray(s.calls)||s.daily)return false
+    if(!s.calls||typeof s.calls!=='object'||Array.isArray(s.calls))return false
     const now=story.number(s)
     return Object.entries(s.calls).every(([k,i])=>[0,1,2].includes(i)&&
       deck.some(c=>String(c.n)===k&&c.n<=now&&c.n<=s.history.length+1&&

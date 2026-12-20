@@ -22,14 +22,10 @@ function plan(s,tactic){
   if(managed&&G.brandWindow(s))G.manage(s,'sponsor',0)
   if(s.phase==='practice')return s.health<65?0:adaptive&&s.energy<50?0:managed?1:2
   if(s.phase==='qualifying')return managed?1:0
-  if(!s.daily&&G.segments.includes(s.phase)){
+  if(G.segments.includes(s.phase)){
     if(!managed)return tactic
     const attack=G.moves(s)[2]
     return adaptive&&s.level>=3&&attack.danger<=8&&s.energy>38&&attack.shortfall<7?2:1
-  }
-  if(s.phase==='race'&&s.health>=65){
-    if(adaptive)return s.level>=3&&G.risk(s,2)<=17&&s.energy>60?2:1
-    return managed?1:tactic
   }
   if(s.phase==='contract'&&managed){
     const id=G.nextLevel(s)<3?2:[3,1,4,2].find(i=>!G.teamLock(s,i))

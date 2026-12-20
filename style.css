@@ -19,7 +19,7 @@ p{line-height:1.6;margin:10px 0}
 small{font-size:13px;font-weight:500}
 header{background:#0e1117;border-bottom:1px solid #222831}
 .wrap,main,footer{width:var(--width);margin:auto}
-.wrap,.tools,nav,.logo,.buttons,.section-title,.line,.identity,.eyebrow,.heading,footer,footer span,.stat>div,.fans,.record,.modal-head,.daily{display:flex;align-items:center}
+.wrap,.tools,nav,.logo,.buttons,.section-title,.line,.identity,.eyebrow,.heading,footer,footer span,.stat>div,.fans,.record,.modal-head{display:flex;align-items:center}
 .wrap{height:76px;justify-content:space-between}
 .logo{white-space:nowrap;font-size:clamp(25px,2.1vw,33px);letter-spacing:-.6px;gap:7px}
 .logo:hover{color:white}
@@ -41,7 +41,7 @@ nav .active:after{content:'';position:absolute;inset:auto 0 -1px;height:3px;back
 main{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
 .hero{display:flex;align-items:center;min-height:clamp(330px,28vw,416px);background:linear-gradient(90deg,rgba(6,11,19,.93),rgba(7,12,21,.75) 25%,rgba(7,12,21,.06) 57%,transparent 80%),url(assets/pista.png) center 4%/cover;border-radius:18px;border:1px solid #ffffff20;background-clip:padding-box;overflow:hidden}
 .hero-info{padding:36px clamp(28px,3.55vw,56px);width:100%}
-.eyebrow,.tag,.daily{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--orange);letter-spacing:1.4px;gap:10px}
+.eyebrow,.tag{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--orange);letter-spacing:1.4px;gap:10px}
 .dash{width:25px;height:3px;background:var(--orange);transform:skewX(-22deg)}
 .eyebrow b{color:#757e8e;transform:skewX(-10deg)}
 .eyebrow span:last-child{color:#e2e4e9}
@@ -101,7 +101,7 @@ main{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--
 .steps .past:after{background:var(--orange)!important}
 footer{padding:26px 0 34px;color:#8893a4;font-size:13px;gap:22px}
 footer span{gap:7px;margin-right:auto}
-.heading,.modal-head,.daily{justify-content:space-between}
+.heading,.modal-head{justify-content:space-between}
 .heading{margin:16px 0 4px;gap:10px}
 .heading .eyebrow{margin-bottom:8px}
 .profile p{margin:10px 0 20px}
@@ -214,8 +214,6 @@ input,select{display:block;width:100%;background:#0e131a;border-radius:9px;borde
   .totals div{font-size:10px}
   dialog{padding:16px 18px 22px}
   dialog h2{font-size:28px}
-  .daily{font-size:10px;letter-spacing:0}
-  .daily button{font-size:11px}
   .link,.subtle{font-size:13px}
   input,select{font-size:16px}
   .panel{padding:17px}

@@ -20,7 +20,7 @@ const Prologue=(()=>{
     if(film)auto(film)
   }
   function auto(id,after){
-    if(daily||Atmosphere.reduce.matches||!Atmosphere.settings.motion)return after?.()
+    if(Atmosphere.reduce.matches||!Atmosphere.settings.motion)return after?.()
     showFilm(id,after)
   }
   function showFilm(id='intro',after){
@@ -156,6 +156,7 @@ const Prologue=(()=>{
         <div class="eyebrow">Prólogo &nbsp; / &nbsp; El primer dorsal</div>
         <h1 id="welcome-title">Bienvenida <em>al box</em></h1>
         <p>En el taller, papá despega unos números de una hoja de adhesivos. ${Dubbing.mark('Papá','Mañana corres tu primera carrera. ¿Qué ponemos en el carenado?',12,'«Mañana corres tu primera carrera. ¿Qué ponemos en el carenado?»')}</p>
+        ${Partida.issue?'<p class="storage-warning" role="alert">'+html(Partida.issue)+'</p>':''}
         <div class="debut-fields">
           <label>Nombre del piloto<input name="name" autocomplete="nickname" placeholder="Tu nombre o apodo" required maxlength="24" pattern=".*\\S.*" title="Escribe un nombre o apodo"></label>
           <label>Dorsal<input type="number" name="number" inputmode="numeric" min="1" max="99" required value="${s.number}"></label>
@@ -167,7 +168,7 @@ const Prologue=(()=>{
         </fieldset>
         <button type="submit" class="primary full">Empezar mi historia ${icon('arrow-right',19)}</button>
         <div class="debut-links"><button type="button" id="replay-film">Ver introducción</button>
-          ${Cloud.hosted?'<button type="button" data-do="account">Mi cuenta</button>':Cloud.loginLink()}</div>
+          <button type="button" data-do="import">Importar partida</button></div>
       </form></section>`
     $('welcome').player=s
     const form=$('debut')
@@ -185,7 +186,6 @@ const Prologue=(()=>{
       applyProfile(s,form)
       s.introduced=true
       save()
-      if(Cloud.hosted)Cloud.flush()
       navigate('home')
       Atmosphere.cue('tap')
       play()
