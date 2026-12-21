@@ -1,5 +1,11 @@
 # Soy Leyenda · Del taller al Mundial
 
+## Revisión de interfaz · 0.23
+
+En la partida de referencia a 390 × 844, el inicio de la 0.22 ofrecía 51 controles, incluidos «Casco», «Continuar historia» y «Tomar decisión» para la misma acción. Después de la firma se veía el recibo, pero el móvil tapaba la intervención de Marta. Se revisaron 45 rutas. La nueva portada presenta 11 botones en esa muestra. La cifra depende de la fase y las opciones de la partida. El botón de retorno permanece sobre las pestañas de contratos, fuera del desplazamiento de la lista. Las pruebas automatizadas no sustituyen una prueba de comprensión con jugadores reales.
+
+## Principios de diseño
+
 **La pregunta que organiza el juego es qué estás dispuesto a perder para seguir ganando.** Un piloto puede levantar la copa y retirarse sin el reconocimiento de Leyenda. Otro puede perder un fin de semana por lesión, aprender a gestionar el riesgo, recuperar a su equipo y terminar dejando huella.
 
 ## Qué hace que funcione Copero

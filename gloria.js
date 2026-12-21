@@ -14,11 +14,9 @@ const Gloria=(()=>{
  const dates=()=>e.rounds(s)===4?G.dates:Array.from({length:e.rounds(s)},(_,i)=>new Date(Date.UTC(2026,1,14+i*Math.floor(285/(e.rounds(s)-1)))).toLocaleDateString('es-ES',{dateStyle:'long',timeZone:'UTC'}).replace(' de 2026',''))
  const atlas=(i,cls='')=>`<div class="tile20 ${cls}" style="--gx:${i%4*100/3}%;--gy:${Math.floor(i/4)*100/3}%"></div>`
  const button=(a,label,cls='secondary full')=>btn('g-'+a,label,cls)
- const bar=(text,action='life')=>`<div class="gl-menu">${button(action,'‹ '+text,'link')}${button('apps','Aplicaciones','link')}</div>`
  const row=(text,value)=>`<div class="gl-row"><span>${text}</span><b>${value}</b></div>`
  const group=(a,items,sel)=>`<div class="gl-tabs">${items.map((label,i)=>`<button type="button" aria-pressed="${i===sel}" data-do="g-${a}-${i}">${label}</button>`).join('')}</div>`
  const card=(i,title,sub)=>`<div class="gl-photo">${atlas(i)}<div><small>${sub}</small><h3>${title}</h3></div></div>`
- const link=(a,ic,label)=>button(a,icon(ic,19)+label,'gl-link')
  const gallery=()=>read('legends',[])
  function begin(){
    const legends=gallery()
@@ -57,16 +55,14 @@ const Gloria=(()=>{
    }).join('')
    modal('Diez carreras',body+'<p>Al cambiar de ranura se guarda la carrera actual y se vuelve a abrir el juego. Cada ranura tiene su propia copia de seguridad.</p><h3>Salón de la fama</h3>'+gallery().map(x=>row(html(x.name),x.wins+' victorias · '+x.gp+' MotoGP')).join('')+'<p>Al confirmar un final podrás iniciar una dinastía o volver a ese universo en otra ranura de este dispositivo.</p>','Historias locales')
  }
- function strip(){
-   return `<div class="gl-strip">${link('life','heart','Mi vida')}${link('world','flag','Mundial')}${link('garage','wrench','Box')}${link('museum','trophy','Museo')}${link('apps','phone','Aplicaciones')}</div>`
+ function installOption(){
+   return installable&&'serviceWorker' in navigator?button('install','Preparar juego sin conexión')+'<p id="offline20" role="status"></p>':''
  }
- function apps(){
-   modal('Aplicaciones',`<div class="gl-apps">${Aventura.apps()}${btn("r-life",icon("message-circle",23)+"Mi entorno","gl-link")}${btn("r-cinema",icon("history",23)+"Sala de cine","gl-link")}${[['messages','message-circle','Mensajes'],['circle','phone','Llamadas'],['social','users','Redes'],['news','bell','Noticias'],['market','handshake','Contratos']].map(([a,i,l])=>btn('phone-'+a,icon(i,23)+l,'gl-link')).join('')}${[['museum','trophy','Galería'],['bank','briefcase-business','Banco'],['agenda','calendar-days','Agenda'],['garage','wrench','Representante'],['health','heart','Salud'],['data','activity','Telemetría'],['slots','history','Partidas']].map(([a,i,l])=>link(a,i,l)).join('')}</div>`+s.tour.news.slice(0,4).map(n=>row(html(n.text),day(n.n))).join(''),'Mi móvil · #'+s.number)
- }
- function options(){
-   return `<h3>Retransmisión</h3>${group('mode',['Completa','Momentos clave','Rápida'],mode())}
-    <div class="gl-tabs">${Object.entries({helmet:'Dentro del casco',cine:'Cinematográfico',quiet:'Ocultar efectos',read:'Lectura',vibrate:'Vibración'}).map(([k,v])=>`<button aria-pressed="${!!prefs[k]}" data-do="g-pref-${k}">${v}</button>`).join('')}</div>
-    ${installable&&'serviceWorker' in navigator?button('install','Preparar juego sin conexión')+'<p id="offline20" role="status"></p>':''}`
+ function options(tab){
+   const race=tab==='race'
+   const labels=race?{helmet:'Dentro del casco',cine:'Cinematográfico',quiet:'Ocultar efectos'}:{read:'Lectura',vibrate:'Vibración'}
+   return (race?'<p>Elige cuánto quieres ver de cada carrera. Tus decisiones dependen de la experiencia de juego.</p>'+group('mode',['Completa','Momentos clave','Rápida'],mode()):'')+
+     '<div class="gl-tabs">'+Object.entries(labels).map(([k,v])=>'<button aria-pressed="'+!!prefs[k]+'" data-do="g-pref-'+k+'">'+v+' · '+(prefs[k]?'Sí':'No')+'</button>').join('')+'</div>'
  }
  function story(){
    const a=e.scene(s)
@@ -84,33 +80,33 @@ const Gloria=(()=>{
    const leg=t.legacy
    modal('Mi vida',card(j,e.homes[j],G.age(s)+' años · '+day(e.now(s)))+
      (leg?'<p>'+html(leg.name)+' ganó '+leg.gp+' mundiales de MotoGP. '+(leg.mode===2?'En la escuela te preguntan por '+(leg.child?'tu familia':'tu mentor')+'. El dorsal '+leg.number+' pesa cada domingo.':'Sus motos siguen en la fábrica.')+'</p>':'')+
-     '<p>'+message+'</p>'+btn('r-pilot','Mi preparación','secondary full')+btn('r-life','Mi entorno','secondary full')+group('view',['Salud','Patrimonio','Agenda','Recuerdos'],-1)+
+     '<p>'+message+'</p>'+btn('r-pilot','Mi preparación','secondary full')+btn('r-life','Mi entorno','secondary full')+'<div class="gl-tabs">'+button('health','Salud','')+button('bank','Patrimonio','')+button('agenda','Agenda','')+button('museum','Recuerdos','')+'</div>'+
      `<div class="gl-stats">${e.mind.map((l,i)=>`<div><small>${l}</small><b>${b[i]}</b><meter min="0" max="100" value="${b[i]}"></meter></div>`).join('')}</div>`+
-     (t.family.length?'<p>'+html(t.family.at(-1)[1])+'</p>':'')+button('slots','Mis partidas y dinastías'),e.modes[t.mode])
+     (t.family.length?'<p>'+html(t.family.at(-1)[1])+'</p>':''),e.modes[t.mode])
  }
  function health(){
    const t=s.tour
-   modal('Centro médico',bar('Mi vida')+card(G.age(s)>=18&&t.wounds.length?9:10,e.grounded(s)?'Baja médica':s.health<65?'En revisión':'Apto para competir','Salud '+s.health+' · Energía '+s.energy)+
+   modal('Centro médico',card(G.age(s)>=18&&t.wounds.length?9:10,e.grounded(s)?'Baja médica':s.health<65?'En revisión':'Apto para competir','Salud '+s.health+' · Energía '+s.energy)+
      (e.grounded(s)?'<p>La autorización queda pendiente durante '+(t.until-e.now(s)+1)+' pruebas. Tu sustituto ya prepara la moto. La fisioterapia ayuda a recuperarte sin acortar la baja obligatoria.</p>':'')+
      t.wounds.slice().reverse().map(w=>row(day(w.n)+' · '+html(w.track),e.injuries[w.type]+(w.operation?' · Cirugía':' · Seguimiento')+(w.scar?' · Secuela':w.same?' · Recaída':'')+' · '+w.off+' bajas')).join('')+
      (G.openMarket(s)?button('physio','Ver fisioterapia y preparación'):'')+button('life','Volver a mi vida'),'Historial clínico ficticio')
  }
  function bank(){
    const t=s.tour
-   modal('Patrimonio',bar('Mi vida')+row('Disponible',money(s.cash))+`<div class="gl-album">${e.homes.map((name,i)=>{
+   modal('Patrimonio',row('Disponible',money(s.cash))+`<div class="gl-album">${e.homes.map((name,i)=>{
      const owned=t.own.includes(i),adult=G.age(s)>=(i===7?23:i===2?14:18),locked=owned||!adult||s.cash<e.prices[i]||!G.openMarket(s)||s.beat||s.world.now||i===7&&(!s.partner||s.love<65)
      return `<button data-do="g-buy-${i}" ${locked?'disabled':''}>${atlas([0,1,2,3,4,5,6,7,10,11][i])}<b>${name}</b><small>${owned?'En tu vida':i===7?'23 años · Pareja y vínculo 65':money(e.prices[i])}</small></button>`
    }).join('')}</div>`+'<p>Gestiona tus proyectos antes de cerrar la clasificación, al terminar las conversaciones. La furgoneta se puede adquirir a partir de los 14 años. Los demás proyectos se abren al cumplir 18.</p>'+s.payments.slice(-8).reverse().map(x=>row(html(x.label),signed(x.amount))).join(''),'Banco · '+day(e.now(s)))
  }
  const extraDay=()=>e.active(s)&&s.tour.day&&!s.tour.day.done&&(s.tour.day.arc!=null||s.tour.day.rare!=null)&&s.phase==='practice'&&!s.beat&&!s.scene?.recovery
  function agenda(){
-    modal('Agenda',bar('Mi vida')+(extraDay()?button('side',e.scene(s).title,'primary full'):'')+dates().map((d,i)=>row(d,G.track({...s,round:i})[0]+(i===s.round?' · Hoy':''))).join('')+
+    modal('Agenda',(extraDay()?button('side',e.scene(s).title,'primary full'):'')+dates().map((d,i)=>row(d,G.track({...s,round:i})[0]+(i===s.round?' · Hoy':''))).join('')+
      s.tour.family.slice().reverse().map(([age,text])=>row(age+' años',html(text))).join(''),'Temporada '+s.season)
  }
  function world(){
    const t=s.tour
    const champions=t.medals.slice(-6).map(([y,l,id,pts,name])=>row('T'+y+' · '+G.classes[l],html(name||t.pool[id].name)+' · '+pts+' pts')).join('')
-   modal('El mundo del motor',bar('Mi vida')+button('grid','Tu generación · 24 rivales')+'<p>Además de tu parrilla, sigue las seis copas paralelas. Sus pilotos negocian con las mismas fábricas y pueden ocupar plazas del mercado.</p>'+champions+G.classes.map((c,i)=>`<details class="gl-details" ${i===s.level?'open':''}><summary>${c}</summary>${t.pool.filter(p=>p.level===i).sort((a,b)=>Number(!!a.retired)-Number(!!b.retired)||b.pts-a.pts).map(p=>row(html(p.name)+'<small>'+html(p.nation)+(t.invited?.includes(p.id)?' · Invitación a tu parrilla':'')+' · '+p.years+' años · '+G.teams[p.team][0]+' · '+Lives.specialties[p.style]+' · Contrato hasta T'+p.until+' · '+['Reservado','Analítico','Ambicioso','Impulsivo'][p.temper]+' · Afinidad con '+html(t.pool[p.friend]?.name||'el equipo')+'</small>',p.retired?'Retirada T'+p.retired:p.hurt?'Baja médica':p.pts+' pts · '+p.wins+' victorias')).join('')}</details>`).join('')+t.news.map(x=>row(html(x.text),day(x.n))).join(''),'120 pilotos · Temporada '+s.season)
+   modal('El mundo del motor',button('grid','Tu generación · 24 rivales')+'<p>Además de tu parrilla, sigue las seis copas paralelas. Sus pilotos negocian con las mismas fábricas y pueden ocupar plazas del mercado.</p>'+champions+G.classes.map((c,i)=>`<details class="gl-details" ${i===s.level?'open':''}><summary>${c}</summary>${t.pool.filter(p=>p.level===i).sort((a,b)=>Number(!!a.retired)-Number(!!b.retired)||b.pts-a.pts).map(p=>row(html(p.name)+'<small>'+html(p.nation)+(t.invited?.includes(p.id)?' · Invitación a tu parrilla':'')+' · '+p.years+' años · '+G.teams[p.team][0]+' · '+Lives.specialties[p.style]+' · Contrato hasta T'+p.until+' · '+['Reservado','Analítico','Ambicioso','Impulsivo'][p.temper]+' · Afinidad con '+html(t.pool[p.friend]?.name||'el equipo')+'</small>',p.retired?'Retirada T'+p.retired:p.hurt?'Baja médica':p.pts+' pts · '+p.wins+' victorias')).join('')}</details>`).join('')+t.news.map(x=>row(html(x.text),day(x.n))).join(''),'120 pilotos · Temporada '+s.season)
  }
  function contract(){
    const t=s.tour
@@ -121,7 +117,7 @@ const Gloria=(()=>{
  }
  function garage(){
    const t=s.tour,available=G.openMarket(s)&&!s.beat&&!s.world.now
-   modal('Desarrollo y mercado',bar('Mi vida')+btn('r-lab','Tandas y puesta a punto','secondary full')+card(11,G.teams[s.team][0],t.tech+' pruebas privadas')+'<p>'+(s.road?.mentor?'Berto te ha enviado sus notas desde el taller.':'Berto te enseña la última vuelta.')+' ¿En qué parte de la moto te falta confianza?</p><p>Una tanda técnica cuesta 4 de energía y mejora el ritmo de esta prueba. Al optimizar un componente se sacrifica un punto en otro.</p>'+
+   modal('Desarrollo y mercado',btn('r-lab','Tandas y puesta a punto','secondary full')+card(11,G.teams[s.team][0],t.tech+' pruebas privadas')+'<p>'+(s.road?.mentor?'Berto te ha enviado sus notas desde el taller.':'Berto te enseña la última vuelta.')+' ¿En qué parte de la moto te falta confianza?</p><p>Una tanda técnica cuesta 4 de energía y mejora el ritmo de esta prueba. Al optimizar un componente se sacrifica un punto en otro.</p>'+
     e.parts.map((p,j)=>row(p,t.bikes[s.team][j]+(s.phase==='practice'&&available&&t.day?.tune==null&&!e.grounded(s)&&e.active(s)&&s.energy>=4&&s.health>=65?button('tune-'+j,'Probar','link'):''))).join('')+
     '<h3>Próxima temporada</h3>'+G.teams.map(([name],i)=>row(name+'<small>Desarrollo medio · '+Math.round(t.bikes[i].reduce((a,b)=>a+b)/8)+'</small>',t.pre===i?'Preacuerdo':available&&s.round>=e.rounds(s)-2&&t.pre==null&&!G.teamLock(s,i)&&s.season<e.seasons(s)?button('pre-'+i,'Reservar plaza','link'):G.teamLock(s,i)||'En observación')).join('')+
     '<p>Puedes reservar una plaza elegible en las dos últimas rondas. Un representante mejora tus contraofertas.</p>'+btn('phone-market','Negociaciones','primary full')+button('back','Volver al fin de semana'),'Fábrica · '+day(e.now(s)))
@@ -134,7 +130,7 @@ const Gloria=(()=>{
      const x=l.splits.slice(i,i+3)
      htmlData+=row('V'+(l.lap+i/3),x.map(ms=>Timing.seconds(ms)).join(' / ')+'<small>'+(x.length===3?chrono(x.reduce((a,b)=>a+b)):'Incompleta')+'</small>')
    }
-   modal('Telemetría',bar('Mi vida')+'<p>Última salida registrada · Sectores 1, 2 y 3</p>'+ (htmlData||'Completa un tramo de carrera para registrar tiempos.')+button('back','Continuar'),'Cronometraje local')
+   modal('Telemetría','<p>Última salida registrada · Sectores 1, 2 y 3</p>'+ (htmlData||'Completa un tramo de carrera para registrar tiempos.')+button('back','Continuar'),'Cronometraje local')
  }
  const films=[
  ['Dos manos y una llave',[80,81,8],'Antes de tocar el suelo con los pies.|Papá suelta el manillar.|Ahora depende de mí.','engine'],
@@ -165,7 +161,7 @@ const Gloria=(()=>{
  }
  function museum(){
    const t=s.tour,u=unlock(),found=hidden()
-   modal('Museo personal',bar('Mi vida')+card(4,'#'+s.number+' · '+html(s.name),G.legacy(s).verdict)+
+   modal('Museo personal',card(4,'#'+s.number+' · '+html(s.name),G.legacy(s).verdict)+
     '<h3>Sala de proyección</h3><div class="gl-album">'+films.map(([title,pics],i)=>u[i]?button('film-'+i,atlas(pics.find(x=>x>=80)-80)+'<b>▶ '+title+'</b>',''):'').join('')+
     '</div><details class="gl-details"><summary>Objetos secretos · '+found.filter(Boolean).length+' de 25</summary><div class="gl-album">'+secrets.map((name,i)=>found[i]?button('relic-'+i,atlas(i%16)+'<b>'+name+'</b>',''):'<span>Por descubrir</span>').join('')+'</div></details>'+
     '<h3>Archivo de pista</h3>'+t.book.slice().reverse().map(x=>{const r=s.history[x.n-1];return r?button('record-'+x.n,day(x.n)+' · '+r.track+' · '+position(r)):''}).join('')+
@@ -175,7 +171,7 @@ const Gloria=(()=>{
    const r=s.history[n-1]
    if(!r)return
    const pic=r.crash?8:r.pos===1?13:r.skip?10:4
-   modal(r.track,bar('Museo','museum')+card(pic,position(r),day(n))+
+   modal(r.track,card(pic,position(r),day(n))+
     row(G.classes[r.level],G.teams[r.team][0])+row('Dorsal '+s.number,r.points+' puntos')+
     '<p>'+html(r.decision)+' · '+html(r.strategy)+'</p>'+
     (r.week?.log||[]).map(l=>row('Vuelta '+l.lap+' · '+html(l.name),l.pos?'P'+l.pos:'Caída')).join('')+
@@ -210,11 +206,10 @@ const Gloria=(()=>{
  function handle(a){
    const [,cmd,arg]=a.split('-'),i=+arg,t=s.tour
    if($('mobile')?.open)$('mobile').close()
-   const pages={life,apps,slots,health,bank,agenda,world,garage,museum,data,side,physio:budget,grid:()=>Paths.handle('path-grid'),back:play}
+   const pages={life,slots,health,bank,agenda,world,garage,museum,data,side,physio:budget,grid:()=>Paths.handle('path-grid'),back:play}
    if(Object.hasOwn(pages,cmd))return pages[cmd]()
    const update=(fn=play)=>{save();render();fn()}
    switch(cmd){
-     case 'view':return [health,bank,agenda,museum][i]()
      case 'slot':return Partida.switchTo(i)
      case 'install':return install()
      case 'pref':prefs[arg]=!prefs[arg];write('prefs',prefs);apply();return showOptions()
@@ -222,7 +217,7 @@ const Gloria=(()=>{
      case 'record':return record(i)
      case 'film':return showFilm(i)
      case 'relic':return modal(secrets[i],card(i%16,secrets[i],'Recuerdo secreto · '+(i+1))+'<p>'+['Dos llaves en un bolsillo. En las dos puertas pone tu apellido.','No te acuerdas del último día en que apagaste el despertador.','La primera vez os mirasteis de lejos. Hoy Nico cruza el box para abrazarte.','Dos termos y una mañana sin cronómetro.','Una caja de herramientas es el primer mueble de tu casa.','Berto ha escrito tus iniciales junto al último reglaje.','Mamá ya no pregunta si te quedas a cenar. Pone tu plato.','El sobre del buzón todavía guarda una voz.','La foto sin espectadores es la única que pediste en papel.','En el segundo contrato ya supiste dónde mirar.','Hoy no necesitaste café antes de salir.','El apellido que se oye en las gradas ya se escuchaba antes de tu debut.','Desde delante solo se ve el semáforo.','El primer alumno llegó media hora antes.','Te descubriste cantando dentro del casco.','Del fondo de la parrilla al escalón más alto.','Un chico con un mono demasiado grande esperaba a papá.','Todas las motos guardan un poco de goma en el guardabarros.','Los guantes pequeños vuelven a casa.','Cambian las voces al otro lado del muro.','Una pulsera del hospital sigue en la furgoneta.','Un solo punto separa dos vidas enteras.','Contabas los puestos con los dedos de la mano.','Apagaron el micrófono pero no dejaron de tomar notas.','Guardaste la copa donde antes iban los bocadillos.'][i]+'</p>'+button('museum','Volver al museo'),'Legado')
-     case 'buy':return modal(e.homes[i],'<p>¿Confirmas este proyecto? '+(e.prices[i]?'Se descontarán '+money(e.prices[i])+' de tu saldo.':'Esta decisión cambiará tu historia familiar.')+'</p>'+button('pay-'+i,'Confirmar','primary full')+button('bank','Cancelar'),'Mi vida')
+     case 'buy':return modal(e.homes[i],'<p>¿Confirmas este proyecto? '+(e.prices[i]?'Se descontarán '+money(e.prices[i])+' de tu saldo. Te quedarán '+money(s.cash-e.prices[i])+'.':'Esta decisión cambiará tu historia familiar.')+'</p>'+button('pay-'+i,'Confirmar','primary full')+button('bank','Cancelar'),'Mi vida')
      case 'pay':e.buy(s,i);return update(bank)
      case 'answer':
        if(!extraDay())return
@@ -305,5 +300,5 @@ const Gloria=(()=>{
      reg.active.postMessage('precargar',[pipe.port2])
    }catch{status.textContent='El navegador no permite la instalación. Usa el paquete descargable.'}
  }
- return {mode,apply,day,dates,atlas,begin,listen,start,archive,strip,options,story,response,tools,contract,after,handle,visor}
+ return {mode,apply,day,dates,atlas,begin,listen,start,archive,installOption,options,story,response,tools,contract,after,handle,visor}
 })()

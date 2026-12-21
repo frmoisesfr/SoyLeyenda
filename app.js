@@ -21,7 +21,7 @@ function icon(name,size=20){
 }
 const btn=(action,text,cls='')=>`<button class="${cls}" data-do="${action}">${text}</button>`
 const tool=(a,i,title,extra='')=>`<button class="tool ${extra}" aria-label="${title}" title="${title}" data-do="${a}">${icon(i,21)}</button>`
-const nav=[['home','house','Inicio'],['pilot','user-round','Mi piloto'],['paddock','briefcase-business','Paddock'],['calendar','calendar-days','Calendario'],['table','chart-no-axes-column-increasing','Clasificación'],['legacy','trophy','Legado']]
+const pages=['home','pilot','paddock','calendar','table','legacy']
 const countries={'España':'🇪🇸','Italia':'🇮🇹','Francia':'🇫🇷','Argentina':'🇦🇷','México':'🇲🇽','Colombia':'🇨🇴','Chile':'🇨🇱','Uruguay':'🇺🇾','Brasil':'🇧🇷','Perú':'🇵🇪','Ecuador':'🇪🇨','Venezuela':'🇻🇪','Portugal':'🇵🇹','Reino Unido':'🇬🇧','Alemania':'🇩🇪','Japón':'🇯🇵','Australia':'🇦🇺','EE. UU.':'🇺🇸','Indonesia':'🇮🇩','Otro':'🏁'}
 const category=()=>G.classes[s.level]
 const weather=()=>({'Soleado':'sun','Nublado':'cloud-sun','Lluvia':'cloud-rain'})[G.track(s)[3]]
@@ -48,7 +48,6 @@ function nextCard(){
    <div class="line">${icon('calendar-days',16)}${Gloria.dates()[s.round]}<i></i>${icon(weather(),17)}${G.track(s)[3]}</div>
    ${btn('calendar','Ver calendario '+icon('arrow-right',17),'link')}</section>`
 }
-const actions={talk:'Responder',practice:'Ir a libres',qualifying:'Clasificar',chase:'Volver a pista',finale:'Última vuelta',life:'Vida personal',event:'Tomar decisión',race:'Elegir estrategia',result:'Ver resultado',contract:'Ver ofertas',end:'Ver resumen'}
 // Los antecedentes de otras tramas se consultan en Legado.
 function chapter(desc){
   const last=s.history.at(-1),first=html(s.name.split(/\s+/)[0])
@@ -57,30 +56,8 @@ function chapter(desc){
   if(!last)return `«${first}, sujeta este lado». Papá alisa el dorsal ${s.number} con el pulgar. Queda una tarde antes de debutar en Valencia. Puedes quedarte a ajustar la moto con él, ir al circuito con tus amigos o guardar fuerzas para mañana.`
   return desc
 }
-function storyCard(){
-  const [name,desc]=G.story(s)
-  const r=s.history.at(-1)
-  const incoming=Bonds.pending(s)
-  const beat=s.beat&&Narrator.beatInfo()
-  const copy=beat?[beat.time,beat.title,'Retoma la escena donde la dejaste.']:weekendLabels[s.phase]?[weekendLabels[s.phase],sessionTitle(),s.week?.pos?'Vas en P'+s.week.pos+' · Neumático '+s.week.grip+' %':s.phase==='practice'?'Prepara la moto y elige qué quieres probar en la pista.':'Marca tu tiempo para la parrilla de salida.']:{
-    talk:['Después de la meta',Story.fork(s)?.title,Story.fork(s)?.lines[0]],
-    life:['Vida personal',...(s.phase==='life'?G.relationship(s).slice(0,2):[])],
-    event:['Capítulo '+(s.history.length+1),name,chapter(desc)],
-    race:['Estrategia pendiente',s.message,s.health<65?'Sin alta médica. Deja pasar esta ronda para recuperarte.':'Tu equipo espera la estrategia para la salida.'],
-    result:['Fin de carrera',position(r),r?'Has sumado '+r.points+' puntos en '+r.track+'.':''],
-    contract:['Fin de temporada','Tu próximo equipo','Revisa tus ofertas para la próxima temporada.'],
-    end:['Retirada',G.legacy(s).verdict,'Repasa los momentos decisivos de tu trayectoria.']
-  }[s.phase]
-  if(Lives.pending(s)){const {a,c,line}=Lives.details(s);copy.splice(0,3,a.echo?'Un recuerdo vuelve':'Vidas cruzadas',c.title,html(line))}
-  if(s.phase==='end')copy.splice(0,3,'Retirada',s.ending?G.endings(s).find(e=>e.id===s.ending)?.title:'El lunes siguiente',s.ending?'Tu epílogo está guardado en Legado.':'Elige qué hacer después de la última carrera.')
-  if(incoming)copy.splice(0,3,'Llamada entrante',incoming.who,'Puedes contestar o dejar que salte el buzón de voz.')
-  if(s.live)copy.splice(0,3,'Carrera en curso','Volver al directo','Tu estrategia está guardada. Sigue la carrera desde el punto en que la dejaste.')
-  return `<section class="panel story">${title('split',copy[0],'<span class="dot"></span>')}
-    ${picture(shot(),'','story-scene')}
-    <h3>${html(copy[1])}</h3><p>${copy[2]}</p>${btn('continue',(incoming?'Ver llamada':s.live?'Ver carrera':beat?'Retomar escena':actions[s.phase])+' '+icon('arrow-right',17),'link')}</section>`
-}
 function road(){
-  return `<section class="panel road">${title('route','Camino a MotoGP',btn('legacy','Ver legado '+icon('chevron-right',16),'subtle'))}
+  return `<section class="panel road">${title('route','Camino a MotoGP',page==='legacy'?'':btn('legacy','Ver legado '+icon('chevron-right',16),'subtle'))}
     ${objectives()}<div class="steps">${G.classes.map((c,i)=>`<div class="${i===s.level?'current':i<s.level?'past':''}"><span>${icon(i<s.level?'check':i===s.level?'motorbike':'lock-keyhole',i===s.level?23:16)}</span>${c}</div>`).join('')}</div></section>`
 }
 function hero(){
@@ -88,22 +65,11 @@ function hero(){
     <div class="eyebrow"><span class="dash"></span>${'Temporada '+s.season} <b>/</b> <span>Ronda ${s.round+1} de ${Era.rounds(s)}</span></div>
     <h1 class="${s.name.length>15?'long':''}">${html(s.name)} <em>#${s.number}</em></h1>
     <div class="identity"><span class="country">${countries[s.country]}</span>${s.country}<i></i>${G.age(s)} años<i></i>${icon('motorbike',21)}${category()}</div>
-    <div class="buttons">${btn('continue',(s.phase==='end'?(s.ending?'Releer epílogo':'Elegir mi futuro'):'Continuar carrera')+icon('chevrons-right',21),'primary')}
-    ${!s.actions.length&&s.upgrade===null?btn('edit',icon('pencil',16)+'Personalizar','secondary'):btn('pilot',icon('user-round',17)+'Ver perfil','secondary')}</div>
+    <div class="buttons">${btn('continue',Interfaz.action()+icon('chevrons-right',21),'primary')}
     </div>${trail()}</section>`
 }
 const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'}).format(n)
 const signed=n=>(n>0?'+':'')+money(n)
-function managementBar(){
-  const target=G.sponsorProgress(s)
-  const record=G.duelRecord(s)
-  const item=(id,ic,label,value,color)=>btn(id,icon(ic,21)+'<span><small>'+label+'</small><strong>'+value+'</strong></span>'+icon('chevron-right',16),'quick '+color)
-  return `<div class="strip">
-    ${item('budget','wallet','Presupuesto',money(s.cash),'mint')}
-    ${item('sponsors','handshake','Contratos',s.phase==='contract'?'Ver equipos':target?target.name+' · '+target.n+'/'+target.need:G.brandWindow(s)?'Ver ofertas':'Sin contrato','amber')}
-    ${item('rival','flame','Rival · '+record.wins+'–'+record.losses,G.rival(s),'orange')}
-    ${item('paddock','wrench','Escudería',G.teams[s.team][0],'blue')}</div>`
-}
 function objectives(){
   const info=G.promotion(s)
   const remaining=Era.rounds(s)-G.seasonRaces(s).length
@@ -129,23 +95,12 @@ function personal(){
     ${s.lifeLog.slice(-4).reverse().map(l=>`<div class="record"><b>T${l.season}</b>${l.label}${l.ended?' · Fin de la relación':''}</div>`).join('')}</section>`
 }
 function paddock(){
-  const target=G.sponsorProgress(s),record=G.duelRecord(s)
-  return heading('Paddock',btn('continue',actions[s.phase]+icon('chevrons-right',18),'primary'))+
-    `<div class="grid paddock">
-    <section class="panel">${title('wallet','Presupuesto')}<h3 class="bigmoney">${money(s.cash)}</h3>
-      <p>${s.upgrade!==null?'Preparación · '+G.upgrades[s.upgrade].name:'Una inversión opcional por ronda. Los costes y los premios suben con la categoría.'}</p>
-      ${btn('budget','Preparación y costes '+icon('arrow-right',16),'link')}</section>
-    <section class="panel">${title('handshake','Patrocinio')}<h3>${target?target.name:'Sin patrocinador'}</h3>
-      <p>${target?target.goal+' · '+target.n+'/'+target.need+'<br>Prima de temporada · '+money(target.bonus*G.factor(s)):'Las marcas envían ofertas al llegar al circuito el primer viernes de la temporada.'}</p>
-      ${btn('sponsors','Consultar patrocinio '+icon('arrow-right',16),'link')}</section>
-    <section class="panel">${title('flame','Rivalidad')}<h3>${G.rival(s)} · ${record.wins}–${record.losses}</h3>
-      <p>${G.stances[s.stance][0]} · Tensión ${s.tension}/100</p>
-      ${btn('rival','Ver duelo '+icon('arrow-right',16),'link')}</section></div>
+  return heading('Mi equipo')+`
     <section class="panel">${title('motorbike',G.teams[s.team][0],'<b class="tag">'+G.packages[s.deal][0]+'</b>')}
       ${summaryDeal()}${stat('prestige','star','#ffbb48')}${objectives()}
       <p>Al acabar la temporada puedes negociar una sola mejora con cada equipo. El prestigio sube al ganar duelos y cumplir patrocinios. Las fábricas Imperio GP y Atlas Corse reciben solicitudes desde Moto3.</p>
       ${btn('phone-market',icon('phone',17)+'Contratos en el móvil','primary')}
-    </section>${personal()}
+    </section>
     ${s.deals.length?'<section class="panel">'+title('handshake','Contratos firmados')+s.deals.slice().reverse().map(d=>`<div class="record"><b>T${d.season}</b><div>${G.teams[d.team][0]} · ${G.classes[d.level]}<br><small>${G.packages[d.deal][0]} · ${money(G.terms(d.team,d.deal,d.level).pay)} por ronda</small></div></div>`).join('')+'</section>':''}
     <section class="panel ledger">${title('history','Movimientos')}
       ${s.payments.length?s.payments.slice().reverse().map(p=>`<div class="record"><small>T${p.season} · R${p.round+1}</small>${p.label}<strong class="${p.amount<0?'minus':'plus'}">${signed(p.amount)}</strong></div>`).join(''):'<p>Tu primera inversión y los ingresos de cada carrera aparecerán aquí.</p>'}
@@ -162,7 +117,7 @@ function budget(){
   const can=G.openMarket(s)&&s.upgrade===null
   const contract=G.terms(s.team,s.deal,s.level)
   modal('Preparar la moto',`<p>Una inversión por ronda. ${s.upgrade===null?'No es obligatorio gastar.':'Ya has elegido '+G.upgrades[s.upgrade].name+'.'}</p>
-    ${G.upgrades.map((u,i)=>option('upgrade-'+i,u.name+' · '+money(u.cost*unit),u.detail+((u.cost*unit>s.cash)?' Saldo insuficiente.':''),!can||u.cost*unit>s.cash)).join('')}
+    ${G.upgrades.map((u,i)=>option('upgrade-'+i,u.name+' · '+money(u.cost*unit),u.detail+(!can?' Inversión cerrada.':u.cost*unit>s.cash?' Saldo insuficiente.':' Saldo posterior · '+money(s.cash-u.cost*unit)),!can||u.cost*unit>s.cash)).join('')}
     <p class="note">Sueldo ${money(contract.pay)} por ronda y ${money(10*unit)} por punto. Prima de podio ${money(contract.bonus)}. Gastos ${money(300*unit)} o ${money(850*unit)} en caso de caída. Tu equipo cubre cualquier déficit.</p>
     ${backToGame()}`,'Presupuesto · '+money(s.cash),'pit')
 }
@@ -215,13 +170,10 @@ function contracts(){
     ${Gloria.contract()}${btn('phone-market',icon('phone',18)+'Negociar en el móvil','primary full')}`,'Mercado · Temporada '+(s.season+1),'deal')
 }
 
-function home(){
-  return (Aventura.pref.gestion?hero():Aventura.home())+Aventura.menu()+Vista22.strip()+Gloria.strip()+Paths.strip()+Phone.preview()+managementBar()+`<div class="grid">${status()}${nextCard()}${storyCard()}</div>`+road()
-}
 const heading=(label,extra='')=>`<div class="heading"><div><div class="eyebrow">${'Temporada '+s.season} · ${category()}</div><h1>${label}</h1></div>${extra}</div>`
 const position=r=>!r?'':r.crash?'Caída':r.skip?'Baja médica':r.pos+'.º puesto'
 function pilot(){
-  return Gloria.strip()+heading('Mi piloto',btn('edit',icon('pencil',16)+'Personalizar','secondary'))+`
+  return heading('Mi piloto',btn('edit',icon('pencil',16)+'Personalizar','secondary'))+`
   ${picture('taller','<div class="age-caption"><span>'+G.age(s)+' años</span>En el taller con papá</div>','profile-photo')}
   <div class="grid profile">${status()}
    <section class="panel">${title('gauge','Pilotaje')}<h3>${html(s.name)} · #${s.number}</h3><p>${countries[s.country]} ${s.country} · ${G.age(s)} años · ${G.styles[s.style][0]}</p>
@@ -238,14 +190,14 @@ function calendar(){
   return heading('Calendario')+`<section class="panel list">${Gloria.dates().map((date,i)=>{
     const [name,where,skill,w,temp]=G.track({...s,round:i})
     return `<div class="record ${i===s.round?'focus':''}"><b>R${i+1}</b><div><h3>${name}</h3><small>${where} · ${date}</small></div><div>${w} · ${temp}°C<br><small>Clave · ${G.labels[skill]}</small></div>
-      <strong>${results[i]?position(results[i])+' · '+results[i].points+' pts':i===s.round?btn('continue','Continuar '+icon('arrow-right',16),'subtle'):'Pendiente'}</strong></div>`
+      <strong>${results[i]?btn('g-record-'+(s.history.indexOf(results[i])+1),position(results[i])+' · '+results[i].points+' pts','link'):i===s.round?'En curso':'Pendiente'}</strong></div>`
   }).join('')}</section>`+road()
 }
 function table(){
-  return heading('Clasificación de temporada')+`<section class="panel">
+  return heading('Clasificación general')+`<section class="panel">
   ${objectives()}<p>${G.seasonRaces(s).length} de ${Era.rounds(s)} rondas · ${s.level===5?'Objetivo · ganar el Mundial':'Cumple todos los objetivos en la misma temporada. Los marcados en verde reflejan la clasificación actual.'}</p>
-  <div class="scroll"><table><thead><tr><th>Pos.</th><th>Piloto</th>${Gloria.dates().map((_,i)=>"<th>R"+(i+1)+"</th>").join("")}<th>Pts.</th></tr></thead><tbody>
-  ${G.standings(s).map((p,i)=>`<tr class="${!p.id?'focus':''}"><td>${s.history.length&&p.results.length?i+1:'–'}</td><td>${html(p.name)}${!p.id?' (tú)':p.name===G.rival(s)?' · Rival':''}</td>${Gloria.dates().map((_,j)=>`<td>${p.results[j]==null?'–':p.results[j]===-1?'NC':p.results[j]+1+'º'}</td>`).join('')}<td>${p.points}</td></tr>`).join('')}
+  <p class="note">Pulsa un piloto para ver sus resultados por ronda.</p><div class="scroll general23"><table><thead><tr><th>Pos.</th><th>Piloto</th><th>Pts.</th>${Gloria.dates().map((_,i)=>"<th>R"+(i+1)+"</th>").join("")}</tr></thead><tbody>
+  ${G.standings(s).map((p,i)=>`<tr class="${!p.id?'focus':''}"><td>${s.history.length&&p.results.length?i+1:'–'}</td><td>${btn('scores-'+i,html(p.name)+(!p.id?' (tú)':p.name===G.rival(s)?' · Rival':'')+icon('chevron-right',14),'scores23')}</td><td>${p.points}</td>${Gloria.dates().map((_,j)=>`<td>${p.results[j]==null?'–':p.results[j]===-1?'NC':p.results[j]+1+'º'}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div><p>NC · Sin clasificar. Los empates se resuelven por victorias, segundos puestos y demás posiciones. Si persisten, se conserva el orden de inscripción.</p></section>`
 }
 function summary(){
@@ -267,7 +219,7 @@ function tributes(){
 }
 function legacy(){
   const l=G.legacy(s)
-  return Vista22.strip()+Gloria.strip()+heading('Legado',btn('download',icon('download',18)+'Historial','secondary'))+`
+  return heading('Legado',btn('download',icon('download',18)+'Historial TXT','secondary'))+`
     <section class="panel">${title('trophy',l.verdict)}${summary()}
     <p>Para ser Leyenda, termina con dos títulos de MotoGP o más, 100.000 seguidores, salud de 65 y al menos 60 en familia y ánimo.</p></section>
     ${Paths.library()}${Narrator.diary()+Prologue.library()+road()+tributes()}
@@ -284,14 +236,11 @@ function render(){
   Asfalto.init(s)
   Gloria.apply()
   Aventura.apply()
-  $('head').innerHTML=`<div class="wrap">${btn('home','<img src="marca.svg" alt=""> <span>Soy <em>Leyenda</em></span>','logo')}
-    <nav>${nav.map(([id,i,t])=>btn(id,icon(i,18)+(['table','calendar'].includes(id)?`<span class="nav-long">${t}</span><span class="nav-short">${id==='table'?'Tabla':'Fechas'}</span>`:t),page===id?'active':'')).join('')}</nav>
-    <div class="tools">${audioButton()}${Phone.shortcut()}${tool('options','settings','Ajustes')}${btn('pilot','<span class="portrait-'+Story.stage(G.age(s))+'" aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
-  $('main').innerHTML=({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`${btn('backups','<span data-save></span>','save-access')}<small>v0.22</small>${btn('news',icon('bell',16)+'Resumen')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${btn('reset',icon('history',16)+'Reiniciar juego')}`
+  Interfaz.renderShell()
   Partida.indicator()
 }
 const dialog=$('dialog')
+Interfaz.bind()
 function modal(name,body,sub=category()+' · Ronda '+(s.round+1),art=null){
   Cine22.stop()
   dialog.classList.remove('broadcast')
@@ -312,10 +261,12 @@ function modal(name,body,sub=category()+' · Ronda '+(s.round+1),art=null){
     chapter.replaceChildren(story,choices)
     chapter.classList.add('chapter-columns')
   }
+  Interfaz.onModal()
   if(!dialog.open)dialog.showModal()
   Dubbing.scene(dialog)
   dialog.scrollTop=0
-  dialog.querySelector('[data-do=close]')?.focus({preventScroll:true})
+  const heading=dialog.querySelector('#modal-title')
+  heading.tabIndex=-1;heading.focus({preventScroll:true})
 }
 const effects=d=>Object.entries(d).filter(([,v])=>v).map(([k,v])=>`<span class="${(k==='tension'?v<0:v>0)?'plus':'minus'}">${G.labels[k]} ${v>0?'+':''}${num(v)}</span>`).join('')||'Sin cambios'
 const choice=(i,name,desc)=>btn('pick'+i,`<div><strong>${name}</strong><div class="effects">${desc}</div></div>${icon('chevron-right',18)}`,'choice')
@@ -373,21 +324,23 @@ function edit(){
 }
 function help(){
   modal('Cómo jugar',`<p>Empiezas a los 12 años en MotoMini. Personaliza tu estilo antes de tomar tu primera decisión.</p>
-    <h3>La memoria del asfalto</h3>
-    <p>En Ajustes, elige Narrativa para que el equipo compare las tandas, Inmersiva para tomar tus propias decisiones o Simulación para ver los reglajes y el desgaste en detalle. Puedes cambiar de modo sin reiniciar.</p>
+    <p class="note">${Interfaz.hint()}</p>
+    <h3>Tu siguiente paso</h3><p>En Historia, el botón de la escena retoma tu partida. Pista reúne el calendario, los resultados y la clasificación general. En Box tienes la moto y el presupuesto. Piloto reúne tu salud, relaciones y legado. Móvil guarda mensajes, contratos y actualidad.</p>
+    <h3>Experiencia de juego</h3>
+    <p>En Ajustes → Juego y ayuda, elige Narrativa para que el equipo compare las tandas, Inmersiva para tomar tus propias decisiones o Simulación para ver los reglajes y el desgaste en detalle. Puedes cambiar de modo sin reiniciar.</p>
     <p>Antes de salir, abre Mi preparación. Una vez en el box, rueda tres vueltas con la moto de serie, cuenta qué has sentido y prueba un ajuste. Pulsa una tanda para montarla. Puedes pedir al equipo que escoja la más rápida.</p>
-    <p>En Mi entorno verás a quién llegó cada confidencia. Cuando prometas volver, comprueba cuándo te esperan. En la Sala de cine puedes repasar tus duelos a cámara lenta y volver a la historia sin cambiar los resultados.</p>
+    <p>En Piloto → Mi entorno verás a quién llegó cada confidencia. Cuando prometas volver, comprueba cuándo te esperan. En la Sala de cine puedes repasar tus duelos a cámara lenta y volver a la historia sin cambiar los resultados.</p>
     <h3>Vidas cruzadas</h3><p>Tu origen cambia el presupuesto, las relaciones y la primera charla. Puedes callar, dejar una escena pendiente o retomarla más tarde. En Mi piloto verás cómo evoluciona tu personalidad.</p>
-    <p>En Generación puedes seguir a los rivales y en Mi círculo llamar o aceptar una invitación antes de la carrera. Mi historia monta un documental con lo que llevas vivido. En Ajustes puedes cambiar el aspecto del juego.</p>
+    <p>En Pista → Mi generación puedes seguir a los rivales y en Mi círculo llamar o aceptar una invitación antes de la carrera. Mi historia monta un documental con lo que llevas vivido. En Ajustes puedes cambiar el aspecto del juego.</p>
     <h3>1 · Prepara la ronda</h3><p>Elige cómo pasar el tiempo fuera de pista. Una familia unida ayuda a recuperar fuerzas. La confianza del equipo y los seguidores abren contratos.</p>
-    <h3>Paddock</h3><p>Desde el primer viernes, abre Mi móvil → Contratos para negociar un patrocinio antes de confirmar la clasificación. Al acabar la temporada negocia con las escuderías. Puedes enviar una contraoferta por entidad y consultar tu progreso en el móvil. Invierte en la moto o en recuperación y decide cómo tratar al rival. En la segunda ronda a partir de los 18 años también decides sobre tu vida sentimental.</p>
+    <h3>Equipo y contratos</h3><p>Desde el primer viernes, abre Mi móvil → Contratos para negociar un patrocinio antes de confirmar la clasificación. Al acabar la temporada negocia con las escuderías. Puedes enviar una contraoferta por entidad y consultar tu progreso en el móvil. Invierte en la moto o en recuperación y decide cómo tratar al rival. En la segunda ronda a partir de los 18 años también decides sobre tu vida sentimental.</p>
     <h3>Fin de semana</h3><p>El viernes pruebas el reglaje. El sábado eliges cuánto arriesgar en clasificación. Antes de clasificar aún puedes ajustar tu preparación. El domingo eliges el ritmo en tres momentos, en la salida, a mitad de carrera y en la última vuelta. También tendrás que reaccionar a lo que ocurra en pista. Tus maniobras afectan al tiempo, al riesgo y al agarre. Sin goma pierdes ritmo y sube el riesgo. La evolución de los sectores determina el orden. Puedes cambiar entre mapa y casco. Consulta Mi vida para revisar tu salud y el Museo para recuperar tus mejores momentos.</p>
     <h3>Carrera en directo</h3><p>El mapa indica los puestos de los doce pilotos. Tu marcador es naranja. Grupo ampliado separa las etiquetas para leer los puestos. Púlsalo para ver las distancias a escala real. Toca un nombre para seguirlo. La tabla muestra los segundos respecto al líder y las flechas señalan cambios de posición. Puedes pausar, cambiar la velocidad o saltar hasta el final del tramo. Abre la crónica para repasar los adelantamientos. Cerrar el mapa guarda el directo.</p>
     <h3>2 · Elige el ritmo</h3><p>La especialidad de cada pista pesa el triple. La forma física, el ánimo y la moto afectan al ritmo. Con lluvia o fatiga es más fácil caer. Por debajo de 65 de salud debes recuperarte antes de correr.</p>
     <h3>3 · Gánate el ascenso</h3><p>Cada temporada tiene ${Era.rounds(s)} pruebas. Consulta el objetivo en Clasificación. Los objetivos deben cumplirse a la vez. Desde Moto2 debes ganar el título y alcanzar los mínimos de puntos, podios, victorias y duelos indicados en Clasificación. Negocia el siguiente contrato al cerrar el calendario. Tu última campaña será la temporada ${Era.seasons(s)}.</p>
     <h3>4 · El móvil del piloto</h3><p>Abre el móvil en la cabecera o en una escena. Cada ronda puedes responder a una conversación y publicar en tu red simulada. Cada opción muestra sus efectos. Mientras compites solo puedes leer. Las noticias y las reacciones cambian con tus decisiones. Todo queda dentro de tu partida.</p>
     <h3>5 · Escribe tu historia</h3><p>Después de algunas carreras se abrirá una conversación. En Legado puedes consultar lo que prometiste y las cartas recibidas. Tus decisiones, vínculos y resultados abren nuevas opciones de vida al retirarte. Elige un camino y confirma para guardar tu epílogo.</p>
-    <p class="note">Simulación independiente. Pilotos, equipos, calendarios, trazados y reglas de ascenso ficticios. El juego guarda la historia en este dispositivo. En Ajustes → Mi partida puedes guardar una copia para llevarla contigo.</p>`,'Soy Leyenda')
+    <p class="note">Simulación independiente. Pilotos, equipos, calendarios, trazados y reglas de ascenso ficticios. El juego guarda la historia en este dispositivo. En Ajustes → Partidas locales puedes guardar una copia para llevarla contigo.</p>`,'Soy Leyenda')
 }
 function audioButton(){
   return tool('sound',Atmosphere.silent()?'muted':'audio',Atmosphere.silent()?'Activar sonido':'Silenciar sonido')
@@ -400,19 +353,19 @@ function preferences(){
     <label>Voces <input id="voices" type="range" min="0" max="100" step="1" value="${av.voices}"></label>
     <label>Música <input id="music" type="range" min="0" max="100" step="1" value="${av.music}"></label>
     <small>Batman · Historia y paddock<br>Rush · Entrenamientos y carrera</small>
-    <div>Movimiento ${btn('motion',av.motion?'Activado':'Reducido','subtle')}</div>
-    ${Atmosphere.reduce.matches?'<small>Tu sistema ha solicitado reducir el movimiento.</small>':''}</div>`
+
+    </div>`
 }
 function confirmRestart(){
   modal('¿Reiniciar el juego?',`
     <div class="reset-warning" role="alert">
-      <strong>${icon('triangle-alert',19)} Perderás todo el progreso de esta carrera.</strong>
+      <strong>${icon('triangle-alert',19)} Perderás el progreso de la ranura ${Partida.slot}.</strong>
       <p>${html(s.name)} · #${s.number} · Temporada ${s.season} · ${G.age(s)} años</p>
       Se borrarán tus resultados, decisiones, contratos y recuerdos de este dispositivo. Esta acción no se puede deshacer.
     </div>
     <p>Volverás a la bienvenida para crear un piloto de 12 años. Se conservarán los ajustes y los archivos que hayas exportado.</p>
     <p id="reset-error" class="minus" role="alert"></p>
-    ${btn('close','Cancelar y seguir jugando','secondary full')}
+    ${btn('close','Cancelar y seguir jugando','secondary full')}${btn('export','Exportar copia JSON','secondary full')}
     <button class="primary full erase" id="restart-confirm">Borrar progreso y reiniciar</button>`,'Nueva carrera')
   const confirm=$('restart-confirm')
   const cancel=dialog.querySelector('.secondary')
@@ -438,12 +391,9 @@ function confirmRestart(){
     }finally{dialog.removeEventListener('cancel',block)}
   }
 }
-function showOptions(){
-  modal('Ajustes',`<p>${Partida.description()}</p>
-      ${btn('backups',icon('download',17)+'Mi partida','secondary full')}
-      ${Vista22.options()}${Aventura.options()}${Gloria.options()}${Paths.themes()}${preferences()}${btn('intro','Ver introducción','secondary full')}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
-      ${btn('reset',icon('triangle-alert',17)+'Reiniciar juego','secondary full restart')}`,'Soy Leyenda')
-
+function showOptions(which){
+  Interfaz.options(which)
+  if(!$('voices'))return
   $('voices').oninput=e=>Atmosphere.change('voices',Number(e.target.value))
   $('music').oninput=e=>Atmosphere.change('music',Number(e.target.value))
   $('volume').oninput=e=>{
@@ -456,8 +406,9 @@ function showOptions(){
 }
 function news(){
   s.read=s.actions.length+1;save();render()
-  modal('Notificaciones',`<p>${s.phase==='end'?'Has terminado. Consulta el resumen.':s.phase==='event'?G.story(s)[1]:'Tu siguiente paso es '+actions[s.phase].toLowerCase()+'.'}</p>
-    ${btn('continue',actions[s.phase]+icon('arrow-right',16),'primary full')}
+  modal('Resumen de la ronda',`<p>${s.phase==='end'?'Has terminado. Consulta el resumen.':s.phase==='event'?G.story(s)[1]:'Tu siguiente paso es '+Interfaz.action().toLowerCase()+'.'}</p>
+    ${btn('continue',Interfaz.action()+icon('arrow-right',16),'primary full')}
+    ${s.tour.news.slice(0,4).map(n=>'<p class="note">'+Gloria.day(n.n)+' · '+html(n.text)+'</p>').join('')}
     <p>${s.family>=75?'Tu familia te acompaña a las carreras.':s.family<45?'Hay tensión en casa. Tu ánimo se resiente.':'Puedes recuperar el apoyo familiar con tiempo en casa.'}</p>
     ${s.history.slice(-3).reverse().map(r=>`<div class="record">${r.track} · ${position(r)}</div>`).join('')}`,'Paddock')
 }
@@ -471,11 +422,19 @@ function download(){
 }
 function navigate(id){
   Dubbing.stop()
-  page=id;dialog.close();render();window.scrollTo(0,0)
+  page=id;dialog.close();render();window.scrollTo(0,0);$('main').focus({preventScroll:true})
 }
 document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-do]')?.dataset.do
+  const target=e.target.closest('[data-do]')
+  const a=target?.dataset.do
   if(!a)return
+  Interfaz.before(a,target)
+  dispatchAction(a)
+})
+function dispatchAction(a){
+  if(Interfaz.handle(a))return
+  if(a.startsWith('opt-'))return showOptions(a.slice(4))
+  if(a==='options')return showOptions('')
   if(a.startsWith('r-'))return Vista22.handle(a)
   if(a.startsWith('v-'))return Aventura.handle(a)
   if(a.startsWith('g-'))return Gloria.handle(a)
@@ -487,12 +446,12 @@ document.addEventListener('click',e=>{
     if(a==='sound'&&!Atmosphere.settings.volume)Atmosphere.change('volume',32)
     Atmosphere.cue('tap')
     render()
-    if(dialog.querySelector('#volume'))showOptions()
+    if(dialog.querySelector('#volume,[data-do=motion]'))showOptions()
     else if(dialog.open&&dialog.querySelector('[data-do=sound]'))dialog.querySelector('[data-do=sound]').outerHTML=audioButton()
     return
   }
   if(!a.startsWith('pick'))Atmosphere.cue('tap')
-  if(nav.some(([id])=>a===id))return navigate(a)
+  if(pages.includes(a))return navigate(a)
   const [cmd,id,n]=a.split('-')
   if(cmd==='call')return Calls.handle(+id,n)
   const panels={budget,sponsors,rival:rivalry}
@@ -504,6 +463,7 @@ document.addEventListener('click',e=>{
     G.manage(s,cmd,+id)
     save();render()
     if(returnToPlay)play()
+    else if(Interfaz.hasBack())Interfaz.back()
     else{dialog.close();toast({upgrade:'Inversión realizada',stance:'Postura actualizada'}[cmd])}
     return
   }
@@ -555,11 +515,11 @@ document.addEventListener('click',e=>{
     case 'backups':Partida.panel();break
     case 'import':Partida.choose();break
     case 'export':Partida.exportGame();break
-    case 'options':showOptions();break
+
     case 'reset':confirmRestart();break
     case 'intro':Prologue.showFilm();break
   }
-})
+}
 Boveda.start().then(()=>{
  s=Partida.load(fresh)
  render()

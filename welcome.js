@@ -157,18 +157,21 @@ const Prologue=(()=>{
         <h1 id="welcome-title">Bienvenida <em>al box</em></h1>
         <p>En el taller, papá despega unos números de una hoja de adhesivos. ${Dubbing.mark('Papá','Mañana corres tu primera carrera. ¿Qué ponemos en el carenado?',12,'«Mañana corres tu primera carrera. ¿Qué ponemos en el carenado?»')}</p>
         ${Partida.issue?'<p class="storage-warning" role="alert">'+html(Partida.issue)+'</p>':''}
-        ${Paths.originForm()}
+        <div class="start23"><h3>1 · Tu piloto</h3>
         <div class="debut-fields">
           <label>Nombre del piloto<input name="name" autocomplete="nickname" placeholder="Tu nombre o apodo" required maxlength="24" pattern=".*\\S.*" title="Escribe un nombre o apodo"></label>
           <label>Dorsal<input type="number" name="number" inputmode="numeric" min="1" max="99" required value="${s.number}"></label>
         </div>
         <label>País<select name="country">${Object.entries(countries).map(([v,f])=>`<option value="${v}">${f} &nbsp;${v}</option>`).join('')}</select></label>
+        </div><div class="start23"><h3>2 · Origen y estilo</h3>${Paths.originForm()}
         <fieldset><legend>Estilo de pilotaje</legend>
           <div class="riding-styles">${G.styles.map(([label],i)=>`<label><input type="radio" name="style" value="${i}" ${i?'':'checked'}><span>${label}</span></label>`).join('')}</div>
           <div id="style-preview" aria-live="polite"></div>
         </fieldset>
-        ${Gloria.begin()}<button type="submit" class="primary full">Empezar mi historia ${icon('arrow-right',19)}</button>
-        <div class="debut-links"><button type="button" id="replay-film">Ver introducción</button>
+        </div><div class="start23"><h3>3 · Tu carrera</h3>${Gloria.begin()}</div>
+        <div class="start23"><h3>4 · Revisa tu piloto</h3><div id="review23"></div></div>
+        <div class="steps23"><button id="prev23" type="button" class="secondary">Atrás</button><button type="button" id="next23" class="primary">Siguiente ${icon('arrow-right',18)}</button><button type="submit" class="primary full">Empezar mi historia ${icon('arrow-right',19)}</button>
+        </div><div class="debut-links"><button type="button" id="replay-film">Ver introducción</button>
           <button type="button" data-do="import">Importar partida</button></div>
       </form></section>`
     $('welcome').player=s
@@ -183,7 +186,33 @@ const Prologue=(()=>{
     Gloria.listen(form)
     Paths.listen(form)
     preview()
+    const panels=[...form.querySelectorAll('.start23')],submit=form.querySelector('[type=submit]')
+    let step=0
+    function show(i){
+      step=i
+      panels.forEach((p,j)=>p.hidden=j!==i)
+      $('prev23').hidden=!i
+      $('next23').hidden=i===3
+      submit.hidden=i!==3
+      const f=form.elements
+      if(i===3){
+        const pick=field=>field.selectedOptions[0].textContent
+        const review=[['Piloto',f.name.value.trim()+' · #'+f.number.value],['País',f.country.value],['Origen',pick(f.origin)],['Estilo',G.styles[+f.style.value][0]],['Duración',pick(f.duration)],['Pruebas',pick(f.rounds)],['Experiencia',pick(f.experience)],['Ranura',Partida.slot]]
+        if(f.past)review.push(['Universo',pick(f.past)])
+        $('review23').innerHTML=review.map(([k,v])=>'<p><b>'+k+'</b> '+html(v)+'</p>').join('')
+      }
+    }
+    const change=i=>{
+      if(i>step&&!form.reportValidity())return
+      show(i)
+      const h=panels[i].querySelector('h3')
+      h.tabIndex=-1;h.focus({preventScroll:true});form.scrollIntoView({block:'start'})
+    }
+    $('prev23').onclick=()=>change(step-1)
+    $('next23').onclick=()=>change(step+1)
+    show(0)
     form.onsubmit=e=>{
+      if(step!==3){e.preventDefault();return change(step+1)}
       e.preventDefault()
       if(!form.reportValidity())return
       applyProfile(s,form)

@@ -1,44 +1,64 @@
-# Soy Leyenda · 0.22 · La memoria del asfalto
+# Soy Leyenda · 0.23 · El siguiente paso
 
-[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.22/Soy-Leyenda-0.22.zip) · [Especificaciones](ESPECIFICACIONES.md) · [Arte y sonido](ARTE.md)
+[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.23/Soy-Leyenda-0.23.zip) · [Especificaciones](ESPECIFICACIONES.md) · [Arte y sonido](ARTE.md)
 
-![Repetición de un adelantamiento en La Acequia con los tiempos de entrada, vértice y salida](repeticion-0.22.jpg)
+![Historia y próximos pasos en el fin de semana de Valencia](inicio-0.23.jpg)
 
-Nico te ofrece entrenar juntos. Si aceptas, aprendes dónde abre gas, pero él también ve dónde frenas. El domingo puede cerrarte el interior. En el pasillo de prensa, Alma te pregunta qué te contó Nico cuando estabais a solas. La respuesta va a acompañarte mucho más allá del circuito.
+La primera oferta llega al recoger tu pase. Puedes comparar marcas con Marta o dejar la decisión para más tarde. Al firmar, pulsa **Continuar historia** para volver a la oficina y preparar tus primeros entrenamientos.
+
+[Inicio en móvil](movil-0.23.jpg) · [Firma de patrocinio](firma-0.23.jpg) · [Controles en carrera](directo-0.23.jpg)
 
 **Campaña individual en español, solo web.** El juego, las voces y las partidas funcionan en tu dispositivo. GitHub distribuye los archivos estáticos. No necesitas una cuenta ni un servidor de juego.
 
 ## Jugar sin conexión
 
-- **Ordenador** · Extrae completa la carpeta `Soy-Leyenda-Web-0.22` del ZIP y abre `index.html` en el navegador habitual. Las voces se incluyen en el paquete. No hace falta instalar nada.
-- **Móvil o navegador de escritorio** · Abre la web y pulsa **Ajustes → Preparar juego sin conexión**. Mantén abierta la pestaña hasta leer «Disponible sin conexión». Puedes añadir el juego a la pantalla de inicio. Repite la preparación tras actualizar. Si se interrumpe, vuelve a pulsar para continuar.
-- **Si vienes de la 0.21** · La ronda en curso conserva las reglas anteriores. Las novedades entran en la siguiente. La carpeta del ZIP y la web de GitHub tienen almacenes distintos. Si vas a cambiar de carpeta, navegador, perfil o dispositivo, exporta primero tu JSON e impórtalo en una ranura vacía. Conserva la versión anterior hasta comprobar tu partida.
+- **Ordenador** · Extrae completa la carpeta `Soy-Leyenda-Web-0.23` del ZIP y abre `index.html` en el navegador habitual. Las voces se incluyen en el paquete. No hace falta instalar nada.
+- **Móvil o navegador de escritorio** · Abre la web y pulsa **Ajustes → Partidas locales → Preparar juego sin conexión**. Mantén abierta la pestaña hasta leer «Disponible sin conexión». Puedes añadir el juego a la pantalla de inicio. Repite la preparación tras actualizar. Si se interrumpe, vuelve a pulsar para continuar.
+- **Si vienes de la 0.22** · La interfaz cambia al abrir la actualización. Se mantiene la ronda en curso. La carpeta del ZIP y la web de GitHub tienen almacenes distintos. Si vas a cambiar de carpeta, navegador, perfil o dispositivo, exporta primero tu JSON e impórtalo en una ranura vacía. Conserva la versión anterior hasta comprobar tu partida.
+
+## Dónde está cada función
+
+| Sección | Opciones |
+| --- | --- |
+| Historia | Continuar, organizar Mi día y consultar el resumen. |
+| Pista | Sesiones, resultados, calendario, clasificación general, rivales y telemetría. Toca un nombre para revisar sus rondas. |
+| Box | Berto, puesta a punto, fábrica, presupuesto, equipo y objetivos. |
+| Piloto | Perfil, preparación, salud, entorno, relaciones, patrimonio, museo, cine y legado. |
+| Móvil | Mensajes, llamadas, contratos, redes, prensa y radio. |
+
+El engranaje abre Ajustes. En el directo, pulsa **Ver** para elegir cámara, piloto, escala o velocidad. La pausa y el avance se mantienen en la barra de carrera.
 
 ## El primer fin de semana
 
-1. Crea tu piloto y elige una experiencia. **Narrativa** deja la rutina y la comparación de reglajes al equipo. **Inmersiva** te permite decidir cuánto delegas. **Simulación** abre los ajustes y los indicadores detallados. Puedes cambiar en **Ajustes** sin reiniciar ni alterar la duración de la campaña.
+1. Crea tu piloto y elige una experiencia. **Narrativa** deja la rutina y la comparación de reglajes al equipo. **Inmersiva** te permite decidir cuánto delegas. **Simulación** abre los ajustes y los indicadores detallados. Puedes cambiar en **Ajustes → Juego y ayuda** sin reiniciar ni alterar la duración de la campaña.
 2. Pulsa **Continuar historia**. Reparte las horas de **Mi día**. Antes de la primera tanda, **Mi preparación** te permite entrenar, descansar o preparar mentalmente una curva.
-3. En **Mi box**, completa tres vueltas de referencia. Explica qué has sentido, prueba otro reglaje y compara los parciales. Pulsa la tanda que quieres montar o deja que el equipo elija la más rápida.
+3. En **Box → Puesta a punto**, completa tres vueltas de referencia. Explica qué has sentido, prueba otro reglaje y compara los parciales. Pulsa la tanda que quieres montar o deja que el equipo elija la más rápida.
 4. Clasifica y elige tu ritmo en la salida, a media carrera y en la última vuelta. Una oportunidad, una avería o la falta de agarre pueden exigirte otra decisión. Mira el hueco, la pizarra y el desgaste. Con el cronómetro opcional desactivado puedes pensarlo con calma.
-5. En **Mi entorno**, revisa las conversaciones, quién se enteró y a quién debes una visita. En **Sala de cine**, busca una carrera, una temporada o tu trayectoria entera. Puedes pausar y volver a una curva sin cambiar el resultado.
+5. En **Piloto → Mi entorno**, revisa las conversaciones, quién se enteró y a quién debes una visita. En **Piloto → Sala de cine**, busca una carrera, una temporada o tu trayectoria entera. Puedes pausar y volver a una curva sin cambiar el resultado.
 
 [Libres en móvil](libres-0.22.jpg) · [Una conversación](historia-0.22.jpg) · [Decisión en pista](decision-0.22.jpg) · [Cámara de pista](pista-0.22.jpg)
 
 ## Desarrollo y comprobaciones
 
-Desde la raíz, `node --test` ejecuta las pruebas y `node tools/auditar22.cjs 8` compara estrategias en campañas ficticias. Después de cambiar recursos, regenera el inventario con `node tools/cache.cjs`. Para crear una carpeta local nueva ejecuta `node tools/local.cjs ../Soy-Leyenda-Web-0.22`. La versión descargable lleva las fuentes y las voces preparadas para abrir desde disco. El código de producción de voz es una herramienta opcional fuera del juego.
+Desde la raíz, `node --test` ejecuta las pruebas y `node tools/auditar22.cjs 8` compara estrategias en campañas ficticias. Después de cambiar recursos, regenera el inventario con `node tools/cache.cjs`. Para crear una carpeta local nueva ejecuta `node tools/local.cjs ../Soy-Leyenda-Web-0.23`. La versión descargable lleva las fuentes y las voces preparadas para abrir desde disco. El código de producción de voz es una herramienta opcional fuera del juego.
+
+Con Playwright y Chrome disponibles, `node tools/interfaz23.cjs ../Soy-Leyenda-Web-0.23` recorre la interfaz en perfiles temporales. Si ya hay una edición local, el argumento opcional `--reutilizar=/ruta/a/la/carpeta/anterior` del empaquetador permite compartir bloques idénticos cuando el sistema de archivos lo admite. La nueva carpeta sigue funcionando por sí sola.
 
 ## Conservar tu historia
 
 La carrera se guarda automáticamente en este dispositivo. Para continuar en el ordenador usa la misma carpeta, navegador y perfil. Evita las ventanas privadas. Si el almacenamiento está bloqueado, exporta antes de cerrar.
 
-1. Abre **Ajustes → Mi partida → Exportar partida** y guarda el JSON en una carpeta privada.
-2. Copia el archivo al otro dispositivo, por ejemplo por cable. Abre el juego y elige **Importar partida** en la bienvenida o en **Ajustes → Mi partida**.
+1. Abre **Ajustes → Partidas locales → Exportar partida** y guarda el JSON en una carpeta privada.
+2. Copia el archivo al otro dispositivo, por ejemplo por cable. Abre el juego y elige **Importar partida** en la bienvenida o en **Ajustes → Partidas locales**.
 3. Revisa el piloto, la temporada y la ronda. Si ya juegas una campaña, puedes exportarla antes de confirmar la sustitución.
 
-Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación mantiene diez ranuras independientes. Los datos locales de las versiones 0.17, 0.18, 0.19, 0.20 y 0.21 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
+Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación mantiene diez ranuras independientes. Los datos locales de las versiones 0.17, 0.18, 0.19, 0.20, 0.21 y 0.22 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
 
 ## Historial de versiones
+
+### La memoria del asfalto · 0.22
+
+Carreras por sectores, comparación de tandas, preparación física, confidencias y documentales de temporada.
 
 ### Detrás del visor · 0.21
 
@@ -48,7 +68,7 @@ Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada in
 
 ![Pantalla principal de Soy Leyenda](inicio-0.20.jpg)
 
-**Si vienes de la 0.19**, abre el juego desde el mismo navegador y ubicación. Tu historia sigue en la primera ranura, con el calendario original y la decisión pendiente. Si cambias de aplicación, carpeta o navegador, exporta antes tu archivo JSON. Puedes empezar otra historia desde **Ajustes → Mi partida → Cambiar de partida**.
+**Si vienes de la 0.19**, abre el juego desde el mismo navegador y ubicación. Tu historia sigue en la primera ranura, con el calendario original y la decisión pendiente. Si cambias de aplicación, carpeta o navegador, exporta antes tu archivo JSON. Puedes empezar otra historia desde **Ajustes → Partidas locales → Cambiar de partida**.
 
 - **Historia rápida** conserva 13 temporadas y 52 carreras. **Carrera profesional** ofrece 20 temporadas de 8 a 12 citas y **Simulación completa** permite 25 temporadas de 12 a 22 rondas. La duración se elige al crear la partida.
 - En **Mi vida** consulta el parte médico, la presión, el miedo y tus proyectos familiares. Abre **Mundial** para seguir a las demás generaciones y **Box** para probar componentes o reservar una plaza.

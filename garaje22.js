@@ -26,17 +26,6 @@ const Vista22=(()=>{
    return '<h3>Experiencia de juego</h3><div class="r22-choices">'+A.modes.map((m,i)=>`<button aria-pressed="${x.mode===i}" data-do="r-mode-${i}">${m}</button>`).join('')+'</div><p class="note">'+explain[x.mode]+' Puedes cambiar sin reiniciar tu historia.'+(!active()?' La ronda que tenías abierta mantiene sus reglas hasta terminar.':'')+'</p>'
  }
  const desk=()=>H.next(s,track(),soft())
- function strip(){
-   const x=s.road
-   if(!x)return ''
-   const name=A.style(s),fresh=active()&&x.week.n===E.now(s)
-   return `<section class="r22-strip" aria-label="Mi carrera">
-     ${b('pilot',icon('activity',18)+'<span>Mi preparación<small>'+(name<0?'Estilo en formación':A.styles[name])+'</small></span>','')}
-     ${b('lab',icon('wrench',18)+'<span>Mi box<small>'+(fresh&&x.week.runs.length?x.week.runs.length+' tandas · '+label(x.week.selected):'Reglajes y rivales')+'</small></span>','')}
-     ${b('life',icon('message-circle',18)+'<span>Mi entorno<small>'+(x.letters.length?'Mensajes · '+x.letters.length:'Historias personales')+'</small></span>','')}
-     ${b('cinema',icon('history',18)+'<span>Sala de cine<small>Repeticiones y documentales</small></span>','')}
-   </section>`
- }
  function playScene(p){
    const {id,k,who,title:t,intro,previous,line,answer,alt}=p
    const age=G.age(s),stage=['Primer encuentro','Tu respuesta','Tiempo después','Un respiro'][k]
@@ -283,5 +272,5 @@ const Vista22=(()=>{
    if(cmd==='lock'||cmd==='delegate'){A.ready(s,track(),cmd==='delegate');return persist(play)}
    persist(lab)
  }
- return {begin,options,explain,strip,intercept,life,lab,circuit,pilot,banner,rendezvous,readings,handle,art,shot,title,row,b,voice,pair,action,badges,sec}
+ return {begin,options,explain,intercept,life,lab,circuit,pilot,banner,rendezvous,readings,handle,art,shot,title,row,b,voice,pair,action,badges,sec}
 })()

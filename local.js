@@ -249,11 +249,11 @@ const Partida=(()=>{
     <small>${game.classes[p.level]} · ${game.age(p)} años</small>
     <small>Temporada ${p.season} · ${p.phase==='end'?'Retirada':'Ronda '+(p.round+1)}</small></div></div>`
   function panel(){
-    modal('Mi partida',card(s)+'<p>'+description()+'</p>'+
+    modal('Partidas locales',card(s)+'<p>'+description()+'</p>'+
       btn("g-slots","Cambiar de partida · Ranura "+slot,"secondary full")+
-      (vault.ready?btn('v-copies','Copias automáticas','secondary full'):'')+btn('export',icon('download',18)+'Exportar partida','primary full')+
+      (vault.ready?btn('v-copies','Copias automáticas','secondary full'):'')+btn('export',icon('download',18)+'Exportar partida JSON','primary full')+
       btn('import','Importar partida','secondary full')+
-      '<p class="note">La copia incluye tus carreras, contratos, conversaciones y decisiones. Guarda el archivo JSON para continuar en otro dispositivo.</p>','Historia personal')
+      '<p class="note">La copia incluye tus carreras, contratos, conversaciones y decisiones. Guarda el archivo JSON para continuar en otro dispositivo.</p>'+Gloria.installOption()+btn('reset','Reiniciar esta carrera','secondary full restart'),'Ranura '+slot)
   }
   function choose(){
     const input=document.createElement('input')
