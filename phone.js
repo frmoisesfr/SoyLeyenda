@@ -138,6 +138,7 @@ const Phone=(()=>{
     }).join(''):''
     return `<div class="market">
       ${receipt?`<div class="deal-reply" role="status">${icon('check-check',17)} ${receipt}</div>`:''}
+      ${receipt&&!signedTeam?button('continue','Continuar historia '+icon('chevrons-right',18),'primary full'):''}
       <div class="deal-cover">${photo(team?'deal':'press')}<div><small>${team?'Temporada '+(s.season+1)+' · '+G.classes[G.nextLevel(s)]:brandWindow()?num(s.fans)+' seguidores':'T'+s.season+' · R'+(s.round+1)}</small>
         <b>${team?'Ofertas de equipo':brandWindow()?'Patrocinadores':'Mis acuerdos'}</b></div></div>
       <p>${intro}</p>${cards}${commitments()}
@@ -221,7 +222,8 @@ const Phone=(()=>{
     const pane=device.querySelector('.phone-scroll')
     pane.scrollTop=keep?scroll:chat?pane.scrollHeight:0
     const focus=[...device.querySelectorAll('button')].find(x=>x.dataset.phone===active)
-    ;(focus||device.querySelector('[data-phone=close]')).focus({preventScroll:true})
+    const next=active==='sign'&&device.querySelector('[data-phone=continue]')
+    ;(next||focus||device.querySelector('[data-phone=close]')).focus({preventScroll:true})
   }
   function handle(event){
     const key=event.target.closest('[data-phone]')?.dataset.phone
@@ -234,6 +236,7 @@ const Phone=(()=>{
       }
       return
     }
+    if(action==='continue')return device.close('story')
     if(action==='close'||action==='resume')return device.close()
     if(['offer','counter','review','sign','cancel'].includes(action))negotiate(action,value)
     else if(action==='chat'||action==='back')chat=value
@@ -271,6 +274,11 @@ const Phone=(()=>{
       if(event.currentTarget!==device)return
       if(signedTeam){navigate('home');play();return Prologue.birthday()}
       render()
+      if(device.returnValue==='story'){
+        play()
+        if(s.beat==='office')dialog.querySelector('[data-do=beat]')?.focus({preventScroll:true})
+        return
+      }
       if(parent&&dialog.open){
         if(changed){
           const top=dialog.scrollTop

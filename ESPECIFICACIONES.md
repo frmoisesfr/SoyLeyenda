@@ -351,7 +351,7 @@ El diario muestra las edades de la conversación y de la carta por separado. Las
 
 ### Secuencia de escenas y cortos
 
-En la víspera de Valencia, el piloto conversa con su padre. Cada una de las cuatro aperturas ofrece tres decisiones. La pantalla de cierre muestra la elección, la respuesta del interlocutor y el efecto aplicado. Al pulsar **Llegar al circuito** pasa la noche y se abre la oficina el viernes a las 09:00. Marta, la coordinadora, presenta las propuestas de las marcas. El jugador puede revisarlas en el móvil o ir directamente al box para los libres de las 10:00.
+En la víspera de Valencia, el piloto conversa con su padre. Cada una de las cuatro aperturas ofrece tres decisiones. La pantalla de cierre muestra la elección, la respuesta del interlocutor y el efecto aplicado. Al pulsar **Llegar al circuito** pasa la noche y se abre la oficina el viernes a las 09:00. Marta, la coordinadora, presenta las propuestas de las marcas. El jugador puede revisarlas en el móvil o ir directamente al box para los libres de las 10:00. Tras confirmar el patrocinio, **Continuar historia** aparece bajo el recibo y retoma la escena pendiente. En la oficina, Marta confirma el acuerdo y el jugador puede pulsar **Ir a libres**.
 
 [Diálogo](dialogo-0.13.jpg) · [Respuesta](respuesta-0.13.jpg) · [Oficina](oficina-0.13.jpg)
 

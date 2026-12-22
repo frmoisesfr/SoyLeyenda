@@ -1,6 +1,6 @@
 # Soy Leyenda · 0.22 · La memoria del asfalto
 
-[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.22/Soy-Leyenda-0.22.zip) · [Especificaciones](ESPECIFICACIONES.md) · [Arte y sonido](ARTE.md)
+[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.22.1/Soy-Leyenda-0.22.zip) · [Especificaciones](ESPECIFICACIONES.md) · [Arte y sonido](ARTE.md)
 
 ![Repetición de un adelantamiento en La Acequia con los tiempos de entrada, vértice y salida](repeticion-0.22.jpg)
 
