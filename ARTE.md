@@ -1,11 +1,5 @@
 # Dirección de arte
 
-## El siguiente paso · 0.23
-
-La ilustración de la escena queda libre de botones superpuestos. El título, el pensamiento del piloto y la acción principal descansan sobre un degradado inferior. El panel del circuito distingue el momento actual con un número destacado y los pasos completados con una marca. La cara del piloto conserva la edad de la partida. En pantallas estrechas el panel se sitúa debajo de la ilustración.
-
-La navegación muestra iconos con texto y una línea de selección. La interfaz mantiene los cinco temas, el doblaje, las dos piezas musicales y los vídeos de ambas orientaciones. Las capturas de la portada, el móvil, la firma y el directo proceden de una partida ficticia de control.
-
 ## La memoria del asfalto · 0.22
 
 [La historia y la pista](assets/asfalto22.png) y [El box y la carrera](assets/box22.png) son dos láminas originales de 1.672 × 941 px generadas con la herramienta integrada ImageGen. [La hoja de estilos](asfalto.css) selecciona cada panel mediante posición y tamaño de fondo. Las viñetas conservan la proporción horizontal al cambiar de pantalla. Los diálogos y retratos van fuera de la imagen para mantener su legibilidad.

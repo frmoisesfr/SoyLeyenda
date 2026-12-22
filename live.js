@@ -106,16 +106,7 @@ const Live=(()=>{
       <div class="cast-head">
         <span class="on-air" id="air"></span><h2 id="modal-title">${track}</h2>
         <span class="conditions">${category()} <i></i>${icon(weather(),17)} ${weatherName} · ${temp}°C</span>
-        <details id="view23"><summary>Ver</summary>
-          <div class="view23">
-            <label for="helmet20">Cámara</label><button id="helmet20"></button>
-            <label for="watch23">Seguir</label>
-            <select id="watch23">${names.map((name,i)=>'<option value="'+i+'">'+(i?html(name):'Tu piloto')+'</option>').join('')}</select>
-            <span>Escala del mapa</span><button id="scale" type="button"></button>
-            <span>Velocidad</span><button type="button" id="speed" title="Cambiar velocidad"></button>
-            <button type="button" id="return23">Volver a la pista</button>
-          </div>
-        </details><span hidden id="tv20"></span>${audioButton()}${tool('close','x','Cerrar y guardar')}
+        <button id="helmet20"></button><span hidden id="tv20"></span>${audioButton()}${tool('close','x','Cerrar y guardar')}
       </div>
       <div class="cast-body">
         <div class="screen">
@@ -126,7 +117,7 @@ const Live=(()=>{
             <div>Goma<strong id="rubber"></strong></div>
           </div>
           <div class="track-window">${circuit(index)}${choice!==undefined&&!run.start&&Atmosphere.settings.motion?'<div class="lights20" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>':""}
-
+            <button id="scale" type="button" title="Alternar entre grupo ampliado y escala real"></button>
             <div class="map-key"><b></b> Tú · #${s.number}<span id="watch"></span></div>
           </div>
           <div class="race-progress"><i id="progress"></i></div>
@@ -146,7 +137,7 @@ const Live=(()=>{
         </aside>
         <div class="broadcast-tools">
           <button type="button" id="freeze"></button>
-          <span id="rate23"></span>
+          <button type="button" id="speed" title="Cambiar velocidad"></button>
           <button type="button" id="next-cut"></button>
         </div>
       </div>
@@ -157,20 +148,10 @@ const Live=(()=>{
     const {signal}=controller
     const headset=Gloria.visor(signal,run)
     const cameras=Camara.director(signal,run)
-    const view=$('view23')
-    function hideView(){
-      view.open=false
-      view.querySelector('summary').focus({preventScroll:true})
-    }
-    $('return23').onclick=hideView
-    $('watch23').onchange=e=>{state.selected=Number(e.target.value);paint();save()}
-    dialog.addEventListener('cancel',e=>{if(view.open){e.preventDefault();hideView()}},{signal})
-    dialog.addEventListener('click',e=>{if(!view.contains(e.target))view.open=false},{signal})
     const impulse=Pistas.flash(s,run,Era)
     function interrupt(){
       if(!impulse||state.at<impulse.at)return false
       if($('flash21'))return true
-      view.open=false
       state.at=impulse.at;state.paused=true;paint();controls();save()
       const box=document.createElement('section'),[title,...options]=(impulse.v22?Curvas:Pistas).incidents[impulse.id]
       box.id='flash21'
@@ -221,7 +202,7 @@ const Live=(()=>{
       $('freeze').innerHTML=state.paused&&!done?'▶ <span>Reanudar</span>':'Ⅱ <span>Pausar</span>'
       $('freeze').ariaLabel=state.paused&&!done?'Reanudar':'Pausar'
       $('speed').disabled=done||!!$('flash21')
-      $('rate23').textContent=$('speed').textContent=state.speed+'×'
+      $('speed').textContent=state.speed+'×'
       $('speed').ariaLabel='Velocidad '+state.speed+'×'
       $('next-cut').className=done?'primary':''
       $('next-cut').innerHTML=(done?(run.entry.crash||run.end===run.total?'Ver resultado':'Tomar decisión'):'Saltar tramo')+icon('chevrons-right',17)
@@ -266,7 +247,6 @@ const Live=(()=>{
       }
       $('progress').style.width=(snap.at/run.total*100)+'%'
       const watch=state.selected
-      if(+$("watch23").value!==watch)$("watch23").value=watch
       $('watch').textContent=watch?names[watch]+' · P'+(order.indexOf(watch)+1):''
       $('watch').style.color=colors[watch]
       snap.paused=state.paused

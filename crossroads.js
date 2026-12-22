@@ -39,6 +39,12 @@ const Paths=(()=>{
    L.init(s,+form.elements.origin.value,Array.isArray(seen)?seen:[])
  }
  const origin=()=>s.world.old?'Trayectoria anterior':L.origins[s.world.o][0]
+ function strip(){
+  const w=s.world
+  return `<div class="world-strip"><button data-do="pilot">${photo(w.old?9:w.o)}<span><small>${origin()}</small><b>${L.nickname(s)}</b></span></button>
+    <button data-do="path-grid">${icon('flag',17)}Generación</button><button data-do="phone-circle">${icon('message-circle',17)}Mi círculo${w.news.some(x=>x.n===Story.number(s)&&x.invite&&x.answer===undefined)?' •':''}</button>
+    <button data-do="path-bio">${icon('history',17)}Mi historia</button></div>`
+ }
  function speech(who,line,years){
   return `<div class="speech${who==='Yo'?' mine':''}"><b>${who==='Yo'?html(s.name):who}</b>${Dubbing.mark(who,line,years,line)}</div>`
  }
@@ -71,12 +77,11 @@ const Paths=(()=>{
  }
  function people(){
    const w=s.world
-   modal('Relaciones',btn('v-people','Ver mis vínculos y confidencias','secondary full')+Object.entries(w.people).map(([name,p],i)=>{
+   modal('Quién sigue a tu lado',Object.entries(w.people).map(([name,p])=>{
     const log=w.events.filter(l=>C.deck[l.id].who===name)
     const update=w.news.filter(x=>x.who===name&&!x.deleted).at(-1)
     return `<details class="person"><summary>${Calls.face(name,G.age(s))}<span><b>${name}</b><small>${p[3]>15?'Cuenta pendiente':p[0]>=70?'Confianza plena':p[4]>=60?'A tu lado':'En contacto'}</small></span></summary>
-     ${meters(L.axes,p)}
-     ${btn('contact23-'+i,icon('phone',18)+'Abrir Mi círculo','secondary full')}${update?'<p>'+name+' '+html(update.text)+'.</p>':''}
+     ${meters(L.axes,p)}${update?'<p>'+name+' '+html(update.text)+'.</p>':''}
      ${log.map(x=>'<small>Con '+Era.age(s,x.n)+' años · '+C.deck[x.id].title+(x.echo?' · Reencuentro':'')+'</small>').join('')}</details>`
    }).join(''),'Mi círculo · '+G.age(s)+' años')
  }
@@ -158,5 +163,5 @@ const Paths=(()=>{
     if(!replay&&Atmosphere.settings.motion&&!Atmosphere.reduce.matches)Reel.play(movie)
   }
  }
- return {themes,photo,originForm,listen,begin,profile,scene,handle,library,transcript,phoneLink,inbox}
+ return {themes,photo,originForm,listen,begin,strip,profile,scene,handle,library,transcript,phoneLink,inbox}
 })()

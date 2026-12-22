@@ -22,8 +22,8 @@ async function download(){
    const {complete,previous}=await inventory()
    if(!complete){
      const cache=await caches.open(key)
-     // Las voces anteriores se conservan byte a byte. El resto de los recursos se renueva.
-     const sources=[prefix+'240381681a45',prefix+'81bc1d390998'].includes(previous)?await caches.open(previous):null
+     // Las voces de la 0.21 se conservan byte a byte. El resto de los recursos se renueva.
+     const sources=previous===prefix+'240381681a45'?await caches.open(previous):null
      let done=0
      for(let i=0;i<files.length;i+=8){
        await Promise.all(files.slice(i,i+8).map(async url=>{

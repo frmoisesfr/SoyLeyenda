@@ -1,48 +1,8 @@
-# Soy Leyenda · 0.23 · El siguiente paso
+# Soy Leyenda · 0.22 · La memoria del asfalto
 
 Campaña individual de motociclismo en español. Edición exclusivamente web para navegadores de ordenador y móvil. Este apartado sustituye las reglas de las ediciones anteriores cuando difieren. El resto del documento conserva el historial de diseño.
 
-[Jugar](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar la web para jugar sin red](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.23) · [Instrucciones](README.md)
-
-## 0.23 · El siguiente paso
-
-La campaña sigue siendo individual y exclusivamente web. Esta revisión cambia la navegación y la presentación. Mantiene el motor deportivo, el contenido de la historia, las diez ranuras, los cinco temas y el formato de los guardados de la 0.22. Las secciones anteriores de diseño se conservan como historial de sus respectivas versiones.
-
-### 1 · Continuidad narrativa
-
-- Tras la introducción, la bienvenida divide la creación en piloto, origen y estilo, duración y experiencia, y resumen. Se puede retroceder y revisar los datos antes de crear la carrera. Importar y volver a ver el vídeo siguen disponibles.
-- Historia continúa en la escena pendiente. En una decisión se ofrecen las respuestas del diálogo activo. Las acciones de consulta se presentan fuera del dibujo. Cerrar una escena permite reanudarla desde Historia.
-- Las marcas se presentan en la oficina. Se puede volver con Marta sin firmar o seguir sin patrocinio hasta confirmar la clasificación de la primera ronda. En el mercado se mantienen los requisitos, el objetivo, el riesgo de contraofertar y la confirmación de exclusividad.
-- Después de firmar desde la oficina, el recibo incluye **Continuar historia** fuera de la zona desplazable. La acción recupera la intervención de Marta y dirige el foco a **Preparar los libres**. El contrato se registra una sola vez. La X conserva la función de cerrar. La firma aplazada ofrece volver al juego o a la escena de origen. El acuerdo de equipo mantiene su propia transición de temporada.
-- El rótulo de la oficina indica el momento relativo a los libres. Si queda tiempo personal, se revisa el plan de la víspera antes de la sesión. La hora de la reunión y las horas asignables a la preparación son conceptos distintos. Las fechas de chat se calculan con el número de rondas elegido.
-
-### 2 · Estructura de la interfaz
-
-| Sección | Recorridos |
-|---|---|
-| Historia | Escena, acción de continuidad, resumen, agenda cuando está disponible y próximos hitos. La vista Gestión conserva el panel de estado, carrera, presupuesto y ascenso. |
-| Pista | Circuito y rivales, carrera, resultados, informes, telemetría, calendario, clasificación general, duelo, Mundial y generación. |
-| Box | Berto, tandas y reglajes, desarrollo, preacuerdos, presupuesto, escudería, movimientos, objetivos y acceso al mismo mercado del móvil. |
-| Piloto | Perfil, preparación, centro médico, vida personal, entorno, relaciones, confidencias, patrimonio, agenda, legado, museo, cine y autobiografía. |
-| Móvil | Mensajes, Mi círculo, llamadas, voces, contratos, redes, comunidad, prensa y radio. Los avisos del móvil resumen las novedades de los canales. |
-
-La barra principal se sitúa arriba en escritorio y abajo en pantallas de hasta 850 píxeles de ancho. En escenas y carreras tienen prioridad los controles del diálogo. El engranaje permite abrir Ajustes y el altavoz controla el sonido. Los enlaces contextuales deben llevar a la misma función que su destino principal. Atrás recupera la vista anterior en consultas encadenadas, con su desplazamiento y foco cuando el control sigue disponible. El avance narrativo descarta las rutas anteriores.
-
-### 3 · Opciones y protección de la partida
-
-- Ajustes distribuye sus controles entre Partidas locales, Juego y ayuda, Retransmisión, Imagen y accesibilidad y Sonido y voces. Cada tema identifica su selección. Las preferencias de juego y la duración de la retransmisión son independientes.
-- La ficha de una relación permite abrir Mi círculo y seleccionar al contacto si se puede llamar. Vínculos y confidencias cuelgan de Relaciones. La compra de una mejora o un proyecto muestra el saldo posterior cuando corresponde.
-- El calendario permite consultar informes terminados. En la tabla general se ven puesto, piloto y puntos. En pantallas estrechas los resultados por ronda se consultan tocando el piloto. Durante el directo, **Ver** contiene cámara, seguimiento, escala y velocidad. Pausa y avance permanecen en la barra de carrera.
-- **Ajustes → Partidas locales** incluye la ranura activa, las copias disponibles, el archivo JSON, la preparación sin conexión donde sea compatible y el reinicio. Borrar exige una confirmación con la ranura y el piloto. Se ofrece exportar antes de confirmar. El TXT de Legado y el PDF del libro son archivos de lectura.
-- Cambiar de carpeta o de origen web puede cambiar el almacén que ofrece el navegador. Exportar las ranuras desde el origen anterior y comprobar la importación en el destino antes de retirar una versión antigua.
-
-### 4 · Distribución y pruebas
-
-El código de navegación está en [interfaz.js](interfaz.js) y [interfaz.css](interfaz.css). El inventario para el uso sin conexión se genera con `node tools/cache.cjs`. La actualización puede reutilizar voces de las cachés completas conocidas de la 0.21 y la 0.22. La caché anterior sigue disponible durante una descarga interrumpida. Las partidas se guardan por separado.
-
-El [empaquetador web](tools/local.cjs) admite el argumento opcional `--reutilizar=/ruta/a/la/edicion/anterior`. Compara el contenido de las voces y solicita al sistema de archivos una copia con bloques compartidos para archivos idénticos. En sistemas sin esa capacidad se copian de forma ordinaria. La edición resultante es independiente y no necesita la carpeta de origen.
-
-Para probar la interfaz con Playwright y Chrome instalados, ejecutar `node tools/interfaz23.cjs /ruta/a/la/carpeta/web`. El segundo argumento opcional indica dónde guardar capturas. No requiere la partida de ningún usuario. La prueba cubre la bienvenida, las secciones, ajustes, temas, lectura de fichas, regreso al móvil, firma y recarga. Comprobar también carrera en directo, decisiones, repetición, importación de guardados anteriores y recuperación sin red. Los tamaños móviles se han simulado en el navegador. La verificación en teléfonos físicos queda pendiente.
+[Jugar](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar la web para jugar sin red](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.22) · [Instrucciones](README.md)
 
 ## 0.22 · Alcance y experiencias
 
@@ -176,7 +136,6 @@ GitHub Pages sirve recursos estáticos. El ZIP abre desde archivo local e incorp
 
 | Revisión | Alcance | Verificaciones |
 |---|---|---|
-| 0.23 | El siguiente paso. Cinco secciones, bienvenida guiada, patrocinio, retorno, directo y protección de partidas | 131 pruebas, 34 estados de 0.22, Chrome en seis tamaños, WebKit en dos, firma de equipo y cambio de temporada, caché interrumpida y reanudada, recuperación de copia y dinastía. |
 | 0.22 | La memoria del asfalto. Carrera por zonas, puesta a punto, vida del piloto, historias y cine local | 131 pruebas, 48 cierres, 96 campañas de equilibrio, 36.644 variantes en directo, 53 guardados de 0.21, 8.592 MP3, Chrome, WebKit, instalación interrumpida y ZIP verificado |
 | 0.21 | Aventura, personas, competición y memoria local | 115 pruebas de Node, lectura de 738 estados de prueba de 0.19, migración de guardados de 0.20, copia dañada y recuperación, simulación de 550 rondas, PDF de 12 páginas, reinicio y dinastía, Chrome sin conexión a 320, 390 y 1.366 px, instalación web y verificación de ZIP |
 

@@ -19,7 +19,7 @@ const Narrator=(()=>{
   }
   function beatInfo(){
     if(s.beat==='reply'&&s.scene?.extra)return {title:Era.scene(s).title,art:Era.scene(s).art,time:"Entre carreras"}
-    if(s.beat==='office')return {title:s.sponsor===null?(s.season===1?'La primera oferta':'Patrocinios · Temporada '+s.season):'Acuerdo firmado',art:'deal',time:'Antes de los libres · Oficina del circuito'}
+    if(s.beat==='office')return {title:s.sponsor===null?(s.season===1?'La primera oferta':'Patrocinios · Temporada '+s.season):'Acuerdo firmado',art:'deal',time:'Viernes · 09:00 · Oficina del circuito'}
     if(s.beat==='answer'){
       const thread=Story.calendar(s).find(t=>t.from===Story.number(s)-1)
       return {title:thread.title,art:thread.art,time:'Domingo · Después de la meta',thread}
@@ -49,7 +49,7 @@ const Narrator=(()=>{
         '<p>'+intro+'</p>'+speech(speaker,line)+
         '<p class="note">Puedes firmar en Mi móvil → Contratos hasta confirmar la clasificación.</p>'+
         btn('phone-market',icon('phone',18)+'Revisar ofertas','primary full')
-      next=signed?'Preparar los libres':'Seguir sin firmar por ahora'
+      next='Ir a libres'
     }else if(s.beat==='answer'){
       const route=Story.path(s,thread)
       content=speech(s.name,route.say,true)+speech(thread.who,route.answer)+'<div class="effects">'+effects(s.history.at(-1).replyEffect||{})+'</div>'

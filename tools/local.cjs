@@ -4,20 +4,7 @@ if(!process.argv[2])throw Error('Indica una carpeta nueva para la edición local
 const dest=path.resolve(process.argv[2])
 process.chdir(path.join(__dirname,'..'))
 fs.mkdirSync(dest)
-// Si hay una edición anterior idéntica, clonar sus bloques donde el sistema lo permita.
-// Cada carpeta funciona por sí sola. Nunca se crean enlaces a otra entrega.
-const source=process.argv.find(arg=>arg.startsWith('--reutilizar='))?.slice(13)
-function write(file,data){
-  const to=path.join(dest,file)
-  if(source&&file.startsWith('assets/voces/')){
-    const prior=path.join(source,file)
-    if(fs.existsSync(prior)&&fs.readFileSync(prior,'utf8')===data){
-      fs.copyFileSync(prior,to,fs.constants.COPYFILE_FICLONE)
-      return
-    }
-  }
-  fs.writeFileSync(to,data)
-}
+const write=(file,data)=>fs.writeFileSync(path.join(dest,file),data)
 const read=file=>fs.readFileSync(file,'utf8')
 const base64=file=>fs.readFileSync(file,'base64')
 const index=read('index.html')
@@ -32,26 +19,26 @@ for(const name of fs.readdirSync('assets')){
   const file='assets/'+name
   if(process.argv.includes('--ligera')&&name.endsWith('.mp4')){
     require('node:child_process').execFileSync('ffmpeg',['-v','error','-i',file,'-vf','scale=640:640:force_original_aspect_ratio=decrease:force_divisible_by=2','-crf','30','-preset','veryfast','-threads','2','-c:a','aac','-b:a','80k','-movflags','+faststart',path.join(dest,file)])
-  }else fs.copyFileSync(file,path.join(dest,file),fs.constants.COPYFILE_FICLONE)
+  }else fs.copyFileSync(file,path.join(dest,file))
 }
 for(const name of fs.readdirSync('assets/voces')){
   if(!/^[0-9a-f]{8}\.mp3$/.test(name))continue
   const file='assets/voces/'+name
   write(file+'.js',"document.currentScript.take='"+base64(file)+"'\n")
 }
-write('LEEME.txt',`Soy Leyenda · 0.23 · El siguiente paso
+write('LEEME.txt',`Soy Leyenda · 0.22 · La memoria del asfalto
 
 Extrae la carpeta completa y abre index.html con un navegador moderno.
 No muevas los archivos por separado. Todo el juego funciona sin Internet.
 
-Desde la edición 0.22, exporta cada historia antes de cambiar de carpeta.
-Se conserva la ronda en curso. Historia retoma la escena pendiente.
+Desde la edición 0.21, exporta cada historia antes de cambiar de carpeta.
+La ronda en curso conserva sus reglas. La siguiente incorpora las novedades.
 En Ajustes puedes cambiar entre Narrativa, Inmersiva y Simulación.
 
 Continúa en el mismo navegador, perfil y carpeta. Evita la navegación privada.
-En Ajustes → Partidas locales puedes guardar un archivo JSON. Hazlo antes de
+En Ajustes → Mi partida puedes guardar un archivo JSON. Hazlo antes de
 actualizar, cambiar de equipo, mover la carpeta o borrar datos del navegador.
-Para recuperarlo pulsa Importar partida en la bienvenida o en Partidas locales.
+Para recuperarlo pulsa Importar partida en la bienvenida o en Mi partida.
 Hay diez ranuras. Importar o reiniciar sustituye
 esa carrera previa confirmación. Conserva tus copias en un lugar privado.
 `)

@@ -1,7 +1,7 @@
 icons.phone='<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/>'
 const Phone=(()=>{
   let device,tab,chat,compose,limit,items,changed
-  const sections=[['messages','Mensajes','message-circle'],['market','Contratos','handshake'],['social','Redes','heart'],['news','Prensa','notebook-text']]
+  const sections=[['messages','Mensajes','message-circle'],['social','Redes','heart'],['news','Noticias','notebook-text'],['market','Contratos','handshake']]
   const button=(key,text,cls='',attrs='')=>`<button type="button" class="${cls}" data-phone="${key}" ${attrs}>${text}</button>`
   const badge=n=>n?`<span class="phone-count">${n}</span>`:''
   const stamp=at=>Gloria.day(Math.floor(at/100))
@@ -9,6 +9,15 @@ const Phone=(()=>{
   function shortcut(){
     const total=Mobile.unread(s).all
     return `<button class="tool phone-launch" data-do="phone" aria-label="Móvil del piloto · ${total} novedades" title="Móvil del piloto">${icon('phone',21)}${badge(total)}</button>`
+  }
+  function preview(){
+    const timeline=Mobile.timeline(s),u=Mobile.unread(s,timeline)
+    const m=timeline.messages.find(x=>u.count[x.contact])||timeline.messages[0]
+    const latest=m&&Mobile.people[m.contact]
+    return `<div class="phone-dock">
+      ${btn('phone',icon('phone',23)+'<strong>Mi móvil</strong>'+badge(u.messages)+'<span>'+(latest?html(latest[0]+' · '+m.text):'Mensajes')+'</span>')}
+      ${btn('phone-social',icon('heart',17)+'Redes'+badge(u.social))}
+      ${btn('phone-news',icon('notebook-text',17)+'Noticias'+badge(u.news))}</div>`
   }
   function portrait(id){
     const [,,key,color]=Mobile.people[id]
@@ -35,7 +44,7 @@ const Phone=(()=>{
     const thread=items.messages.filter(m=>m.contact===chat).reverse()
     const lines=thread.map(m=>{
       const n=Math.floor(m.at/100)
-      const date=prev===n?'':`<div class="chat-day">${stamp(m.at)} · ${Gloria.dates()[(n-1)%Era.rounds(s)]}</div>`
+      const date=prev===n?'':`<div class="chat-day">${stamp(m.at)} · ${G.dates[(n-1)%4]}</div>`
       prev=n
       return date+`<div class="bubble${m.mine?' sent':''}">${html(m.text)}${m.mine?icon('check-check',14):''}
         ${m.delta?`<div class="effects">${effects(m.delta)}</div>`:''}</div>`
@@ -114,8 +123,8 @@ const Phone=(()=>{
     if(selected!=null)return negotiation(selected)
     const team=teamWindow()
     const intro=team?'Elige la moto de la próxima temporada. Una mejora implica un resultado más para cobrar la prima.':
-      brandWindow()?'Puedes firmar con una sola marca hasta confirmar la clasificación de esta ronda.':
-      s.phase==='end'?'Tu última temporada queda archivada.':'Al cerrar la última ronda podrás negociar con los equipos. Las marcas vuelven en la primera ronda de cada temporada.'
+      brandWindow()?'Tienes hasta la clasificación de la primera ronda para firmar con una sola marca.':
+      s.phase==='end'?'Tu última temporada queda archivada.':'Al cerrar la cuarta ronda podrás negociar con los equipos. Las marcas vuelven en la primera ronda de cada temporada.'
     const cards=marketOpen()?(team?G.teams:G.sponsors).map((_,id)=>{
       const lock=team?G.teamLock(s,id):G.brandLock(s,id)
       const contact=(team?'team':'brand')+id
@@ -192,15 +201,6 @@ const Phone=(()=>{
       Atmosphere.cue('phone')
     }
   }
-  function marketReturn(){
-    if(tab!=='market'||selected!=null||teamWindow()||signedTeam)return ''
-    const office=s.beat==='office'&&dialog.open
-    if(!office&&!receipt)return ''
-    const caption=office?(s.sponsor===null?'Volver con Marta':'Continuar historia'):
-      dialog.open?'Volver a la escena':'Volver al juego'
-    return '<div class="market-return">'+button('resume',caption+icon('chevrons-right',18),
-      s.sponsor===null?'secondary full':'primary full')+'</div>'
-  }
   function paint(keep=false){
     Dubbing.stop()
     const scroll=device.querySelector('.phone-scroll')?.scrollTop||0
@@ -211,17 +211,17 @@ const Phone=(()=>{
     const label=tab==='circle'?'Mi círculo':tab==='voices'?'Personas y voces':chat?Mobile.people[chat][0]:sections.find(x=>x[0]===tab)[1]
     const inside=tab==='circle'?Paths.inbox():tab==='voices'?Calls.inbox(button):chat?messages():tab==='messages'?inbox(u):tab==='social'?social():tab==='market'?market():news()
     device.innerHTML=`<div class="phone-status"><span>${Gloria.day(Story.number(s))}</span><i></i>
-      <span>${Gloria.dates()[s.round]}</span><span>${icon('zap',13)} ${s.energy}%</span></div>
-      <div class="phone-top">${chat?button('back',icon('arrow-left'),'phone-circle','aria-label="Conversaciones"')+portrait(chat):tab==='circle'?button('messages',icon('arrow-left'),'phone-circle','aria-label="Mensajes"'):''}
+      <button data-do="g-apps" type="button">Aplicaciones ↗</button><span>${icon('zap',13)} ${s.energy}%</span></div>
+      <div class="phone-top">${chat?button('back',icon('arrow-left'),'phone-circle','aria-label="Conversaciones"')+portrait(chat):''}
         <div><small>${chat?Mobile.people[chat][1]:'Móvil · #'+s.number}</small><h2 id="phone-title">${html(label)}</h2></div>
         ${button('close',icon('x'),'phone-circle','aria-label="Cerrar móvil"')}</div>
       <div class="phone-scroll" tabindex="0">${inside}</div>
-      ${marketReturn()}<div class="phone-tabs">${sections.map(([key,text,ic])=>button(key,icon(ic,19)+text+badge(u[key]),'',`aria-pressed="${tab===key}"`)).join('')}</div>`
+      <div class="phone-tabs">${sections.map(([key,text,ic])=>button(key,icon(ic,19)+text+badge(u[key]),'',`aria-pressed="${tab===key}"`)).join('')}</div>`
     if(tab==='voices')Dubbing.portraits(device)
     const pane=device.querySelector('.phone-scroll')
     pane.scrollTop=keep?scroll:chat?pane.scrollHeight:0
     const focus=[...device.querySelectorAll('button')].find(x=>x.dataset.phone===active)
-    ;((active==='sign'&&device.querySelector('[data-phone=resume]'))||focus||device.querySelector('[data-phone=close]')).focus({preventScroll:true})
+    ;(focus||device.querySelector('[data-phone=close]')).focus({preventScroll:true})
   }
   function handle(event){
     const key=event.target.closest('[data-phone]')?.dataset.phone
@@ -266,49 +266,27 @@ const Phone=(()=>{
     tab=section;chat=null;compose=changed=false;limit=8
     device.addEventListener('click',handle)
     const parent=dialog.open
-    const parentRoute=Interfaz.route()
-    const previous=dialog.querySelector(':focus')?.dataset.do
-    device.addEventListener('cancel',e=>{
-      if(selected!=null||chat||compose){
-        e.preventDefault()
-        if(confirming)confirming=false
-        else if(selected!=null)selected=null
-        else if(chat)chat=null
-        else compose=false
-        paint()
-      }
-    })
     device.onclose=event=>{
       event.currentTarget.remove()
       if(event.currentTarget!==device)return
       if(signedTeam){navigate('home');play();return Prologue.birthday()}
       render()
-      if(parent&&dialog.open&&Interfaz.route()===parentRoute){
+      if(parent&&dialog.open){
         if(changed){
-          const office=s.beat==='office'&&s.sponsor!==null
-          const top=office?0:dialog.scrollTop
-          if(parentRoute==='path-people'||parentRoute==='g-garage'){
-            const expanded=[...dialog.querySelectorAll('details')].map(d=>d.open)
-            dispatchAction(parentRoute)
-            dialog.querySelectorAll('details').forEach((el,i)=>el.open=!!expanded[i])
-          }else play()
+          const top=dialog.scrollTop
+          play()
           dialog.scrollTop=top
-          if(office){
-            dialog.querySelector('[data-do=beat]')?.focus({preventScroll:true})
-            return
-          }
         }else{
           const launcher=dialog.querySelector('.phone-launch')
           if(launcher)launcher.outerHTML=shortcut()
         }
       }
-      if(parent&&dialog.open)(dialog.querySelector('[data-do="'+previous+'"]')||dialog.querySelector('.phone-launch,[data-do=phone-market]'))?.focus({preventScroll:true})
-      else if(!dialog.open)Interfaz.restore()
+      ;(parent?dialog:$('head')).querySelector('.phone-launch')?.focus({preventScroll:true})
     }
     document.body.append(device)
     device.showModal()
     paint()
     Atmosphere.cue('phone')
   }
-  return {shortcut,open}
+  return {shortcut,preview,open}
 })()

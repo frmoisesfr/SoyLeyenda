@@ -48,25 +48,36 @@ const Aventura=(function(){
  }
  const times=['07:30','08:15','09:30','11:00','13:30','15:00','17:00','19:30','21:00','23:00']
  const hour=()=>D.day(s).done?'23:00':times[Math.round((6-D.day(s).left)*1.5)]
- const clock=()=>s.beat==='office'?'Acreditaciones':({practice:D.day(s).done?'Viernes · 09:00':'Antes de los libres',qualifying:'Sábado · 14:15',race:'Domingo · 13:55',chase:'Domingo · 14:10',finale:'Domingo · 14:30',result:'Domingo · 15:10',end:'Domingo · 18:43',contract:'Invierno · 12:00'})[s.phase]||'Víspera · '+hour()
+ const clock=()=>({practice:D.day(s).done?'Viernes · 09:00':'Jueves · '+hour(),qualifying:'Sábado · 14:15',race:'Domingo · 13:55',chase:'Domingo · 14:10',finale:'Domingo · 14:30',result:'Domingo · 15:10',end:'Domingo · 18:43',contract:'Invierno · 12:00'})[s.phase]||'Víspera · '+hour()
  function home(){
-  const i=loc(),wet=G.track(s)[3]==='Lluvia'
-  const action=Interfaz.action()
+  const i=loc(),d=D.day(s),wet=G.track(s)[3]==='Lluvia'
+  const pin=(a,x,y,ic,l)=>`<button data-do="${a}" class="pin21" style="--left:${x}%;--top:${y}%">${icon(ic,19)}<span>${l}</span></button>`
+  const pins=[[ 'g-garage',68,58,'motorbike','Moto'],['v-berto',22,28,'activity','Berto'],['phone-messages',88,44,'phone','Móvil'],['v-track',71,22,'flag','Estrategia'],['continue',38,42,'chevrons-right','Casco'],['paddock',89,15,'briefcase-business','Paddock']]
+  if(![0,10,11,12,13,22].includes(i)){
+   pins[0]=['v-day',68,58,'calendar-days','Agenda']
+   pins[1]=['v-people',22,28,'users','Vínculos']
+   pins[4]=['continue',38,42,'chevrons-right','Seguir']
+  }
+  if(s.visor.lineage.length&&G.trackId(s)===0)pins[3][4]='Curva '+html(s.visor.lineage.at(-1).name)
+  const action=s.live?'Reanudar directo':s.beat?'Seguir conversación':s.phase==='end'?(s.ending?'Releer epílogo':'Elegir mi futuro'):({practice:'Preparar los libres',qualifying:'Clasificar',race:'Ver la salida',chase:'Atacar en carrera',finale:'Última vuelta',result:'Mi resultado',contract:'Negociar contrato'})[s.phase]||'Continuar historia'
   return `<section class="scene21 ${wet?'wet21':''} ${hour()>='19:30'?'late21':''}">${art(i,'back21')}${!still()?Atmosphere.sparks([0,8,22,40][pref.quality]):''}
     <div class="top21"><span>${clock()}</span><span>${icon(weather(),16)} ${G.track(s)[4]}° · ${html(G.track(s)[1])}</span></div>
     <span class="life21 spot${i}" aria-hidden="true"></span>
+    <div class="pins21">${pins.map(p=>pin(...p)).join('')}</div>
     <div class="caption21"><div class="eyebrow">T${s.season}　/　R${s.round+1}　 ·　 ${category()}　 ·　 ${G.age(s)} años</div>
-    <h1>${s.beat==='office'?(s.sponsor===null?'Acreditaciones':'Acuerdo firmado'):where[i]}</h1><p>${s.beat==='office'?'Marta te espera en la oficina del circuito.':'«'+thought()+'»'}</p><div class="buttons">${btn('continue',action+icon('chevrons-right',20),'primary')}</div></div></section>`
+    <h1>${where[i]}</h1><p>«${thought()}»</p><div class="buttons">${btn('continue',action+icon('chevrons-right',20),'primary')}${b('day',D.free(s)&&!d.done?'Mi día · '+d.left+' h':'Mi agenda','secondary')}</div></div>
+    <div class="pilot21">${face('Yo',G.age(s),'calma')}<div><strong>#${s.number} ${html(s.name)}</strong><small>Salud ${s.health} · Energía ${s.energy}</small></div></div></section>`
  }
  const apps=()=>[['press','bell','Portadas'],['feed','users','Comunidad'],['radio','audio','Radio Motor'],['book','history','Mi libro']].map(([a,i,l])=>b(a,icon(i,18)+l,'gl-link')).join('')
- const options=tab=>`<div class="gl-tabs">${[['gestion','Vista',pref.gestion?'Gestión':'Aventura'],['auto','Rutina',pref.auto?'Automática':'Manual'],['soft','Drama',pref.soft?'Suave':'Completo'],['timer','Decisiones',pref.timer?'15 segundos':'Sin reloj'],['quality','Calidad',['Ahorro','Media','Alta','Ultra'][pref.quality]],['ambient','Ambiente',pref.ambient?'Apagado':'Activado']].filter(([k])=>tab===(k==='quality'?'screen':k==='ambient'?'audio':'game')).map(([k,t,l])=>b('pref-'+k,t+' · '+l,'gl-link')).join('')}</div>`
+ const menu=()=>`<div class="gl-strip vstrip">${b('day',icon('calendar-days',17)+'Mi día','gl-link')}${b('track',icon('flag',17)+'Circuito','gl-link')}${b('people',icon('users',17)+'Vínculos','gl-link')}${b('book',icon('history',17)+'Mi libro','gl-link')}${b('press',icon('bell',17)+'Medios','gl-link')}</div>`
+ const options=()=>`<h3>La memoria del asfalto</h3><div class="gl-tabs">${[['gestion','Vista',pref.gestion?'Gestión':'Aventura'],['auto','Rutina',pref.auto?'Automática':'Manual'],['soft','Drama',pref.soft?'Suave':'Completo'],['timer','Decisiones',pref.timer?'15 segundos':'Sin reloj'],['quality','Calidad',['Ahorro','Media','Alta','Ultra'][pref.quality]],['ambient','Ambiente',pref.ambient?'Apagado':'Activado']].map(([k,t,l])=>b('pref-'+k,t+' · '+l,'gl-link')).join('')}</div>`
  const row=(x,y)=>`<div class="gl-row"><span>${x}</span><b>${y}</b></div>`
  function available(){return D.available(s,pref.soft)}
  function day(){
   const d=D.day(s),rare=D.surprise(s),events=available()
   if(!D.free(s)||d.done||E.now(s)<s.visor.from)return modal('Mi día','<p>'+(d.done?'Ya has organizado el tiempo libre de esta ronda.':'Termina la escena pendiente. La rutina se abre antes de los libres.')+'</p>'+b('people','Los que viajan conmigo')+btn('continue','Continuar historia','primary full'),'Agenda')
   const choices=D.tasks.map(([label,h,v],i)=>d.used.includes(i)?row(label,'✓'):h>d.left||i===7&&!s.partner||i===4&&s.health<65?'':b('task-'+i,`${label} · ${h} h <small>${Object.entries(v).map(([k,x])=>G.labels[k]+' '+(x>0?'+':'')+x).join(' · ')}</small>`)).join('')
-  modal('Mi día · '+d.left+' h',`<p>${s.phase==='practice'?'Repasa el tiempo de preparación de la víspera antes de salir a pista.':thought()}</p>${Vista22.rendezvous()}${rare>=0?'<p>'+D.rare[rare]+'</p>'+b('rare-'+rare,'Echar una mano · −3 energía'):''}
+  modal('Mi día · '+hour(),`<p>${thought()}</p>${Vista22.rendezvous()}${rare>=0?'<p>'+D.rare[rare]+'</p>'+b('rare-'+rare,'Echar una mano · −3 energía'):''}
    ${events.length?'<h3>Una conversación antes de salir</h3>'+events.map(p=>b('talk-'+p.id,html((p.who==='Pareja'?s.partner:p.who))+' · '+p.title)).join(''):''}
    ${d.talked?'<p>La conversación queda en tu libro.</p>':''}<h3>${d.left} h libres</h3>${choices}
    ${b('finish','Terminar el día','primary full')}${b('auto','Organizar el tiempo restante')}`,'Tiempo personal · '+G.track(s)[0])
@@ -155,5 +166,5 @@ const Aventura=(function(){
   if(cmd==='epilogue')return Narrator.finale()
   return Mundo.handle(cmd,i,+value)
  }
- return {loc,pref,apply,home,apps,face,options,handle,intercept,finale,art,where,b,row,still,speech}
+ return {loc,pref,apply,home,apps,menu,face,options,handle,intercept,finale,art,where,b,row,still,speech}
 })()
