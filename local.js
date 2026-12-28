@@ -138,6 +138,9 @@ const Partida=(()=>{
     check(c)
     if(c.visor){
       const v=c.visor
+      const validChanges=diff=>Array.isArray(diff)&&diff.length<=22&&diff.every(pair=>
+        Array.isArray(pair)&&pair.length===3&&typeof pair[0]==='string'&&
+        Number.isFinite(pair[1])&&Number.isFinite(pair[2]))
       requireValid(['threads','mem','rep','secrets','rare','posts','covers','lineage','public','media'].every(k=>Array.isArray(v[k]))&&
         int(v.from,1,E.total(c)+1)&&v.rep.length===10&&v.public.length===7&&v.media.length===6&&
         [...v.rep,...v.public,...v.media].every(x=>int(x,0,100))&&v.secrets.every(id=>int(id,0,39))&&v.rare.every(id=>int(id,0,49))&&
@@ -146,7 +149,10 @@ const Partida=(()=>{
         v.mem.every(m=>int(m.id,0,59)&&int(m.j,0,4)&&int(m.i,0,4)&&Array.isArray(m.people))&&
         v.posts.every(x=>Array.isArray(x)&&int(x[1],0,8))&&v.covers.every(x=>Array.isArray(x)&&int(x[1],0,5))&&
         v.lineage.every(l=>typeof l.name==='string'&&typeof l.rival==='string')&&
-        (!v.day||Array.isArray(v.day.used)&&int(v.day.left,0,6)))
+        (!v.day||Array.isArray(v.day.used)&&int(v.day.left,0,6)&&
+          (!v.day.routine||validChanges(v.day.routine.diff))&&
+          (v.day.results===undefined||Array.isArray(v.day.results)&&v.day.results.length<=12&&
+            v.day.results.every(r=>r&&int(r.id,0,11)&&validChanges(r.diff)))))
     }
     requireValid(game.bonds.valid(c)&&game.lives.valid(c)&&valid22(c))
     const p=game.restore(c)

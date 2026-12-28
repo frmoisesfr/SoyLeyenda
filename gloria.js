@@ -75,7 +75,7 @@ const Gloria=(()=>{
  function response(){return e.scene(s).line?Dubbing.mark('Yo',s.message,G.age(s)):'<p>'+html(s.message)+'</p>'}
  function side(){
    const t=s.tour,a=e.scene(s)
-   modal(a.title,story()+a.options.map((o,i)=>button('answer-'+i,o)).join(''),'La víspera · '+day(e.now(s)),a.art)
+   modal(a.title,story()+a.options.map((o,i)=>button('answer-'+i,o)).join(''),'Antes de salir · '+day(e.now(s)),a.art)
  }
  function life(){
    const t=s.tour,b=t.mind,own=t.own
@@ -226,9 +226,10 @@ const Gloria=(()=>{
      case 'pay':e.buy(s,i);return update(bank)
      case 'answer':
        if(!extraDay())return
+       const before=s.visor?Jornada.values():null
        e.answer(s,i)
        for(const [k,v] of Object.entries(e.deltas[i]))s[k]=k==='setup'?s[k]+v:e.clamp(s[k]+v)
-       return update(()=>modal(e.scene(s).title,'<div class="exchange">'+(e.scene(s).line?Dubbing.mark('Yo',e.scene(s).options[i],G.age(s)):e.scene(s).options[i])+'</div>'+button('back','Continuar','primary full'),'La víspera',e.scene(s).art))
+       return update(()=>modal(e.scene(s).title,'<div class="exchange">'+(e.scene(s).line?Dubbing.mark('Yo',e.scene(s).options[i],G.age(s)):e.scene(s).options[i])+'</div>'+Jornada.reflection(e.deltas[i],before)+button('back','Continuar','primary full'),'Antes de salir',e.scene(s).art))
      case 'fallback':t.fallback=['','lower','test'][i];return update()
      case 'term':t.two=!!i;return update()
      case 'pre':t.pre=i;return update(garage)

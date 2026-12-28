@@ -27,7 +27,7 @@ const Aventura=(function(){
   if(s.health<65)return 15
   if(G.segments.includes(s.phase))return G.track(s)[3]==='Lluvia'&&s.phase!=='race'?13:12
   if(s.phase==='qualifying')return 11
-  if(s.phase==='practice')return d.done?10:d.used.length?8:7
+  if(s.phase==='practice')return d.done?10:d.used.length?8:9
   if(!s.history.length)return 0
   if(s.phase==='life')return s.tour.own.includes(3)||s.tour.own.includes(5)?4:2
   if(!G.track(s)[1].includes('España'))return 5+(s.round%2)
@@ -48,7 +48,7 @@ const Aventura=(function(){
  }
  const times=['07:30','08:15','09:30','11:00','13:30','15:00','17:00','19:30','21:00','23:00']
  const hour=()=>D.day(s).done?'23:00':times[Math.round((6-D.day(s).left)*1.5)]
- const clock=()=>({practice:D.day(s).done?'Viernes · 09:00':'Jueves · '+hour(),qualifying:'Sábado · 14:15',race:'Domingo · 13:55',chase:'Domingo · 14:10',finale:'Domingo · 14:30',result:'Domingo · 15:10',end:'Domingo · 18:43',contract:'Invierno · 12:00'})[s.phase]||'Víspera · '+hour()
+ const clock=()=>({practice:s.beat==='reply'?'Víspera':'Viernes · '+Jornada.clock(),qualifying:'Sábado · 14:15',race:'Domingo · 13:55',chase:'Domingo · 14:10',finale:'Domingo · 14:30',result:'Domingo · 15:10',end:'Domingo · 18:43',contract:'Invierno · 12:00'})[s.phase]||'Víspera · '+hour()
  function home(){
   const i=loc(),d=D.day(s),wet=G.track(s)[3]==='Lluvia'
   const pin=(a,x,y,ic,l)=>`<button data-do="${a}" class="pin21" style="--left:${x}%;--top:${y}%">${icon(ic,19)}<span>${l}</span></button>`
@@ -59,13 +59,13 @@ const Aventura=(function(){
    pins[4]=['continue',38,42,'chevrons-right','Seguir']
   }
   if(s.visor.lineage.length&&G.trackId(s)===0)pins[3][4]='Curva '+html(s.visor.lineage.at(-1).name)
-  const action=s.live?'Reanudar directo':s.beat?'Seguir conversación':s.phase==='end'?(s.ending?'Releer epílogo':'Elegir mi futuro'):({practice:'Preparar los libres',qualifying:'Clasificar',race:'Ver la salida',chase:'Atacar en carrera',finale:'Última vuelta',result:'Mi resultado',contract:'Negociar contrato'})[s.phase]||'Continuar historia'
-  return `<section class="scene21 ${wet?'wet21':''} ${hour()>='19:30'?'late21':''}">${art(i,'back21')}${!still()?Atmosphere.sparks([0,8,22,40][pref.quality]):''}
+  const action=s.live?'Reanudar directo':s.beat?'Seguir conversación':s.phase==='race'&&s.week?.reviewPending?'Ver mi clasificación':s.phase==='end'?(s.ending?'Releer epílogo':'Elegir mi futuro'):({practice:'Preparar los libres',qualifying:'Clasificar',race:'Ver la salida',chase:'Atacar en carrera',finale:'Última vuelta',result:'Mi resultado',contract:'Negociar contrato'})[s.phase]||'Continuar historia'
+  return `<section class="scene21 ${wet?'wet21':''} ${s.phase!=='practice'&&hour()>='19:30'?'late21':''}">${art(i,'back21')}${!still()?Atmosphere.sparks([0,8,22,40][pref.quality]):''}
     <div class="top21"><span>${clock()}</span><span>${icon(weather(),16)} ${G.track(s)[4]}° · ${html(G.track(s)[1])}</span></div>
     <span class="life21 spot${i}" aria-hidden="true"></span>
     <div class="pins21">${pins.map(p=>pin(...p)).join('')}</div>
     <div class="caption21"><div class="eyebrow">T${s.season}　/　R${s.round+1}　 ·　 ${category()}　 ·　 ${G.age(s)} años</div>
-    <h1>${where[i]}</h1><p>«${thought()}»</p><div class="buttons">${btn('continue',action+icon('chevrons-right',20),'primary')}${b('day',D.free(s)&&!d.done?'Mi día · '+d.left+' h':'Mi agenda','secondary')}</div></div>
+    <h1>${where[i]}</h1><p>«${thought()}»</p><div class="buttons">${btn('continue',action+icon('chevrons-right',20),'primary')}${b('day',D.free(s)&&!d.done?'Mi día · '+Jornada.duration(d.left):'Mi agenda','secondary')}</div></div>
     <div class="pilot21">${face('Yo',G.age(s),'calma')}<div><strong>#${s.number} ${html(s.name)}</strong><small>Salud ${s.health} · Energía ${s.energy}</small></div></div></section>`
  }
  const apps=()=>[['press','bell','Portadas'],['feed','users','Comunidad'],['radio','audio','Radio Motor'],['book','history','Mi libro']].map(([a,i,l])=>b(a,icon(i,18)+l,'gl-link')).join('')
@@ -76,17 +76,21 @@ const Aventura=(function(){
  function day(){
   const d=D.day(s),rare=D.surprise(s),events=available()
   if(!D.free(s)||d.done||E.now(s)<s.visor.from)return modal('Mi día','<p>'+(d.done?'Ya has organizado el tiempo libre de esta ronda.':'Termina la escena pendiente. La rutina se abre antes de los libres.')+'</p>'+b('people','Los que viajan conmigo')+btn('continue','Continuar historia','primary full'),'Agenda')
-  const choices=D.tasks.map(([label,h,v],i)=>d.used.includes(i)?row(label,'✓'):h>d.left||i===7&&!s.partner||i===4&&s.health<65?'':b('task-'+i,`${label} · ${h} h <small>${Object.entries(v).map(([k,x])=>G.labels[k]+' '+(x>0?'+':'')+x).join(' · ')}</small>`)).join('')
-  modal('Mi día · '+hour(),`<p>${thought()}</p>${Vista22.rendezvous()}${rare>=0?'<p>'+D.rare[rare]+'</p>'+b('rare-'+rare,'Echar una mano · −3 energía'):''}
-   ${events.length?'<h3>Una conversación antes de salir</h3>'+events.map(p=>b('talk-'+p.id,html((p.who==='Pareja'?s.partner:p.who))+' · '+p.title)).join(''):''}
-   ${d.talked?'<p>La conversación queda en tu libro.</p>':''}<h3>${d.left} h libres</h3>${choices}
-   ${b('finish','Terminar el día','primary full')}${b('auto','Organizar el tiempo restante')}`,'Tiempo personal · '+G.track(s)[0])
+  Jornada.agenda(events,rare)
  }
  function finish(auto){
   if(!D.free(s))return
   const d=D.day(s)
+  if(d.done)return play()
+  const before=Jornada.values()
+  const start=d.used.length
   if(auto)for(const i of [s.energy<68?9:2,s.partner?7:6,0,1,9,6])D.task(s,i)
-  d.done=true;save();render();dialog.close();if(s.phase==='practice')play()
+  d.done=true
+  if(d.used.length>start)d.routine={diff:Jornada.changes(before)}
+  save()
+  render()
+  if(d.used.length>start&&!pref.auto&&s.road?.mode!==0)return Jornada.summary(start,before)
+  play()
  }
  function intercept(){
   if(!D.free(s)||D.day(s).done||s.health<65||E.now(s)<s.visor.from)return false
@@ -107,15 +111,17 @@ const Aventura=(function(){
    ${opts.map(i=>b('answer-'+id+'-'+i,Replicas.answer(id,j,i,Asfalto.active(s))+(i===3?' · Mentir':''))).join('')}`,(group?'Conversación de grupo':special?'Una noche a solas':'En privado')+' · '+(j+1)+' / 5')
  }
  function answer(id,i){
+  const before=Jornada.values()
   const m=D.choose(s,id,i,pref.soft)
   if(!m)return
+  const entry=Jornada.record(11,before)
   save();render()
   const actor=m.people[0],j=m.j
   const pose=[['sonrisa','alegría','sorpresa','orgullo','alegría'],['decepción','tristeza','preocupación','calma','cansancio'],['sorpresa','sonrisa','orgullo','calma','sonrisa'],['enfado','preocupación','decepción','enfado','tristeza'],['preocupación','tristeza','cansancio','decepción','llanto']][i][j]
   const mood=({sonrisa:'alegría',orgullo:'alegría',tristeza:'decepción',llanto:'decepción',sorpresa:'nervios',cansancio:'preocupación'})[pose]||pose
   const gestures={sonrisa:'Se le escapa una sonrisa.',alegría:'Se ríe y vuelve a mirarte.',sorpresa:'Levanta las cejas. No esperaba eso.',orgullo:'Endereza la espalda y asiente.',decepción:'Aparta la mirada.',tristeza:'Se le apaga la voz.',preocupación:'Frunce el ceño.',calma:'Respira despacio.',cansancio:'Cierra los ojos un momento.',enfado:'Aprieta la mandíbula.',llanto:'Se seca los ojos sin decir nada.'}
   modal(L.scripts[id].title,`<div class="exchange" data-pose="${pose}">${i===4?'<p>Dejas que el silencio se alargue.</p>':speech('Yo',Replicas.answer(id,j,i,!!m.text22))}<em class="gesture21">${gestures[pose]}</em>${speech(actor,L.close[j][i],false,mood)}</div>
-  <p>${html(actor)} · Confianza ${(m.delta>0?'+':'')+m.delta}${m.promise?' · Cumpliste tu palabra':''}${m.shared?' · Lo sabrá '+m.shared:''}</p>${b('day','Volver al día','primary full')}`,'Lo que queda')
+  <p>${html(actor)} · Confianza ${(m.delta>0?'+':'')+m.delta}${m.promise?' · Cumpliste tu palabra':''}${m.shared?' · Lo sabrá '+m.shared:''}</p>${Jornada.receipt(entry.diff)}${b('day','Volver a mi día','primary full')}`,'Lo que queda')
  }
  function people(){
   const v=s.visor
@@ -128,7 +134,8 @@ const Aventura=(function(){
  }
  function track(){
   const [name,city,skill,climate]=G.track(s),p=Pistas.info(G.trackId(s)),past=s.history.filter(r=>r.track===name)
-  modal(name,`<svg viewBox="0 0 210 120" style="width:100%;height:160px"><path d="${Timing.paths[G.trackId(s)]}" fill="none" stroke="var(--orange)" stroke-width="5"/></svg><h3>${city} · ${climate}</h3>`+(s.visor.lineage.length&&G.trackId(s)===0?row('Homenaje','Curva '+html(s.visor.lineage.at(-1).name)):'')+row('Longitud y curvas',p.m+' m · '+p.turns)+row('Desnivel y firme',p.hill+' m · '+p.surface)+row('Adelantar',['Difícil','Medio','Fácil'][p.pass])+row('Desgaste',Math.round(p.wear*100)+' %')+row('Clave',G.labels[skill])+`<p>${city.endsWith(s.country)?'Se oye a tu afición desde el garaje.':'La grada local espera a sus favoritos.'}</p>`+past.map(r=>row('Temporada '+r.season,position(r))).join('')+btn('g-data','Ver telemetría','primary full')+btn('g-garage','Reglajes','secondary full'),'Cuaderno de pista')
+  modal(name,Jornada.track()+`<h3>${city} · ${climate}</h3>`+(s.visor.lineage.length&&G.trackId(s)===0?row('Homenaje','Curva '+html(s.visor.lineage.at(-1).name)):'')+row('Longitud y curvas',p.m+' m · '+p.turns)+row('Desnivel y firme',p.hill+' m · '+p.surface)+row('Adelantar',['Difícil','Medio','Fácil'][p.pass])+row('Desgaste',Math.round(p.wear*100)+' %')+row('Clave',G.labels[skill])+`<p>${city.endsWith(s.country)?'Se oye a tu afición desde el garaje.':'La grada local espera a sus favoritos.'}</p>`+past.map(r=>row('Temporada '+r.season,position(r))).join('')+btn('g-data','Ver telemetría','primary full')+btn('g-garage','Reglajes','secondary full'),'Cuaderno de pista')
+  Maqueta.mount(dialog.querySelector('.jd-map'),G.trackId(s))
  }
  function copies(){
   modal('Copias automáticas',Boveda.copies(Partida.slot).map((raw,i)=>{
@@ -148,12 +155,13 @@ const Aventura=(function(){
   if(cmd==='copy')return Partida.download(Partida.encode(Partida.decode(Boveda.copies(Partida.slot)[i])),'Copia-'+(i+1)+'.json','application/json')
   if(!s.visor)return
   if(cmd==='day')return day()
-  if(cmd==='task'){D.task(s,i);save();render();return day()}
+  if(cmd==='task')return Jornada.task(i)
   if(cmd==='finish'||cmd==='auto')return finish(cmd==='auto')
   if(cmd==='talk'||cmd==='ask')return talk(i,cmd==='ask')
   if(cmd==='answer')return answer(i,+value)
   if(cmd==='rare'&&D.surprise(s)===i){
-   s.visor.rare.push(i);(s.visor.rareLog??=[]).push([Era.now(s),i]);D.day(s).talked=true;s.energy=E.clamp(s.energy-3);s.fans+=32;save();render();return day()
+   const before=Jornada.values()
+   s.visor.rare.push(i);(s.visor.rareLog??=[]).push([Era.now(s),i]);D.day(s).talked=true;s.energy=E.clamp(s.energy-3);s.fans+=32;Jornada.record(10,before);save();render();return day()
   }
   if(cmd==='berto'){
    if(Asfalto.active(s)&&Asfalto.canWork(s)&&Director.day(s).done)return Vista22.lab()
@@ -166,5 +174,5 @@ const Aventura=(function(){
   if(cmd==='epilogue')return Narrator.finale()
   return Mundo.handle(cmd,i,+value)
  }
- return {loc,pref,apply,home,apps,menu,face,options,handle,intercept,finale,art,where,b,row,still,speech}
+ return {loc,thought,pref,apply,home,apps,menu,face,options,handle,intercept,finale,art,where,b,row,still,speech}
 })()

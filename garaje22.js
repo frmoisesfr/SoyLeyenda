@@ -210,16 +210,16 @@ const Vista22=(()=>{
    const left=(!ref?shot(G.age(s)<15?0:G.age(s)<19?1:2):'')+title(state,(x.mentor?'Mensaje desde el taller':'Viernes · Sesión técnica'))+
        '<div class="exchange">'+cue(say)+'</div>'+badges([['Energía',s.energy],['Tandas',w.runs.length+' / 4'],['Fatiga',Math.round(A.strain(s))+' %']])+
        (ref?compare(w):diagnosis+returnToTrack())+(w.shared?'<p>La otra moto debe probar la misma pieza. La primera comparación de hoy va por cuenta de la fábrica.</p>':'')+(w.duo===1?'<p>Nico te ha pasado su referencia de aceleración.</p>':'')+
-       '<div class="r22-box-links">'+(!ref&&w.work==null?b('pilot','Entrenar o recuperar antes de salir'):'')+b('circuit','Curvas y rivales')+'</div>'
+       Jornada.more('Preparación y circuito','<div class="r22-box-links">'+(!ref&&w.work==null?b('pilot','Entrenar o recuperar antes de salir'):'')+b('circuit','Curvas y rivales')+'</div>')
    const finish=ref?b('lock','Montar '+label(w.selected)+' y seguir'+icon('chevrons-right',18),'primary full'):''
    let right=''
    if(locked)right=art(14)+title(chrono(selected.ms),'Mejor vuelta con tu reglaje')+'<p>'+(w.delegated?'El box ha elegido la '+label(w.selected)+' por su tiempo. '+(w.selected?'Gana '+Timing.seconds(ref.ms-selected.ms)+' frente a la A.':'La referencia de serie sigue siendo la más rápida.'):'Mantenemos tu elección.')+' El reglaje se conserva para la clasificación y la carrera.</p>'+btnNext()+btn('g-data','Telemetría','secondary full')
-   else if(!ref)right=title('Tres vueltas, una referencia',G.track(s)[0])+'<p>Elige la puesta a punto que usarás todo el fin de semana. Puedes dejar que el equipo compare los tiempos por ti.</p>'+
-      action('test','Salir con la moto de serie','Tanda A · Sin coste de energía',0)+action('delegate','Delegar en el box','Dos tandas y selección automática',1)
+   else if(!ref)right=Jornada.steps(1)+title('¿Quién ajusta la moto?',G.track(s)[0])+'<p>Primero fijamos el reglaje. Después elegirás qué practicar en la última tanda de libres.</p>'+
+      action('delegate','Que se encargue el equipo','El box compara dos tandas y monta la más rápida.')+action('test','Quiero probar la moto','Da tres vueltas y cuéntale al equipo qué notas.')
    else if(w.diagnosis==null)right=diagnosis+'<h3>¿Qué le dices al equipo?</h3>'+A.diagnoses.map((d,i)=>action('report-'+i,d,'',i)).join('')+b('delegate','Que elija el box')+finish
    else right=diagnosis+(hasTime?settings(w):'<p>La sesión de pruebas ha terminado. Elige la tanda con la que quieres quedarte.</p>')+
        (prior&&w.runs.length>1?'<p class="note">La última salida ha sido '+sec(prior.ms-ref.ms)+' respecto a la A. Pulsa una tanda para elegirla.</p>':'')+finish+b('delegate','Que elija el box')
-   modal(locked?'Hoja de tiempos':'El box',pair(left,right).replace('r22-layout','r22-layout r22-lab'+(!ref?' r22-first':'')),where())
+   modal(locked?'Hoja de tiempos':'Libres · El box',pair(left,right).replace('r22-layout','r22-layout r22-lab'+(!ref?' r22-first':'')),where())
  }
  function rendezvous(){
    const a=s.road?.apology

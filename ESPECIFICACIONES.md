@@ -1,8 +1,16 @@
-# Soy Leyenda · 0.22 · La memoria del asfalto
+# Soy Leyenda · 0.22.2 · La memoria del asfalto
 
 Campaña individual de motociclismo en español. Edición exclusivamente web para navegadores de ordenador y móvil. Este apartado sustituye las reglas de las ediciones anteriores cuando difieren. El resto del documento conserva el historial de diseño.
 
-[Jugar](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar la web para jugar sin red](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.22) · [Instrucciones](README.md)
+[Jugar](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar la web para jugar sin red](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.22.2) · [Instrucciones](README.md)
+
+## 0.22.2 · Llegar al circuito
+
+- **Llegada.** Tras la conversación de la víspera, el piloto descubre su circuito, categoría, edad, equipo, dorsal y programa. El viernes recoge la acreditación, puede negociar y prepara los libres. La llegada se recuerda por ronda. Se respetan las bajas y pruebas de reserva.
+- **Mi día.** El viernes las seis unidades disponibles representan intervalos de diez minutos entre las 09:00 y las 10:00. Las actividades de la víspera conservan el reparto por horas y consumen la misma reserva de la ronda. Las opciones se ordenan según energía, ánimo y familia. Dos o tres aparecen directamente y el resto se abre en Más actividades. Se puede delegar o terminar en cualquier momento.
+- **El piloto.** Las acciones muestran los valores anteriores y finales con sus límites aplicados. Cada elección del día deja un comentario y se puede revisar durante la planificación. El retrato refleja la edad y el estado de ánimo. Mi piloto compara las habilidades actuales con las del estilo inicial.
+- **Del box a la salida.** Los libres empiezan con una elección entre delegar o probar ajustes. La clasificación indica qué se disputa y la pantalla de resultados explica Q1, Q2, la vuelta de reserva y la posición de salida según corresponda. Se puede volver a la parrilla al reabrir una partida. En Narrativa e Inmersiva, las opciones secundarias se despliegan por separado.
+- **Gráficos locales.** [La maqueta](maqueta.js) comparte las 22 rutas de Timing con el directo. Se puede girar con el puntero o arrastrando. La vuelta de demostración identifica cada sector. Three.js r188 se distribuye con licencia MIT incluida en three.track.js. El mapa estático se usa con ahorro, movimiento reducido o sin WebGL 2.
 
 ## 0.22 · Alcance y experiencias
 
@@ -136,6 +144,7 @@ GitHub Pages sirve recursos estáticos. El ZIP abre desde archivo local e incorp
 
 | Revisión | Alcance | Verificaciones |
 |---|---|---|
+| 0.22.2 | Llegada, Mi día, piloto, trazado 3D y parrilla | 131 pruebas, 34 partidas anteriores, 22 trazados, Chrome sin conexión en cuatro tamaños y cinco temas en Mi piloto |
 | 0.22 | La memoria del asfalto. Carrera por zonas, puesta a punto, vida del piloto, historias y cine local | 131 pruebas, 48 cierres, 96 campañas de equilibrio, 36.644 variantes en directo, 53 guardados de 0.21, 8.592 MP3, Chrome, WebKit, instalación interrumpida y ZIP verificado |
 | 0.21 | Aventura, personas, competición y memoria local | 115 pruebas de Node, lectura de 738 estados de prueba de 0.19, migración de guardados de 0.20, copia dañada y recuperación, simulación de 550 rondas, PDF de 12 páginas, reinicio y dinastía, Chrome sin conexión a 320, 390 y 1.366 px, instalación web y verificación de ZIP |
 
@@ -351,7 +360,7 @@ El diario muestra las edades de la conversación y de la carta por separado. Las
 
 ### Secuencia de escenas y cortos
 
-En la víspera de Valencia, el piloto conversa con su padre. Cada una de las cuatro aperturas ofrece tres decisiones. La pantalla de cierre muestra la elección, la respuesta del interlocutor y el efecto aplicado. Al pulsar **Llegar al circuito** pasa la noche y se abre la oficina el viernes a las 09:00. Marta, la coordinadora, presenta las propuestas de las marcas. El jugador puede revisarlas en el móvil o ir directamente al box para los libres de las 10:00. Tras confirmar el patrocinio, **Continuar historia** aparece bajo el recibo y retoma la escena pendiente. En la oficina, Marta confirma el acuerdo y el jugador puede pulsar **Ir a libres**.
+En la víspera de Valencia, el piloto conversa con su padre. Cada una de las cuatro aperturas ofrece tres decisiones. La pantalla de cierre muestra la elección, la respuesta del interlocutor y el efecto aplicado. Al pulsar **Llegar al circuito** pasa la noche y se presenta el circuito antes de la oficina del viernes a las 09:00. Marta, la coordinadora, presenta las propuestas de las marcas. El jugador puede revisarlas en el móvil o ir directamente al box para los libres de las 10:00. Tras confirmar el patrocinio, **Continuar historia** aparece bajo el recibo y retoma la escena pendiente. En la oficina, Marta confirma el acuerdo y el jugador puede pulsar **Preparar mi día** o **Ir a libres** según la rutina.
 
 [Diálogo](dialogo-0.13.jpg) · [Respuesta](respuesta-0.13.jpg) · [Oficina](oficina-0.13.jpg)
 

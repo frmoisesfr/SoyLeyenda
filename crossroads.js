@@ -48,7 +48,7 @@ const Paths=(()=>{
  function speech(who,line,years){
   return `<div class="speech${who==='Yo'?' mine':''}"><b>${who==='Yo'?html(s.name):who}</b>${Dubbing.mark(who,line,years,line)}</div>`
  }
- function scene(){
+ function scene(before){
   const {a,c,prior,line,options,follow,answers}=L.details(s)
   const intro=a.id<8&&!a.echo,age=G.age(s)
   const last=s.world.events.at(-1),first=a.first
@@ -59,7 +59,8 @@ const Paths=(()=>{
   if(c.id===93&&!a.echo&&first===undefined)caption='Recuperar la moto cuesta '+num(Math.min(s.cash,300))+' €.'
   const head=a.echo?'Tiempo después · '+age+' años':(c.id>=85?'Historia secreta':intro?origin():'Entre carreras')+' · '+age+' años'
   const note=last?.trust>0?'La conversación os acerca.':'Algo queda sin decir.'
-  const buttons=a.done?'<p class="afterword">'+note+'</p><div class="effects">'+effects(last.effect||{})+'</div>'+btn('path-next','Seguir con la historia '+icon('arrow-right',18),'primary full'):
+  const impact=a.done&&s.visor?Jornada.reflection(last.effect,before):''
+  const buttons=a.done?'<p class="afterword">'+note+'</p>'+(impact||'<div class="effects">'+effects(last.effect||{})+'</div>')+btn('path-next','Seguir con la historia '+icon('arrow-right',18),'primary full'):
    list.map((opt,i)=>btn('path-answer-'+i,'<strong>'+html(opt)+'</strong>'+icon('chevron-right',16),'choice')).join('')
   modal(c.title,`<div class="fork"><div>${photo(c.pic,'scene-photo')}${caption?'<p>'+caption+'</p>':''}</div>
     <div><div class="exchange">${talk}</div>${a.done?'':'<div class="turn-label">'+(first===undefined?'¿Qué haces?':'Tu respuesta')+'</div>'}${buttons}</div></div>`,head)
@@ -148,12 +149,13 @@ const Paths=(()=>{
   const a=L.pending(s)
   if(!a)return
   if(cmd==='answer'&&!a.done){
+    const before=s.visor?Jornada.values():null
     L.act(s,+id)
     if(a.done&&!a.echo){
      const old=read('seen',[])
      write('seen',[...(Array.isArray(old)?old:[]),a.id].slice(-45))
     }
-    save();render();scene()
+    save();render();scene(before)
   }else if(cmd==='next'&&a.done){
     const movie=Reel.forEvent({...a,n:Era.core(s,a.n)||Math.round(a.n*52/Era.total(s))})
     L.finish(s)

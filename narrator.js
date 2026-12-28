@@ -49,7 +49,7 @@ const Narrator=(()=>{
         '<p>'+intro+'</p>'+speech(speaker,line)+
         '<p class="note">Puedes firmar en Mi móvil → Contratos hasta confirmar la clasificación.</p>'+
         btn('phone-market',icon('phone',18)+'Revisar ofertas','primary full')
-      next='Ir a libres'
+      next=s.visor&&!Director.day(s).done&&!Aventura.pref.auto&&s.road?.mode!==0?'Preparar mi día':'Ir a libres'
     }else if(s.beat==='answer'){
       const route=Story.path(s,thread)
       content=speech(s.name,route.say,true)+speech(thread.who,route.answer)+'<div class="effects">'+effects(s.history.at(-1).replyEffect||{})+'</div>'
@@ -61,8 +61,8 @@ const Narrator=(()=>{
       content=letter()
       next='Ir a la revisión'
     }else{
-      content=(s.scene.extra?Gloria.response():speech(s.name,s.message,true)+reaction())+'<div class="effects">'+effects(s.effect)+'</div>'
-      next=s.health<65?'Consultar el alta':!s.round&&!s.scene.recovery?'Llegar al circuito':'Ir al box'
+      content=(s.scene.extra?Gloria.response():speech(s.name,s.message,true)+reaction())+(s.visor?Jornada.reflection():'<div class="effects">'+effects(s.effect)+'</div>')
+      next=s.health<65?'Consultar el alta':Era.reserve(s)?'Ir a la prueba':'Llegar al circuito'
     }
     modal(title,'<div class="exchange">'+content+'</div>'+btn('beat',next+icon('chevrons-right',18),s.beat==='office'&&s.sponsor===null?'secondary full':'primary full'),time,art)
   }

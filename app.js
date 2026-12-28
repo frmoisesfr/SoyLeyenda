@@ -222,7 +222,7 @@ const heading=(label,extra='')=>`<div class="heading"><div><div class="eyebrow">
 const position=r=>!r?'':r.crash?'Caída':r.skip?'Baja médica':r.pos+'.º puesto'
 function pilot(){
   return Gloria.strip()+heading('Mi piloto',btn('edit',icon('pencil',16)+'Personalizar','secondary'))+`
-  ${picture('taller','<div class="age-caption"><span>'+G.age(s)+' años</span>En el taller con papá</div>','profile-photo')}
+  ${Jornada.career()}
   <div class="grid profile">${status()}
    <section class="panel">${title('gauge','Pilotaje')}<h3>${html(s.name)} · #${s.number}</h3><p>${countries[s.country]} ${s.country} · ${G.age(s)} años · ${G.styles[s.style][0]}</p>
     ${stat('speed','zap','#ff752c')}${stat('corner','route','#ff752c')}${stat('control','gauge','#ff752c')}</section>
@@ -288,11 +288,12 @@ function render(){
     <nav>${nav.map(([id,i,t])=>btn(id,icon(i,18)+(['table','calendar'].includes(id)?`<span class="nav-long">${t}</span><span class="nav-short">${id==='table'?'Tabla':'Fechas'}</span>`:t),page===id?'active':'')).join('')}</nav>
     <div class="tools">${audioButton()}${Phone.shortcut()}${tool('options','settings','Ajustes')}${btn('pilot','<span class="portrait-'+Story.stage(G.age(s))+'" aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
   $('main').innerHTML=({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`${btn('backups','<span data-save></span>','save-access')}<small>v0.22</small>${btn('news',icon('bell',16)+'Resumen')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${btn('reset',icon('history',16)+'Reiniciar juego')}`
+  $('footer').innerHTML=`${btn('backups','<span data-save></span>','save-access')}<small>v0.22.2</small>${btn('news',icon('bell',16)+'Resumen')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${btn('reset',icon('history',16)+'Reiniciar juego')}`
   Partida.indicator()
 }
 const dialog=$('dialog')
 function modal(name,body,sub=category()+' · Ronda '+(s.round+1),art=null){
+  Maqueta.close()
   Cine22.stop()
   dialog.classList.remove('broadcast')
   dialog.classList.toggle('cinematic',!!art)
@@ -321,6 +322,7 @@ const effects=d=>Object.entries(d).filter(([,v])=>v).map(([k,v])=>`<span class="
 const choice=(i,name,desc)=>btn('pick'+i,`<div><strong>${name}</strong><div class="effects">${desc}</div></div>${icon('chevron-right',18)}`,'choice')
 const go=(text)=>btn('pick0',text+icon('chevrons-right'),'primary full')
 function play(){
+  if(Jornada.intercept())return
   if(s.beat)return Narrator.closeScene()
   if(s.live)return Live.start()
   if(Lives.pending(s))return Paths.scene()
@@ -476,6 +478,7 @@ function navigate(id){
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-do]')?.dataset.do
   if(!a)return
+  if(a.startsWith('jd-'))return Jornada.handle(a)
   if(a.startsWith('r-'))return Vista22.handle(a)
   if(a.startsWith('v-'))return Aventura.handle(a)
   if(a.startsWith('g-'))return Gloria.handle(a)
@@ -522,6 +525,7 @@ document.addEventListener('click',e=>{
     const phase=s.phase
     if(G.segments.includes(phase)&&Gloria.mode()!==2)return Live.start(Number(a.at(-1)))
     G.choose(s,Number(a.at(-1)))
+    if(phase==='qualifying'&&s.phase==='race'&&Asfalto.active(s))s.week.reviewPending=true
     const last=s.history.at(-1)
     Atmosphere.cue(s.beat?'tap':s.phase==='race'?'grid':s.phase==='result'?(last.crash?'fall':last.pos===1?'win':'result'):s.phase)
     save();render()

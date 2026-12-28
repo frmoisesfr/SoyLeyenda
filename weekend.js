@@ -151,12 +151,11 @@ function session(){
       ${Asfalto.active(s)&&s.road.mentor?'Lees el mensaje del taller. '+Dubbing.mark('Berto',Tramas.cues[17][1],G.age(s)):Asfalto.active(s)&&s.road.week.delegated?Dubbing.mark('Berto',Tramas.cues[s.road.week.selected===0?25:s.road.week.selected===s.road.week.runs.length-1?26:27][1],G.age(s)):Dubbing.mark('Berto',['Nos quedan seis vueltas. ¿Preparamos el sábado o pensamos ya en la carrera?','La goma tarda en entrar en temperatura. Elige qué quieres probar antes de volver al box.','Hoy nos interesa cómo responde la moto al frenar. ¿Qué probamos primero?','Hay una ventana sin tráfico. Dime en qué nos centramos esta tanda.'][s.round%4],G.age(s))}</p>
       ${G.practice.map(([label,detail],i)=>choice(i,label,detail)).join('')}`
     body=`<div class="session-facts">${icon(weather==='Lluvia'?'cloud-rain':'sun',17)} ${weather} · ${temp} °C <span>${G.labels[skill]} ${s[skill]}</span><span>Energía ${s.energy}</span></div>
-      ${firstPractice()}${note}${preRaceTools()}`
+      ${firstPractice()}${note}`
   }else if(phase==='qualifying'){
     body=`<div class="session-facts">Libres · P${w.fpPos} <span>${chrono(w.fpTime)}</span><span>Energía ${s.energy}</span></div>
       <p>${['El ensayo de ayer te da tres puntos extra para esta vuelta.','Ayer preparaste la carrera. Hoy toca encontrar velocidad a una vuelta.','Con la suspensión ajustada, la moto se siente más estable.'][w.practice]} ${w.fpPos<=3?'Tu tiempo está entre los mejores.':'El equipo te señala un hueco en el tráfico.'} Si fallas, cuenta tu vuelta de reserva.</p>
-      ${G.qualifying(s).map(([label,boost,chance,cost],i)=>choice(i,label,(boost?'Ritmo +'+boost+' · Energía −'+cost:'Sin coste de energía')+' · '+chance+' % de fallo')).join('')}
-      ${preRaceTools()}`
+      ${G.qualifying(s).map(([label,boost,chance,cost],i)=>choice(i,label,(boost?'Ritmo +'+boost+' · Energía −'+cost:'Sin coste de energía')+' · '+chance+' % de fallo')).join('')}`
   }else{
     const prev=w.log.at(-1)
     const gap=prev?(prev.pos===1?'En cabeza':diffTime(prev.gap)+' del líder'):chrono(w.grid?.[w.start-1]?.ms??w.best??w.fpTime)
@@ -167,7 +166,22 @@ function session(){
         `${Asfalto.active(s)?'Estimación · ':''}Ritmo ${pace>=0?'+':''}${rating(pace)} · Goma −${wear} · Energía −${cost} · ${danger} % de caída${i===2?' · Salud −2':''}${later?' · Final +'+later:''}${shortfall?' <span class="minus">Sin agarre al final</span>':''}`)).join('')}
       ${phase==='race'?reportCard(w.base):''}`
   }
-  modal(sessionTitle(),(phase==='practice'||phase==='qualifying'?Vista22.banner():'')+Gloria.tools()+body,name,true)
+  const preparing=phase==='practice'||phase==='qualifying'
+  const extras=preparing?Vista22.banner():''
+  if(preparing&&Asfalto.active(s)&&s.health>=65&&!Era.grounded(s)&&!Era.reserve(s)){
+    const practice=phase==='practice'
+    const goal=practice?'Última tanda de libres. Elige qué quieres mejorar antes del sábado.':'Tu vuelta decide tu puesto en la salida del domingo. Elige cuánto quieres arriesgar.'
+    const optional=preRaceTools()+extras
+    const tools=Gloria.tools()
+    const important=!practice||s.tour.day?.orders&&s.tour.day.order==null
+    const settings=optional+(important?'':tools)
+    body=Jornada.steps(practice?1:2)+'<p class="jd-goal">'+goal+'</p>'+(practice?Jornada.routine():'')+(important?tools:'')+body+
+      (s.road.mode===2?settings:Jornada.more('Reglajes, presupuesto y rival',settings))
+  }else if(phase==='race'&&Asfalto.active(s)&&s.road.mode!==2&&w.forecast){
+    const choices=Jornada.more('Neumáticos y retransmisión',Gloria.tools())
+    body=Jornada.steps(3)+'<p class="jd-goal">Elige cómo afrontar la primera curva. Neumático de salida · '+Sectores.tyres[w.tyre].toLowerCase()+'.</p>'+choices+body
+  }else body=extras+Gloria.tools()+body+(preparing?preRaceTools():'')
+  modal(sessionTitle(),body,name,true)
 }
 function raceLog(r){
   const w=r.week

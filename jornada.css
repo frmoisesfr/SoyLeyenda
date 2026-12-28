@@ -1,0 +1,119 @@
+/* El fin de semana en primera persona */
+#dialog:has(.jd-layout) {
+  width:min(94vw,960px);
+  max-width:100%;
+  max-height:94dvh;
+  padding:22px clamp(16px,3vw,34px) 28px;
+  color:var(--white);
+  border-color:var(--border);
+  background:var(--card);
+  scrollbar-width:thin;
+}
+#dialog:has(.jd-layout) .modal-head .eyebrow {white-space:normal;line-height:1.45}
+.jd-layout {display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,38px);margin-top:20px;align-items:start}
+.jd-layout>div {min-width:0}
+.jd-layout p {font-size:15px;margin:12px 0;color:var(--white)}
+.jd-map {position:relative;overflow:hidden;border-radius:var(--curve);background:radial-gradient(ellipse at 60% 48%,#254259,#0e1a2c 60%,#080d17);aspect-ratio:1.85;border:1px solid #7996b642}
+.jd-map canvas,.jd-map .track {position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+.jd-map canvas {touch-action:pan-y;cursor:grab}
+.jd-map canvas:active {cursor:grabbing}
+.jd-map.model-ready .track {visibility:hidden}
+.jd-map .map {width:100%;height:100%}
+.jd-map .weather {display:none}
+.jd-pilot {display:flex;align-items:center;gap:14px;position:relative;isolation:isolate;overflow:hidden;border-radius:var(--curve);padding:16px;background:linear-gradient(112deg,#253342,#111923 68%,#512819);color:#fff;margin:12px 0}
+.jd-pilot:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(108deg,transparent 71%,#ff7b2329 71% 75%,transparent 75% 77%,#ff7b2314 77% 86%,transparent 86%)}
+.jd-pilot[data-feeling="alegría"] {background:linear-gradient(112deg,#1d5147,#111923 65%,#543622)}
+.jd-pilot[data-feeling="preocupación"] {background:linear-gradient(112deg,#5a3440,#151a27 65%,#44212a)}
+.jd-pilot:first-child {margin-top:0}
+.jd-pilot .actor-face {width:clamp(68px,8vw,95px);border:1px solid #ffffff44;animation:none;border-radius:12px}
+.jd-pilot .actor-face:not(.age21):after {opacity:1}
+.jd-pilot div {min-width:0;display:grid;gap:5px;overflow-wrap:anywhere}
+.jd-pilot strong,.jd-pilot i {font:italic 800 24px/1.1 Barlow,sans-serif;text-transform:uppercase}
+.jd-pilot span {font-size:14px}
+.jd-pilot small {color:#cedae4;font-size:12px}
+.jd-pilot i {align-self:flex-start;margin-left:auto;color:#ff9c5e;font-size:28px}
+.jd-program {list-style:none;padding:0;margin:16px 0 4px}
+.jd-program li {display:flex;align-items:baseline;gap:14px;padding:10px 0;border-top:1px solid var(--border);font-weight:700}
+.jd-program b {min-width:68px;font-size:13px;color:var(--orange)}
+.jd-program small,.jd-task small {display:block;margin-top:3px;color:var(--muted)}
+.jd-meters {display:grid;grid-template-columns:repeat(2,1fr);gap:10px 20px;font-size:13px;color:var(--muted)}
+.jd-meters b {float:right;color:var(--white)}
+.jd-meters meter {display:block;margin-top:4px;width:100%;height:9px;appearance:none;background:var(--border);border:0;border-radius:20px}
+.jd-meters meter::-webkit-meter-bar {background:var(--border);border:0}
+.jd-meters meter::-webkit-meter-optimum-value {background:var(--orange);border-radius:20px}
+.jd-meters meter::-moz-meter-bar {background:var(--orange)}
+.jd-feedback,.jd-thought {margin-top:16px;padding:14px 16px;border-radius:var(--curve);background:var(--soft)}
+.jd-feedback p,.jd-thought {margin:0 0 8px;line-height:1.5}
+.jd-changes {display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.jd-changes span {border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.jd-changes em {font-weight:750;margin-left:4px}
+.jd-changes .gain {color:#6ae6b1}
+.jd-changes .cost {color:#ff979c}
+[data-theme=light] #dialog:not(.cinematic) .jd-changes .gain,[data-theme=vintage] #dialog:not(.cinematic) .jd-changes .gain {color:#006347}
+[data-theme=light] #dialog:not(.cinematic) .jd-changes .cost,[data-theme=vintage] #dialog:not(.cinematic) .jd-changes .cost {color:#a12123}
+.jd-steps {display:flex;gap:6px;padding:0;margin:8px 0 14px;list-style:none;font-size:12px;font-weight:650;color:var(--muted)}
+.jd-steps li {flex:auto;border-top:3px solid var(--border);padding-top:6px;text-align:center}
+.jd-steps .reached {border-color:var(--orange)}
+.jd-steps [aria-current] {color:var(--orange)}
+.jd-task {width:100%;justify-content:space-between;text-align:left;background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px;line-height:1.35;font-weight:680}
+.jd-task:hover {border-color:var(--orange)}
+.jd-task b {white-space:nowrap;color:var(--orange);font-size:13px}
+.jd-more {margin-top:6px;color:var(--white)}
+.jd-more summary {color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;padding:11px 0}
+.jd-more summary:hover {color:var(--orange)}
+.jd-link {display:block;margin:10px auto 0;min-height:40px}
+.jd-goal {font-weight:700;color:var(--white);border-left:3px solid var(--orange);padding-left:12px}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.quiet21) :is(.jd-feedback,.jd-pilot,.jd-changes) {animation:jd-show .32s ease-out both}
+  @keyframes jd-show {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+@media(max-width:750px){
+  #dialog:has(.jd-layout) {padding:14px 16px 20px}
+  #dialog:has(.jd-layout) h2 {font-size:27px}
+  .jd-layout {grid-template-columns:minmax(0,1fr);gap:7px;margin-top:12px}
+  .jd-layout p {font-size:14px;margin:8px 0}
+  .jd-map {height:clamp(132px,22dvh,198px);width:100%;aspect-ratio:auto}
+  .jd-pilot {padding:10px;gap:10px;margin:8px 0}
+  .jd-pilot strong,.jd-pilot i {font-size:20px}
+  .jd-pilot div {gap:3px}
+  .jd-pilot .actor-face {width:60px}
+  .jd-pilot span {font-size:13px}
+  .jd-feedback,.jd-task {padding:9px 11px}
+  .jd-steps {font-size:clamp(10px,2.9vw,12px);gap:3px;margin:6px 0}
+  .jd-program {margin-top:8px}
+  .jd-program li {padding:7px 0;gap:6px}
+  .jd-meters {gap:6px 16px}
+}
+@media(max-width:358px){
+  .jd-pilot {gap:6px;padding:8px}
+  .jd-pilot .actor-face {width:52px}
+  .jd-pilot i {font-size:17px}
+  .jd-task small {font-size:12px}
+}
+
+.jd-sector {position:absolute;inset:auto 0 0;z-index:1;text-align:center;padding:11px 4px 5px;background:linear-gradient(transparent,#070f1bef);font-size:11px;letter-spacing:.04em;color:#e5f7ff;pointer-events:none}
+.jd-sector:empty {display:none}
+.jd-map+h3 {margin-top:12px}
+.jd-map .track {margin:0}
+@media(max-width:760px) {
+  .r22-lab .r22-side>.jd-more {order:10}
+  .r22-first .r22-main>.r22-title {display:block;margin:10px 0}
+  .jd-map {height:clamp(128px,20dvh,185px)}
+  .jd-layout .jd-link {margin:4px auto;min-height:36px}
+  .jd-layout .jd-finish {padding-bottom:4px}
+  .jd-finish .primary {margin-top:6px}
+  .jd-layout .jd-finish .primary {padding-inline:7px}
+}
+
+
+.jd-career {display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;margin-bottom:var(--gap)}
+.jd-progress {display:flex;justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap}
+.jd-progress span {display:block;color:var(--muted);font-size:13px}
+.jd-progress b {font:italic 800 24px/1.3 Barlow,sans-serif}
+.jd-career .jd-pilot {margin:0}
+@media(max-width:750px){
+  .jd-career {grid-template-columns:minmax(0,1fr);gap:14px;padding:12px}
+  .jd-progress b {font-size:20px}
+  .jd-career h3 {font-size:16px}
+}
+

@@ -1,12 +1,14 @@
-# Soy Leyenda · 0.22 · La memoria del asfalto
+# Soy Leyenda · 0.22.2 · La memoria del asfalto
 
-[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.22.1/Soy-Leyenda-0.22.zip) · [Especificaciones](ESPECIFICACIONES.md) · [Arte y sonido](ARTE.md)
+[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.22.2/Soy-Leyenda-0.22.2.zip) · [Especificaciones](ESPECIFICACIONES.md) · [Arte y sonido](ARTE.md)
 
 ![Repetición de un adelantamiento en La Acequia con los tiempos de entrada, vértice y salida](repeticion-0.22.jpg)
 
 Nico te ofrece entrenar juntos. Si aceptas, aprendes dónde abre gas, pero él también ve dónde frenas. El domingo puede cerrarte el interior. En el pasillo de prensa, Alma te pregunta qué te contó Nico cuando estabais a solas. La respuesta va a acompañarte mucho más allá del circuito.
 
 **Campaña individual en español, solo web.** El juego, las voces y las partidas funcionan en tu dispositivo. GitHub distribuye los archivos estáticos. No necesitas una cuenta ni un servidor de juego.
+
+En la **0.22.2**, gira la maqueta del circuito para conocer sus sectores. En **Mi día** puedes ver cómo cambia el piloto con cada decisión. Tras la clasificación, repasa tu vuelta y tu posición de salida antes de preparar la carrera.
 
 ## Jugar sin conexión
 
@@ -17,7 +19,7 @@ Nico te ofrece entrenar juntos. Si aceptas, aprendes dónde abre gas, pero él t
 ## El primer fin de semana
 
 1. Crea tu piloto y elige una experiencia. **Narrativa** deja la rutina y la comparación de reglajes al equipo. **Inmersiva** te permite decidir cuánto delegas. **Simulación** abre los ajustes y los indicadores detallados. Puedes cambiar en **Ajustes** sin reiniciar ni alterar la duración de la campaña.
-2. Pulsa **Continuar historia**. Reparte las horas de **Mi día**. Antes de la primera tanda, **Mi preparación** te permite entrenar, descansar o preparar mentalmente una curva.
+2. Llega al circuito y recoge tu acreditación. Si firmas con una marca, pulsa **Continuar historia**. En **Mi día**, reparte el tiempo hasta las 10:00 o deja que el equipo te prepare para los libres. Antes de la primera tanda, **Mi preparación** te permite entrenar, descansar o preparar mentalmente una curva.
 3. En **Mi box**, completa tres vueltas de referencia. Explica qué has sentido, prueba otro reglaje y compara los parciales. Pulsa la tanda que quieres montar o deja que el equipo elija la más rápida.
 4. Clasifica y elige tu ritmo en la salida, a media carrera y en la última vuelta. Una oportunidad, una avería o la falta de agarre pueden exigirte otra decisión. Mira el hueco, la pizarra y el desgaste. Con el cronómetro opcional desactivado puedes pensarlo con calma.
 5. En **Mi entorno**, revisa las conversaciones, quién se enteró y a quién debes una visita. En **Sala de cine**, busca una carrera, una temporada o tu trayectoria entera. Puedes pausar y volver a una curva sin cambiar el resultado.
