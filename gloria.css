@@ -27,10 +27,6 @@
 .gl-album button{overflow:hidden;padding:0 0 12px;flex-direction:column;justify-content:flex-start;font-size:13px}
 .gl-album b{padding:0 6px}
 .gl-album button:disabled{opacity:.63}
-.gl-replay{position:relative;overflow:hidden;isolation:isolate;padding:15px 0 36px}
-.gl-replay i,.gl-replay b{position:absolute;bottom:15px;left:2%;width:7%;height:6px;border-radius:6px;background:#a0b7df;animation:pass20 5s infinite linear}
-.gl-replay b{bottom:6px;background:var(--orange);animation-duration:3.3s}
-@keyframes pass20{to{left:100%}}
 #helmet20{border-radius:7px;background:#293548;padding:8px 11px;color:#fff;font-size:13px;white-space:nowrap}
 .visor20{position:absolute;display:none;inset:0;overflow:hidden;background:#10131a;z-index:5}
 .helmet .visor20{display:block}
@@ -46,7 +42,6 @@
 .montage .tile20.screen-shot{width:max(100vw,150dvh);height:max(66.67vw,100dvh);left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:3/2}
 #mobile .phone-status button{font-size:12px;color:inherit;padding:0 6px}
 @media(max-width:700px){.gl-strip{gap:4px}.gl-link{font-size:11px;padding:10px 1px;flex-direction:column;border-radius:9px}.gl-strip button:last-child{font-size:10px}.gl-row{font-size:13px}.gl-stats small{font-size:11px}.gl-apps .gl-link{font-size:12px}#helmet20{padding:7px;font-size:11px}.gl-album b{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.gl-replay *{animation:none}}
 .lights20{display:flex;position:absolute;top:10%;left:50%;transform:translateX(-50%);z-index:6;background:#090c13;padding:9px;gap:6px;border-radius:20px;animation:out20 1.6s ease forwards;pointer-events:none}
 .lights20 i{width:18px;height:18px;border-radius:50%;background:#ff4237;box-shadow:0 0 11px #ff392f}
 @keyframes out20{0%,55%{opacity:1}to{opacity:0;visibility:hidden}}

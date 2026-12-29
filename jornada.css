@@ -117,3 +117,58 @@
   .jd-career h3 {font-size:16px}
 }
 
+
+/* La escena y el paso actual comparten un solo acceso a la historia. */
+.scene21>.podium22{position:absolute;inset:0;z-index:-3}
+main .scene21{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(54px,16vh,180px);min-height:clamp(450px,63dvh,740px);padding:26px var(--pad) var(--pad)}
+.scene21 .top21,.scene21 .caption21{position:relative;inset:auto}
+.scene21 .caption21{width:min(65%,660px)}
+.scene21:before{background:linear-gradient(180deg,#071322a8,transparent 28%,#060c17f5),linear-gradient(60deg,#0b1428c2,transparent 69%)}
+.scene21 .pilot21{background:#071224b3;border:1px solid #fff3;border-radius:var(--curve);padding:12px}
+.pilot21 .age21{flex-shrink:0}
+main :is(.scene21,.hero) .jd-steps{max-width:470px;color:#e3e7ed;margin:16px 0}
+main :is(.scene21,.hero) .jd-steps li{border-color:#ffffff59}
+main :is(.scene21,.hero) .jd-steps .reached{border-color:#ff823b}
+main :is(.scene21,.hero) .jd-steps [aria-current]{color:#ffb373}
+.brief22,.routes22{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.routes22{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.routes22 button,.tile22,.resume22{min-height:48px;display:flex;gap:12px;border:1px solid var(--border);border-radius:var(--curve);background:var(--card);color:var(--white);text-align:left;padding:14px 18px;font-size:14px}
+.routes22 svg,.tile22 svg,.resume22 strong{color:var(--orange)}
+.tile22 span,.resume22 span{flex:1}
+.tile22 strong,.tile22 small{display:block;overflow-wrap:anywhere}
+.tile22 small,.resume22 span{color:var(--muted);font-size:13px;font-weight:550}
+.tile22 strong{margin-top:5px;font-size:16px}
+.tile22 svg:last-child{color:var(--muted)}
+.resume22 strong{display:flex;gap:8px;align-items:center}
+.resume22{flex-wrap:wrap;border-left:4px solid var(--orange)}
+:is(.routes22 button,.tile22,.resume22):hover{border-color:var(--orange)}
+#dialog .settings22 summary{font-weight:650;font-size:16px;color:var(--white);padding:15px 2px}
+.settings22 details{border-top:1px solid var(--border)}
+.settings22 details[open]{padding-bottom:14px}
+#dialog .settings22 details[open]>summary{color:var(--orange)}
+.debrief22{margin:14px 0;padding:14px;border-left:3px solid var(--orange);background:var(--soft);border-radius:8px}
+.debrief22 strong{font-variant-numeric:tabular-nums}
+#dialog .debrief22 p{font-size:15px;margin:6px 0}
+@media(max-width:850px){
+ main .scene21{min-height:0;gap:16px;padding:18px var(--pad) 22px}
+ .scene21 .pilot21{display:flex;position:relative;inset:auto;order:1;align-self:start;max-width:100%;font-size:14px;gap:10px;padding:8px 12px}
+ .scene21 .caption21{width:100%;order:2;margin-top:clamp(42px,12dvh,128px)}
+ .scene21 .caption21 h1{font-size:clamp(30px,8.5vw,43px)}
+ .scene21 .caption21 .buttons{margin-top:10px}
+ .brief22{grid-template-columns:1fr;gap:8px}
+ .tile22{padding:10px 14px}
+ .tile22 strong{font-size:14px;margin-top:2px}
+ .routes22{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .routes22 button{font-size:13px;padding:10px 7px;gap:6px;line-height:1.25}
+ .resume22{gap:6px;padding:12px}
+ .resume22 span{flex-basis:100%}
+ .scene21 .top21 span{gap:5px}
+}
+@media(max-width:380px),(max-height:620px){
+ main .scene21{--pad:14px;gap:10px}
+ .scene21 .caption21{margin-top:12px}
+ .scene21 .caption21 p{font-size:14px}
+ .scene21 .top21{font-size:10px}
+ .scene21 .caption21 .buttons button{font-size:14px;margin:0}
+ main :is(.scene21,.hero) .jd-steps{font-size:10px;margin:10px 0}
+}

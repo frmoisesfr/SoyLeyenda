@@ -78,7 +78,7 @@ const Mobile=(()=>{
     sis:['¿Me grabas el final de la escena?','Te lo mando sin música, así se oye hasta el suelo crujir.','Guárdame una copia para la vuelta.','Te la dejo en la carpeta de los viajes.'],
     mates:['¿Me enseñáis por vídeo cómo está la grada?','Ahora levantamos la pancarta. ¡Mira!','Guardadme las fotos para mañana.','Hecho. Hoy ni una notificación más.'],
     team:['¿Me guardáis sitio para revisar las frenadas?','Trae la libreta. Tenemos dos curvas para ti.','Hoy cierro pronto. ¿Me dejáis el informe?','Está junto a los guantes.'],
-    finish:['¿Qué habéis visto desde el muro?','Ven a ver la repetición. Pausamos en la segunda curva.','Hoy ya he visto bastante asfalto.','Te dejamos el resumen en la mesa.'],
+    finish:['¿Qué habéis visto desde el muro?','Trae el cuaderno. Vamos a mirar la segunda curva.','Hoy ya he visto bastante asfalto.','Te dejamos el resumen en la mesa.'],
     coach:['Quiero entender dónde pierdo la referencia.','Trae el casco. Vamos a mirar por la visera.','Voy a dar una vuelta sin pensar en tiempos.','Te llamo cuando esté el informe.'],
     nico:['¿Por qué abres tanto antes de frenar?','Para enderezarla antes. Te lo enseño luego.','Me guardo una sorpresa para la recta.','Entonces tendré que mirar dos veces.'],
     lia:['¿Me enseñas dónde empiezas a frenar?','Te mando el plano con una flecha roja.','Te he dejado un dibujo en el box.','Lo tengo aquí al lado de los guantes.'],

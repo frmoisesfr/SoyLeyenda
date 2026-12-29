@@ -2,6 +2,44 @@
 
 **La pregunta que organiza el juego es qué estás dispuesto a perder para seguir ganando.** Un piloto puede levantar la copa y retirarse sin el reconocimiento de Leyenda. Otro puede perder un fin de semana por lesión, aprender a gestionar el riesgo, recuperar a su equipo y terminar dejando huella.
 
+## Revisión de la 0.22.3
+
+### Qué interrumpía la historia
+
+En el primer viernes, tras recorrer el primer sector y volver a abrir la partida, el piloto tenía 40 minutos disponibles. Inicio ofrecía «Seguir», «Preparar los libres» y «Mi día» a la vez. A 390 × 844, el documento contenía 51 botones visibles, contando cabecera, pie y contenido que requiere desplazamiento. La misma partida de prueba en Aventura ofrece ahora 17. El botón principal dice «Retomar mi día · 40 min» y el pensamiento menciona la curva reconocida. Es una medida de carga visual. La facilidad de uso y el interés real requieren observar a jugadores.
+
+| Problema observado | Cambio aplicado | Qué comprobar al jugar |
+|---|---|---|
+| El sábado parecía terminado al cerrar la parrilla | El reloj y el botón esperan la confirmación | Cerrar y volver lleva a la posición de salida |
+| Varios accesos al box tenían nombres parecidos | Reglajes y tandas, desarrollo y presupuesto se distinguen en Paddock | Se entiende dónde gastar dinero y dónde probar la moto |
+| El detalle técnico retrasaba la siguiente escena | Resumen breve, prensa opcional y continuación antes de los informes | El jugador identifica un momento de carrera y sabe quién le espera |
+| La cámara automática volvía atrás en un adelantamiento | Directo continuo y recuerdo escrito en la historia | La carrera conserva su orden temporal |
+
+### Qué indican las simulaciones
+
+Ejecuté `node tools/auditar22.cjs 4` en modo Inmersiva con cuatro semillas por combinación. Son 48 carreras profesionales y 12.512 rondas programadas entre las tres duraciones. La tabla recoge las campañas de 22 rondas por temporada. Cada fila suma cuatro pilotos y 2.200 rondas. Una ausencia puede tener varias causas, incluida la reserva.
+
+| Estrategia del simulador | Categoría final | Victorias | Caídas | Ausencias | Títulos de MotoGP |
+|---|---|---:|---:|---:|---:|
+| Base | 4 en Moto2 | 570 | 119 | 248 | 0 |
+| Gestión del box | 2 en Moto3 y 2 en Moto2 | 638 | 243 | 533 | 0 |
+| Experta | 4 en MotoGP | 1.481 | 107 | 224 | 38 |
+| Ataque constante | 4 en MotoMini | 5 | 609 | 1.401 | 0 |
+
+La gestión del box logró más victorias que la estrategia base y acumuló más del doble de caídas. Los perfiles cambian varias decisiones a la vez. Para aislar la causa conviene comparar dos pilotos de la misma semilla variando únicamente la gestión del neumático, el ritmo o la preparación. Cuatro semillas sirven para orientar esa prueba. No estiman la probabilidad de ascenso de un jugador real.
+
+### Siguientes mejoras propuestas
+
+Las propuestas siguientes quedan fuera de la versión jugable actual. Todas pueden apoyarse en el historial y la simulación local.
+
+1. **Dar al viernes una consecuencia el domingo.** Si recorriste La Acequia y luego aparece allí un duelo, recuerda antes de decidir dónde soltaste el freno. Tras la meta, enlaza tu decisión con el margen registrado. Si el duelo nunca ocurrió, guarda el aprendizaje para la siguiente visita. Es el primer prototipo que probaría.
+2. **Dejar algo pendiente entre dos circuitos.** Cuando Nico te confíe un problema, permite que una respuesta concreta en prensa cambie su disposición a compartir referencias. La próxima vez que llegues al box, abre con su reacción. Una sola trama prioritaria por fin de semana, con opción de reparar la relación más adelante.
+3. **Hacer interesante una mala racha.** Tras dos caídas cercanas, Berto puede proponer un objetivo de recuperación, por ejemplo terminar con goma suficiente. Al cumplirlo, cambia la conversación del equipo. Mantener los requisitos deportivos de ascenso evita que una recuperación regale puntos.
+4. **Dar a los rivales una conducta reconocible.** Mostrar en el muro una observación fundada en sus últimas carreras, como que Nico suele guardar neumático para el último tramo. Variar la táctica según desgaste, pista y posición en el campeonato. Evitar que el rival conozca la elección futura del jugador.
+5. **Renovar la motivación del veterano.** Si un piloto domina varias temporadas, enfrentar el desarrollo de su moto con la tutoría de una joven promesa. Dejar que los compromisos de tiempo y la reacción del equipo cambien el legado y el epílogo. Recuperar las imágenes y voces que ya tiene el archivo.
+
+**Prueba de aceptación sugerida.** Dar a cinco personas una partida a mitad del viernes sin explicar los menús. Observar si retoman la acción correcta en menos de diez segundos, si saben por qué salieron en esa posición y si después de la meta recuerdan una decisión que quieran cambiar la próxima vez. Repetir con una derrota y una partida avanzada. Registrar las respuestas fuera del juego, sin añadir seguimiento.
+
 ## Qué hace que funcione Copero
 
 El referente estudiado es [Rey de Copas, el simulador principal de Copero](https://copero.net/). Revisé su inicio, ayuda, guía de valoración, preguntas frecuentes y reto diario. La descripción de sus reglas procede de esos materiales públicos. Las valoraciones de diseño y los posibles problemas son hipótesis propias. No he inspeccionado su código privado ni dispongo de datos de retención o conversión.

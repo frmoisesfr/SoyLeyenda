@@ -26,17 +26,6 @@ const Vista22=(()=>{
    return '<h3>Experiencia de juego</h3><div class="r22-choices">'+A.modes.map((m,i)=>`<button aria-pressed="${x.mode===i}" data-do="r-mode-${i}">${m}</button>`).join('')+'</div><p class="note">'+explain[x.mode]+' Puedes cambiar sin reiniciar tu historia.'+(!active()?' La ronda que tenías abierta mantiene sus reglas hasta terminar.':'')+'</p>'
  }
  const desk=()=>H.next(s,track(),soft())
- function strip(){
-   const x=s.road
-   if(!x)return ''
-   const name=A.style(s),fresh=active()&&x.week.n===E.now(s)
-   return `<section class="r22-strip" aria-label="Mi carrera">
-     ${b('pilot',icon('activity',18)+'<span>Mi preparación<small>'+(name<0?'Estilo en formación':A.styles[name])+'</small></span>','')}
-     ${b('lab',icon('wrench',18)+'<span>Mi box<small>'+(fresh&&x.week.runs.length?x.week.runs.length+' tandas · '+label(x.week.selected):'Reglajes y rivales')+'</small></span>','')}
-     ${b('life',icon('message-circle',18)+'<span>Mi entorno<small>'+(x.letters.length?'Mensajes · '+x.letters.length:'Historias personales')+'</small></span>','')}
-     ${b('cinema',icon('history',18)+'<span>Sala de cine<small>Repeticiones y documentales</small></span>','')}
-   </section>`
- }
  function playScene(p){
    const {id,k,who,title:t,intro,previous,line,answer,alt}=p
    const age=G.age(s),stage=['Primer encuentro','Tu respuesta','Tiempo después','Un respiro'][k]
@@ -48,7 +37,7 @@ const Vista22=(()=>{
       if(n>=0){
         if(id===10&&k===1&&H.at(s,10).picks[0]===0)extra+=voice(...T.cues[38])
         const r=s.history[n],idx=r.reels.findLastIndex(v=>member(r,v))
-        extra+=b('cinema-race-'+(n+1)+'-'+idx,'▶ '+(id===10?'Enseñarle la curva':id===3?'Recordar la caída':'Volver a la curva con Nico')+' · '+Gloria.day(n+1))
+        extra+=memoryNote(r,idx)
       }
    }
    const details=title(t,stage+' · '+age+' años')+'<p>'+html(intro)+'</p>'+extra+(previous?'<p class="r22-past">Dijiste «'+html(previous)+'»</p>':'')
@@ -69,16 +58,26 @@ const Vista22=(()=>{
       b('read','Continuar'+icon('chevrons-right'),'primary full')
    modal(t,pair(left,right),where())
  }
- function intercept(){
-   if(!active()||!['practice','result'].includes(s.phase))return false
+ function pending(){
+   if(!active()||!['practice','result'].includes(s.phase))return
    const w=s.road.week
-   if(w.follow&&w.follow.phase===s.phase){receipt();return true}
+   if(w.follow&&w.follow.phase===s.phase)return {kind:'receipt'}
    const p=desk()
-   if(p&&(s.phase==='result'||p.id===0&&p.k!==3||Director.day(s).done||s.health<65)){playScene(p);return true}
-   if(s.phase==='practice'&&Director.day(s).done&&A.canWork(s)&&!w.lock&& !w.appointment&&rendezvous()){
+   if(p&&(s.phase==='result'||p.id===0&&p.k!==3||Director.day(s).done||s.health<65))return {kind:'scene',p}
+   if(s.phase==='practice'&&!w.lock&&A.canWork(s)&&Director.day(s).done){
+     if(!w.appointment&&rendezvous())return {kind:'appointment'}
+     return {kind:'lab'}
+   }
+ }
+ function intercept(){
+   const next=pending()
+   if(!next)return false
+   if(next.kind==='receipt'){receipt();return true}
+   if(next.kind==='scene'){playScene(next.p);return true}
+   if(next.kind==='appointment'){
      modal('Tu palabra',pair(art(2)+voice(...T.cues[20]),title('El viernes prometido','Nico Weber')+'<p>El equipo te espera en el box. En el muro hay un casco azul y un hueco libre a su lado.</p>'+rendezvous()+b('miss','Entrar al box sin parar')),where());return true
    }
-   if(s.phase==='practice'&&!w.lock&&A.canWork(s)&&Director.day(s).done){
+   if(next.kind==='lab'){
      if(s.road.mode===0){A.care(s,track());A.ready(s,track(),true);save();return false}
      lab();return true
    }
@@ -133,10 +132,12 @@ const Vista22=(()=>{
    const match=v=>v.m[0]===0||v.m[0]===1||v.m[0]===2&&!soft()
    const n=s.history.findLastIndex(memory)
    if(n<0)return ''
-   const r=s.history[n],idx=r.reels.findLastIndex(match),v=r.reels[idx]
-   const name=A.zone(id,v.m[2]%3).name
-   const text=v.m[0]===2?'La caída en '+name:(v.name?'Con '+html(v.name)+' en ':'Duelo en ')+name
-   return b('cinema-race-'+(n+1)+'-'+idx,'▶ '+text+' · T'+r.season,'link r22-link')
+   const r=s.history[n]
+   return memoryNote(r,r.reels.findLastIndex(match))
+ }
+ function memoryNote(r,i){
+   const note=Cine22.clip(r,i)
+   return '<p class="r22-past"><strong>T'+r.season+' · '+html(note.title)+' · '+html(note.sub)+'</strong><br>'+html(note.text)+'</p>'
  }
  function circuit(){
    const x=s.road
@@ -283,5 +284,5 @@ const Vista22=(()=>{
    if(cmd==='lock'||cmd==='delegate'){A.ready(s,track(),cmd==='delegate');return persist(play)}
    persist(lab)
  }
- return {begin,options,explain,strip,intercept,life,lab,circuit,pilot,banner,rendezvous,readings,handle,art,shot,title,row,b,voice,pair,action,badges,sec}
+ return {begin,options,explain,pending,intercept,life,lab,circuit,pilot,banner,rendezvous,readings,handle,art,shot,title,row,b,voice,pair,action,badges,sec}
 })()

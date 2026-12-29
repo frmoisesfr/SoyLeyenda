@@ -16,8 +16,7 @@ const Cine22=(()=>{
    const text=k===2?r.fall.cause+'.':!reel.name?'La moto sigue en pista.':k===4?(m[7]>0?'Cruzas detrás de ':'Llegas por delante de ')+reel.name+' por '+gap+'.':
       k===0?'Ganas la posición a '+reel.name+' y sales con '+gap+' de margen.':
       k===1?reel.name+' sale por delante por '+gap+'.':reel.name+' queda a '+gap+(m[7]>0?' por delante.':' por detrás.')
-   const best=r.week.best||r.week.grid?.[r.week.start-1]?.ms||r.week.fpTime
-   return {type:'race',reel,r:{circuit:r.circuit,level:r.level,week:{best}},label:kind[k],title:z.name,sub:r.track+' · V'+(Math.floor(m[1]/3)+1)+' · '+change,
+   return {type:'race',art:k===2?15:r.pos===1?24:12,label:kind[k],title:z.name,sub:r.track+' · V'+(Math.floor(m[1]/3)+1)+' · '+change,
      text:move+text,audio:reel.move===2&&m[9]===1&&k===3&&m[8]?T.cues[36]:moment(m)==null?null:T.cues[moment(m)]}
  }
  // No transformar una hipótesis en un testimonio. Solo entran frases realmente elegidas.
@@ -81,7 +80,7 @@ const Cine22=(()=>{
    }
    cut.sort((a,b)=>a.n-b.n||Number(a.type==='race')-Number(b.type==='race'))
    const intro={n:start,type:'memory',pic:15,title:name,label:complete?'Documental':'Hasta hoy',sub:p.name+' · #'+p.number,
-     text:'De '+rows[0].track+' a '+last.track+'. '+rows.length+' fines de semana, '+finishes+' carreras terminadas.',audio:all?T.cues[13]:complete?T.cues[12]:null}
+     text:(rows.length===1?'Primer fin de semana en '+last.track:rows.length+' fines de semana desde '+rows[0].track)+'. '+(finishes===1?'Una carrera terminada.':finishes+' carreras terminadas.'),audio:all?T.cues[13]:complete?T.cues[12]:null}
    const lastPage={n:end,type:'album',pic:all?8:7,title:all?game.legacy(p).verdict:'P'+last.rank+' en '+game.classes[last.level],
      art:awards?18:wins?24:23,label:complete?'Créditos':'Continuará',sub:wins+' victorias · '+awards+' títulos',text:all&&p.ending?
        game.endings(p).find(e=>e.id===p.ending)?.close||last.track:last.track+' · '+format(last)+'. '+(last.pulse?.style>=0?'Estilo en pista · '+A.styles[last.pulse.style]+'.':''),
@@ -99,68 +98,47 @@ const Cine22=(()=>{
  }
  function after(r){
    if(!s.road)return ''
-   const season=r.round===E.rounds(s)-1,quick=r.reels?.findLastIndex(q=>q.m[0]===2||q.m[0]===0)
-   const play=r.reels?.length?Vista22.b('cinema-race-'+s.history.length+'-'+Math.max(0,quick),'▶ Repetición · '+r.reels.length+' momentos'):''
+   const season=r.round===E.rounds(s)-1
    const end=season?Vista22.b('cinema-film-'+r.season,'▶ Documental de la temporada '+r.season,'primary full'):''
-   return play+end
+   return end
  }
  function library(season=s.history.at(-1)?.season||1){
-   const V=Vista22,rows=s.history.map((r,i)=>[r,i+1]).filter(([r])=>r.season===season),list=rows.slice().reverse()
-   const recent=rows.at(-1)?.[0]
+   const V=Vista22,recent=s.history.findLast(r=>r.season===season)
    const select=Array.from(new Set(s.history.map(r=>r.season))).reverse().map(t=>`<option value="${t}" ${t===season?'selected':''}>Temporada ${t}</option>`).join('')
    const movies=recent?'<label>Archivo<select id="r22-season">'+select+'</select></label>'+V.b('cinema-film-'+season,'▶ '+(recent.round===E.rounds(s)-1?'Documental':'Resumen')+' · T'+season):''
    modal('Sala de cine',V.pair(V.art(15)+V.title('La memoria del asfalto','Tu trayectoria')+
       '<p>Escucha a quienes viajaron contigo y vuelve a las curvas que cambiaron tu historia.</p>'+
       (s.history.length?V.b('cinema-film-0','▶ Mi carrera'+(s.phase==='end'?' completa':' hasta hoy'),'primary full'):'')+
       btn('v-films','Más películas','secondary full')+btn('continue','Continuar historia','secondary full'),
-      movies+'<h3>Repeticiones</h3>'+(list.some(([r])=>r.reels?.length)?list.filter(([r])=>r.reels?.length).map(([r,n])=>V.action('cinema-race-'+n+'-0',r.track+' · '+format(r),Gloria.day(n)+' · '+r.reels.length+' momentos')).join(''):'<p>Al disputar una carrera con la 0.22 podrás repasar los duelos desde aquí. Las temporadas anteriores siguen en tus documentales.</p>')),'Archivo privado · En este dispositivo')
+      movies||'<p>Tu primer documental se abrirá después de la primera ronda.</p>'),'Archivo privado · En este dispositivo')
    if($('r22-season'))$('r22-season').onchange=e=>library(+e.target.value)
  }
- function open(mode='',a=0,b=0){
-   if(mode==='race'){
-      const r=s.history[Number(a)-1]
-      if(r?.reels?.length)return project(r.reels.map((_,i)=>({...clip(r,i),n:+a})),+b,'Repetición',r.season)
-   }
+ function open(mode='',a=0){
    if(mode==='film'){
      const film=sequence(s,+a)
      if(film.length)return project(film,0,+a?'Documental · T'+a:'Mi carrera',+a||s.season)
    }
    return library(+a||undefined)
  }
- function graph(reel){
-   const m=reel.m
-   if(!m[5])return ''
-   const vals=[m[6],m[10],m[7]],h=Math.max(15,...vals.map(Math.abs))
-   const pts=vals.map((v,i)=>[63+138*i,52-27*v/h])
-   return `<figure class="r22-chart"><figcaption>Diferencia con ${html(reel.name)} · Menos es mejor</figcaption><svg viewBox="0 0 402 115" role="img" aria-label="Diferencia en la frenada, el vértice y la salida">
-     <path d="M22 52H380" stroke="currentColor" stroke-dasharray="3 4" opacity=".6" />
-     <polyline fill="none" stroke="var(--orange)" stroke-width="2.8" points="${pts.map(p=>p.join(',')).join(' ')}"/>
-     ${pts.map(([x,y],j)=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--orange)"/><text x="${x}" y="${y-11}">${Vista22.sec(vals[j])}</text><text x="${x}" y="104">${['Frenada','Vértice','Salida'][j]}</text>`).join('')}</svg></figure>`
- }
- function project(slides,i,label,season,autoplay=!Aventura.still(),rate=1){
+ function project(slides,i,label,season,autoplay=!Aventura.still()){
    const V=Vista22,p=slides[i]
    if(!p)return library(season)
    const age=E.age(s,p.n),end=i===slides.length-1
    const title=V.title(p.title,p.label),caption='<p>'+html(p.text)+'</p>'
    const take=p.audio?V.voice(...p.audio,false,Cast.emotion(p.audio[1]),age):''
-   const media=p.type==='race'?'<div class="r22-clip"><canvas width="840" height="420" id="r22-screen" aria-label="Reconstrucción del momento de carrera"></canvas><div class="r22-overlay"><b>'+html(p.label)+'</b><span id="r22-gap"></span></div></div>':
+   const media=p.type==='race'?picture(p.art===24?'cup':p.art===15?'fall':'fight','','r22-quiet',age):
      p.type==='memory'?V.art(p.pic):p.type==='album'?V.shot(p.pic):'<div class="r22-quiet">'+Aventura.art(p.art)+'</div>'
    const controls=`<div class="r22-player">
-     ${p.reel?'<label class="r22-speed">Velocidad de repetición<select id="r22-rate"><option value="0.5">0,5×</option><option value="1">1×</option><option value="2">2×</option></select></label>':''}
      <input type="range" min="0" max="1000" value="0" aria-label="Instante de la escena" id="r22-time">
      <div><button id="r22-prev" ${!i?'disabled':''}>Anterior</button><button id="r22-play">Pausa</button>
      <button id="r22-next">${end?'Terminar':'Siguiente'}</button></div></div>`
-   const extra=p.reel?V.row('Velocidad de referencia',p.reel.metric[0]+' km/h')+V.row('Inclinación',Math.abs(p.reel.metric[3])+'°')+V.row('Asfalto',p.reel.m[8]?'Mojado':'Seco'):''
    const exit=s.phase==='result'?btn('continue','Volver al resultado','primary full'):s.ending?btn('v-epilogue','Leer el epílogo','primary full'):''
    Mundo.stop()
-   modal(html(label)+' · '+(i+1)+' / '+slides.length,V.pair(media+controls+(p.reel?graph(p.reel):''),title+'<strong>'+html(p.sub)+'</strong>'+caption+take+extra+
+   modal(html(label)+' · '+(i+1)+' / '+slides.length,V.pair(media+controls,title+'<strong>'+html(p.sub)+'</strong>'+caption+take+
      (s.phase==='practice'?btn('continue','Volver al viernes','primary full'):'')+V.b('cinema-library-'+season,'Sala de cine')+exit),Gloria.day(p.n)+' · '+age+' años')
-   Atmosphere.score(p.reel?'race':'event')
+   Atmosphere.score('event')
    controller=new AbortController()
    const {signal}=controller,play=$('r22-play'),bar=$('r22-time')
-   const speed=$('r22-rate')
-   if(speed){speed.value=String(rate);speed.onchange=()=>{rate=Number(speed.value)}}
-   const render=p.reel?Camara.replay($('r22-screen'),p.r,p.reel,signal):null
    let paused=!autoplay,elapsed=0,last=0,raf=0,stamp=0
    const length=Math.max(7600,(p.text.length+(p.audio?.[1].length||0))*54)
    function show(){
@@ -168,16 +146,12 @@ const Cine22=(()=>{
      bar.value=String(Math.round(q*1000))
      play.toggleAttribute('data-paused',paused)
      play.textContent=paused?(q>=1?'Repetir':'Reanudar'):'Pausa'
-     if(render){
-       render(q,!paused&&!document.hidden)
-       const m=p.reel.m,ms=game.C.distance(m,q)
-       $('r22-gap').textContent=m[0]===2?(q>.86?'NC':'P'+m[3]):m[5]?(ms>0?'+':'−')+Timing.seconds(Math.abs(ms)):'P'+m[4]
-     }
+
    }
-   function next(j,auto){if(!signal.aborted)project(slides,j,label,season,auto,rate)}
+   function next(j,auto){if(!signal.aborted)project(slides,j,label,season,auto)}
    function tick(t){
      if(signal.aborted||paused||!dialog.open||document.hidden)return
-     if(last)elapsed=Math.min(length,elapsed+Math.min(130,t-last)*(p.reel?rate:1))
+     if(last)elapsed=Math.min(length,elapsed+Math.min(130,t-last))
      last=t
      if(t-stamp>=(Aventura.still()?350:41)||elapsed===length){stamp=t;show()}
      if(elapsed>=length&&!dialog.querySelector('.speaking')){

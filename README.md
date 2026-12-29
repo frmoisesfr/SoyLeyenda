@@ -1,8 +1,10 @@
-# Soy Leyenda · 0.22.2 · La memoria del asfalto
+# Soy Leyenda · 0.22.3 · La memoria del asfalto
 
-[Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.22.2/Soy-Leyenda-0.22.2.zip) · [Especificaciones](ESPECIFICACIONES.md) · [Arte y sonido](ARTE.md)
+Versión publicada 0.22.3 · [Jugar en el navegador](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar el ZIP web](https://github.com/frmoisesfr/SoyLeyenda/releases/download/v0.22.3/Soy-Leyenda-0.22.3.zip) · [Especificaciones](ESPECIFICACIONES.md) · [Arte y sonido](ARTE.md)
 
-![Repetición de un adelantamiento en La Acequia con los tiempos de entrada, vértice y salida](repeticion-0.22.jpg)
+![Inicio de la campaña con el tiempo restante, el piloto y las etapas del fin de semana](inicio-0.22.3.jpg)
+
+En la **0.22.3**, el botón de Inicio indica la acción pendiente. Si estás en otra pestaña, la franja del circuito te permite retomar la historia. El directo sigue disponible con mapa y cámaras. El archivo reúne documentales ilustrados y recuerdos escritos. [Revisión de la experiencia y siguientes mejoras](ANALISIS.md#revisión-de-la-0223).
 
 Nico te ofrece entrenar juntos. Si aceptas, aprendes dónde abre gas, pero él también ve dónde frenas. El domingo puede cerrarte el interior. En el pasillo de prensa, Alma te pregunta qué te contó Nico cuando estabais a solas. La respuesta va a acompañarte mucho más allá del circuito.
 
@@ -13,7 +15,7 @@ En la **0.22.2**, gira la maqueta del circuito para conocer sus sectores. En **M
 ## Jugar sin conexión
 
 - **Ordenador** · Extrae completa la carpeta `Soy-Leyenda-Web-0.22` del ZIP y abre `index.html` en el navegador habitual. Las voces se incluyen en el paquete. No hace falta instalar nada.
-- **Móvil o navegador de escritorio** · Abre la web y pulsa **Ajustes → Preparar juego sin conexión**. Mantén abierta la pestaña hasta leer «Disponible sin conexión». Puedes añadir el juego a la pantalla de inicio. Repite la preparación tras actualizar. Si se interrumpe, vuelve a pulsar para continuar.
+- **Móvil o navegador de escritorio** · Abre la web y pulsa **Ajustes → Partidas y reinicio → Preparar juego sin conexión**. Mantén abierta la pestaña hasta leer «Disponible sin conexión». Puedes añadir el juego a la pantalla de inicio. Repite la preparación tras actualizar. Si se interrumpe, vuelve a pulsar para continuar.
 - **Si vienes de la 0.21** · La ronda en curso conserva las reglas anteriores. Las novedades entran en la siguiente. La carpeta del ZIP y la web de GitHub tienen almacenes distintos. Si vas a cambiar de carpeta, navegador, perfil o dispositivo, exporta primero tu JSON e impórtalo en una ranura vacía. Conserva la versión anterior hasta comprobar tu partida.
 
 ## El primer fin de semana
@@ -22,7 +24,8 @@ En la **0.22.2**, gira la maqueta del circuito para conocer sus sectores. En **M
 2. Llega al circuito y recoge tu acreditación. Si firmas con una marca, pulsa **Continuar historia**. En **Mi día**, reparte el tiempo hasta las 10:00 o deja que el equipo te prepare para los libres. Antes de la primera tanda, **Mi preparación** te permite entrenar, descansar o preparar mentalmente una curva.
 3. En **Mi box**, completa tres vueltas de referencia. Explica qué has sentido, prueba otro reglaje y compara los parciales. Pulsa la tanda que quieres montar o deja que el equipo elija la más rápida.
 4. Clasifica y elige tu ritmo en la salida, a media carrera y en la última vuelta. Una oportunidad, una avería o la falta de agarre pueden exigirte otra decisión. Mira el hueco, la pizarra y el desgaste. Con el cronómetro opcional desactivado puedes pensarlo con calma.
-5. En **Mi entorno**, revisa las conversaciones, quién se enteró y a quién debes una visita. En **Sala de cine**, busca una carrera, una temporada o tu trayectoria entera. Puedes pausar y volver a una curva sin cambiar el resultado.
+5. Tras la meta, comprueba los puestos de salida y llegada. Puedes responder a la prensa antes de avanzar. Abre los informes si quieres revisar los puntos, el balance o la telemetría.
+6. En **Mi piloto → Mi entorno**, revisa las conversaciones y a quién debes una visita. En **Legado → Sala de cine** encontrarás el documental de temporada y el de tu trayectoria.
 
 [Libres en móvil](libres-0.22.jpg) · [Una conversación](historia-0.22.jpg) · [Decisión en pista](decision-0.22.jpg) · [Cámara de pista](pista-0.22.jpg)
 
@@ -34,8 +37,8 @@ Desde la raíz, `node --test` ejecuta las pruebas y `node tools/auditar22.cjs 8`
 
 La carrera se guarda automáticamente en este dispositivo. Para continuar en el ordenador usa la misma carpeta, navegador y perfil. Evita las ventanas privadas. Si el almacenamiento está bloqueado, exporta antes de cerrar.
 
-1. Abre **Ajustes → Mi partida → Exportar partida** y guarda el JSON en una carpeta privada.
-2. Copia el archivo al otro dispositivo, por ejemplo por cable. Abre el juego y elige **Importar partida** en la bienvenida o en **Ajustes → Mi partida**.
+1. Abre **Ajustes → Partidas y reinicio → Mi partida → Exportar partida** y guarda el JSON en una carpeta privada.
+2. Copia el archivo al otro dispositivo, por ejemplo por cable. Abre el juego y elige **Importar partida** en la bienvenida o en **Ajustes → Partidas y reinicio → Mi partida**.
 3. Revisa el piloto, la temporada y la ronda. Si ya juegas una campaña, puedes exportarla antes de confirmar la sustitución.
 
 Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada instalación mantiene diez ranuras independientes. Los datos locales de las versiones 0.17, 0.18, 0.19, 0.20 y 0.21 se recuperan si siguen accesibles en la misma ubicación. El juego admite importar su JSON. Una partida que solo exista en el antiguo servicio queda fuera del dispositivo.
@@ -50,23 +53,23 @@ Conserva una copia antes de actualizar, borrar datos o mover la carpeta. Cada in
 
 ![Pantalla principal de Soy Leyenda](inicio-0.20.jpg)
 
-**Si vienes de la 0.19**, abre el juego desde el mismo navegador y ubicación. Tu historia sigue en la primera ranura, con el calendario original y la decisión pendiente. Si cambias de aplicación, carpeta o navegador, exporta antes tu archivo JSON. Puedes empezar otra historia desde **Ajustes → Mi partida → Cambiar de partida**.
+**Si vienes de la 0.19**, abre el juego desde el mismo navegador y ubicación. Tu historia sigue en la primera ranura, con el calendario original y la decisión pendiente. Si cambias de aplicación, carpeta o navegador, exporta antes tu archivo JSON. Puedes empezar otra historia desde **Ajustes → Partidas y reinicio → Mi partida → Cambiar de partida**.
 
 - **Historia rápida** conserva 13 temporadas y 52 carreras. **Carrera profesional** ofrece 20 temporadas de 8 a 12 citas y **Simulación completa** permite 25 temporadas de 12 a 22 rondas. La duración se elige al crear la partida.
 - En **Mi vida** consulta el parte médico, la presión, el miedo y tus proyectos familiares. Abre **Mundial** para seguir a las demás generaciones y **Box** para probar componentes o reservar una plaza.
 - Elige neumáticos y sigue los parciales en el mapa o pulsa **Casco**. En MotoGP también decides cómo afrontar el Sprint. En Ajustes puedes acelerar los momentos menos disputados o resolver cada tramo al instante.
 - El **Museo** recupera los recuerdos y abre escenas según tu trayectoria. Al confirmar tu epílogo, el salón local permite empezar otra historia en ese universo o una dinastía.
-- En la web, **Ajustes → Preparar juego sin conexión** descarga los recursos de la edición actual. Espera al aviso de disponibilidad antes de desconectarte.
+- En la web, **Ajustes → Partidas y reinicio → Preparar juego sin conexión** descarga los recursos de la edición actual. Espera al aviso de disponibilidad antes de desconectarte.
 
 [Mi vida](vida-0.20.jpg) · [Vista del casco](casco-0.20.jpg) · [Aplicaciones](movil-0.20.jpg) · [Especificaciones completas](ESPECIFICACIONES.md)
 
 ## Vidas cruzadas · 0.19
 
 - Elige uno de ocho orígenes en la bienvenida o prueba **Sorpréndeme**. Una historia anterior conserva su piloto y la ronda en curso.
-- En **Ajustes → Aspecto del juego** elige Oscuro, Claro, Moderno, Vintage o Neón. También encontrarás el selector al pie de la bienvenida.
+- En **Ajustes → Tema de la interfaz** elige Oscuro, Claro, Moderno, Vintage o Neón. También encontrarás el selector al pie de la bienvenida.
 - **Mi piloto** muestra tus ocho rasgos y tu apodo. Una respuesta puede reaparecer años después. El silencio también cuenta.
 - Consulta **Generación** para seguir a 24 rivales. **Mi círculo** permite llamar, escuchar notas, ver fotos y responder a invitaciones antes de salir a pista.
-- Abre **Mi historia** para ver el documental de tu carrera. **Legado** conserva las conversaciones y los cortos que hayas descubierto.
+- Abre **Legado → Sala de cine** para ver el documental de tu carrera. **Legado** conserva las conversaciones y los cortos que hayas descubierto.
 
 [Origen en móvil](origen-0.19.jpg) · [Tema moderno](moderno-0.19.jpg) · [Tema neón](neon-0.19.jpg)
 
@@ -142,7 +145,7 @@ La campaña tiene 52 capítulos con diálogos, seis conversaciones que vuelven a
 
 ## El primer dorsal
 
-El vídeo se adapta a la orientación del móvil. Puedes girar el teléfono durante la introducción sin volver al principio. Para verla de nuevo, abre **Ajustes → Ver introducción**.
+El vídeo se adapta a la orientación del móvil. Puedes girar el teléfono durante la introducción sin volver al principio. Para verla de nuevo, abre **Ajustes → Ayuda e introducción → Ver introducción**.
 
 [Vídeo vertical](assets/intro-vertical.mp4) · [Vídeo panorámico](assets/intro.mp4) · [Bienvenida](bienvenida-0.7.jpg) · [Vista móvil](bienvenida-movil-0.7.jpg)
 
@@ -150,11 +153,11 @@ La primera vez verás una película de 14 segundos. El sonido está activado de 
 
 Escribe tu nombre o apodo, elige dorsal, país y estilo de pilotaje. Pulsa **Empezar mi historia** para entrar en el taller de tu padre. Lo que decidas esa tarde se reflejará en tus primeros entrenamientos. El juego abre cada capítulo al terminar el anterior. Cierra la escena para explorar el paddock y pulsa **Continuar carrera** para retomarla.
 
-Para empezar desde cero, pulsa **Reiniciar juego** en el pie de página o en **Ajustes**. Lee el [aviso de pérdida del progreso](reinicio-0.14.jpg). Puedes cancelar o pulsar **Borrar progreso y reiniciar**. La confirmación borra la carrera de este dispositivo y su respaldo automático. Las copias que guardaste en archivos y los ajustes se conservan.
+Para empezar desde cero, abre **Ajustes → Partidas y reinicio → Reiniciar juego**. Lee el [aviso de pérdida del progreso](reinicio-0.14.jpg). Puedes cancelar o pulsar **Borrar progreso y reiniciar**. La confirmación borra la carrera de este dispositivo y su respaldo automático. Las copias que guardaste en archivos y los ajustes se conservan.
 
 ## Domingo de carreras
 
-Pulsa **Continuar carrera** y completa la previa, los libres y la clasificación. El directo empieza al elegir la maniobra de salida.
+Pulsa el botón principal de **Inicio** y completa la previa, los libres y la clasificación. El directo empieza al elegir la maniobra de salida.
 
 ![Mapa y tabla de tiempos de una carrera en Valencia](directo-0.4.jpg)
 

@@ -29,7 +29,7 @@ Row 3. Sunrise over an empty winding circuit in rolling Spanish hills. Orange an
 
 ### Rodaje y sonido
 
-[La cámara](camara.js) dibuja la geometría del circuito, piloto y motos en tiempo real. La reconstrucción utiliza diferencias guardadas en tres puntos de la curva. Las fotografías del álbum se intercalan con esos fragmentos. Los tiempos se simulan y las imágenes son representaciones del relato.
+[La cámara](camara.js) dibuja la geometría del circuito, piloto y motos en tiempo real. Los documentales de la 0.22.3 utilizan imágenes del álbum, la edad del piloto en esa ronda y los datos guardados de la acción. Los tiempos se simulan y las imágenes son representaciones del relato.
 
 [La mezcla](atmosphere.js) combina la música local con motor por categoría, cambios de marcha, otra moto en estéreo, viento, lluvia, respiración, pulso y grada. Se baja el fondo al hablar. El catálogo incluye 8.592 MP3, de los que 2.828 son nuevos. Son interpretaciones sintéticas de personajes ficticios preparadas antes de la distribución. [El catálogo](tools/voice-lines.cjs) y [las voces](voices.js) comparten las claves de cada toma.
 

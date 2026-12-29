@@ -58,14 +58,17 @@ const Jornada = (() => {
     const diff = before ? changes(before) : Object.entries(effect).filter(([k])=>driverKeys.includes(k)).map(([k,x])=>[k,s[k]-x,s[k]])
     return portrait(diff)+receipt(diff)
   }
+  // Inicio y el diálogo consultan las mismas condiciones, incluso al cargar una partida.
+  function pending() {
+    if (!Asfalto.active(s)) return
+    if (s.phase==='race' && s.week?.reviewPending===true && s.week.grid?.length===12 && !s.live) return 'grid'
+    if (friday() && (!s.beat || s.beat==='office') && s.health>=65 && !Era.grounded(s) &&
+        !Era.reserve(s) && !s.world?.now && !s.road.week.runs.length && !day().arrived && (s.sponsor===null || s.round)) return 'arrival'
+  }
   function intercept() {
-    if (!Asfalto.active(s)) return false
-    if (s.phase==='race' && s.week?.reviewPending===true && s.week.grid?.length===12 && !s.live) {
-      grid()
-      return true
-    }
-    if (!friday() || (s.beat && s.beat!=='office') || s.health<65 || Era.grounded(s) ||
-        Era.reserve(s) || s.world?.now || s.road.week.runs.length || day().arrived || (s.sponsor!==null && !s.round)) return false
+    const next=pending()
+    if (!next) return false
+    if (next==='grid') {grid();return true}
     const [name,location,,weather] = G.track(s)
     const debut = !s.history.length
     const role = ['la categoría infantil','la categoría de formación','el campeonato júnior','el Mundial de Moto3','el Mundial de Moto2','MotoGP'][s.level]
@@ -136,8 +139,8 @@ const Jornada = (() => {
     const extra = rare>=0 ? '<p>'+Director.rare[rare]+'</p>'+btn('v-rare-'+rare,'Echar una mano · −3 energía','secondary full'):''
     const history = d.results?.slice(0,-1).reverse().map(result).join('')||''
     const next = friday()?'Entrar al box':'Continuar historia'
-    const close = d.left && available.length ? forward('v-auto',friday()?'Delegar el resto y entrar al box':'Delegar y continuar')+
-      btn('v-finish',friday()?'Ir al box sin más actividades':'Terminar el día','link jd-link') : forward('v-finish',next)
+    const close = d.left && available.length ? forward('v-auto','Completar la agenda por mí')+
+      btn('v-finish',friday()?'Ir al box sin usar el tiempo restante':'Terminar sin más actividades','link jd-link') : forward('v-finish',next)
     modal('Mi día',`<section class="jd-layout"><div>${portrait(last?.diff)}${gauge()}
         ${last?result(last):'<p class="jd-thought">«'+html(Aventura.thought())+'»</p>'}
         ${more('Decisiones anteriores',history)}</div>
@@ -190,5 +193,5 @@ const Jornada = (() => {
     modal('Tu preparación',portrait(diff)+'<p>'+list.join(' · ')+'</p>'+receipt(diff)+
       forward('continue',friday()?'Entrar al box':'Continuar historia'),G.track(s)[0])
   }
-  return {changes,routine,career,track,intercept,handle,agenda,values,record,task,reflection,receipt,summary,clock,duration,more,steps}
+  return {changes,mood,routine,career,track,pending,intercept,handle,agenda,values,record,task,reflection,receipt,summary,clock,duration,more,steps}
 })()

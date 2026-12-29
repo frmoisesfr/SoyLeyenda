@@ -25,8 +25,9 @@ const Aventura=(function(){
   if(s.phase==='contract'||s.beat==='office')return 16
   if(s.phase==='result'||s.phase==='talk')return r?.crash||r?.skip?15:s.round===E.rounds(s)-1?18:r?.pos===1?24:9
   if(s.health<65)return 15
+  if(s.phase==='qualifying'||Jornada.pending()==='grid')return 11
   if(G.segments.includes(s.phase))return G.track(s)[3]==='Lluvia'&&s.phase!=='race'?13:12
-  if(s.phase==='qualifying')return 11
+
   if(s.phase==='practice')return d.done?10:d.used.length?8:9
   if(!s.history.length)return 0
   if(s.phase==='life')return s.tour.own.includes(3)||s.tour.own.includes(5)?4:2
@@ -35,6 +36,24 @@ const Aventura=(function(){
  }
  function thought(){
   const t=s.tour,m=t.mind,r=s.history.at(-1),past=s.history.filter(x=>x.track===G.track(s)[0]),a=G.age(s)
+  if(s.phase==='practice'&&!s.beat&&s.health>=65&&!E.grounded(s)&&!E.reserve(s)){
+    const last=D.day(s).results?.at(-1)
+    const memory=[
+      'Ya distingo la risa de cada mecánico sin levantar la vista de la tostada.',
+      'Cierro los ojos y vuelvo a recorrer '+Asfalto.zone(G.trackId(s),0).name+'. Esta vez sé dónde soltar el freno.',
+      'En la pantalla eran dos líneas. Desde la moto, ese metro de diferencia parece un mundo.',
+      'Me pregunto qué frase de la entrevista elegirán para el titular.',
+      'Si consigo relajar los hombros, las manos dejan de pelearse con el manillar.',
+      'Alguien ha pintado el '+s.number+' en una sábana. Tengo que buscarla en la vuelta de honor.',
+      'Al otro lado del teléfono sonaba la cafetera de casa. Por un segundo, estaba allí.',
+      'He prometido llamar después. Esta vez voy a acordarme, pase lo que pase.',
+      'Repito las señales del muro por si los nervios me hacen olvidar alguna.',
+      'He cerrado los ojos un rato. Ya puedo escuchar el motor sin que me acelere el pulso.',
+      'Qué raro. He venido a correr y lo primero que recordaré es a quién pude ayudar.',
+      'Me pongo los guantes despacio. Sigo pensando en lo que acabamos de decirnos.'
+    ]
+    if(last&&memory[last.id])return memory[last.id]
+  }
   if(s.phase==='end')return 'Apago el motor y sigo sintiendo el manillar en las manos. ¿Y mañana?'
   if(s.phase==='result')return r.crash?'El médico pregunta por el dolor. Yo solo pienso en cómo llamar a casa.':r.pos===1?'Busqué a los míos antes de mirar el marcador. Esta vuelta de honor es suya.':r.skip?'Me sé de memoria cada baldosa de este pasillo.':'Repaso la última frenada. Ya sé qué le voy a preguntar a Berto.'
   if(s.health<65||past.some(x=>x.crash)&&m[1]>20)return 'He vuelto a oír el golpe en sueños. Antes de salir necesito recorrer esa curva a pie.'
@@ -42,34 +61,60 @@ const Aventura=(function(){
   if(m[6]>65||s.energy<42)return 'Las tres de la mañana y sigo dibujando curvas en el techo de la habitación.'
   if(past.some(x=>x.pos===1))return 'En este circuito ya sé a qué sabe ganar. Recuerdo hasta el olor de los guantes.'
   if(s.visor.mem.at(-1)?.i===3)return 'Ojalá no hubiera mentido. Ahora cada vez que suena el teléfono me da un vuelco el corazón.'
-  if(!s.history.length)return 'Papá me deja la llave del diez. Me queda grande el mono, pero hoy la moto es mía.'
+  if(!s.history.length&&!['qualifying','race','chase','finale'].includes(s.phase))return 'Papá me deja la llave del diez. Me queda grande el mono, pero hoy la moto es mía.'
+  if(Jornada.pending()==='grid')return s.week.pit?'Mañana veré pasar al grupo desde boxes. Tengo que mantener la cabeza fría.':'Mañana salgo en P'+s.week.start+'. Ya estoy imaginando la primera curva.'
+  if(s.phase==='qualifying')return 'Esta vuelta decide desde dónde saldré mañana. Voy a buscar un hueco en la pista.'
   if(G.segments.includes(s.phase))return s.world.traits[1]>55?'Veo un hueco. Si freno un metro más tarde, quizá entre.':'Respiro dentro del casco. Una curva cada vez.'
   return ['La maleta sigue abierta. No sé si estoy llegando o si ya me voy.','Berto reconoce mi moto de oído. Algún día quiero poder hacer lo mismo.','En el cristal del avión dibujo la trazada con la punta del dedo.','Cuando entrenaba en bici, esta cuesta me parecía una montaña.','Quiero acordarme de esta mañana aunque no gane nada.','He guardado el mensaje de casa para escucharlo justo antes de salir.'][[5,6].includes(loc())?2:(E.now(s)+a)%2?1:E.draw(s,410,2)?4:5]
  }
  const times=['07:30','08:15','09:30','11:00','13:30','15:00','17:00','19:30','21:00','23:00']
  const hour=()=>D.day(s).done?'23:00':times[Math.round((6-D.day(s).left)*1.5)]
- const clock=()=>({practice:s.beat==='reply'?'Víspera':'Viernes · '+Jornada.clock(),qualifying:'Sábado · 14:15',race:'Domingo · 13:55',chase:'Domingo · 14:10',finale:'Domingo · 14:30',result:'Domingo · 15:10',end:'Domingo · 18:43',contract:'Invierno · 12:00'})[s.phase]||'Víspera · '+hour()
+ const clock=()=>Jornada.pending()==='grid'?'Sábado · Clasificación':({practice:s.beat==='reply'?'Víspera':'Viernes · '+Jornada.clock(),qualifying:'Sábado · 14:15',race:'Domingo · 13:55',chase:'Domingo · 14:10',finale:'Domingo · 14:30',result:'Domingo · 15:10',end:'Domingo · 18:43',contract:'Invierno · 12:00'})[s.phase]||'Víspera · '+hour()
+ function freeTime(){
+   return D.free(s)&&!D.day(s).done&&s.health>=65&&E.now(s)>=s.visor.from
+ }
+ function next(){
+   const step=Jornada.pending()
+   if(step==='grid')return 'Ver mi posición de salida'
+   if(step==='arrival')return 'Llegar al circuito'
+   if(s.beat==='office')return s.sponsor===null?'Ver patrocinios':'Continuar historia'
+   if(s.beat)return s.beat==='letter'?'Leer la carta':'Seguir conversación'
+   if(s.live)return 'Reanudar directo'
+   if(Lives.pending(s))return 'Seguir conversación'
+   if(Bonds.pending(s))return 'Atender llamada'
+   const job=Vista22.pending()
+   if(job?.kind==='scene')return 'Seguir la historia'
+   if(job?.kind==='receipt')return 'Ver qué ha cambiado'
+   if(job?.kind==='appointment')return 'Volver al muro con Nico'
+   if(job?.kind==='lab'&&s.road.mode!==0)return 'Preparar la moto'
+   if(s.phase==='practice'){
+     if(s.health<65||E.grounded(s))return 'Revisar mi recuperación'
+     if(E.reserve(s))return 'Ver mi jornada de pruebas'
+     if(freeTime()&&!pref.auto&&s.road?.mode!==0){
+       const d=D.day(s)
+       return (d.used.length?'Retomar mi día':'Organizar mi día')+(d.left?' · '+Jornada.duration(d.left):'')
+     }
+     return 'Ir a los libres'
+   }
+   if(s.phase==='end')return s.ending?'Releer epílogo':'Elegir mi futuro'
+   return ({talk:'Responder',life:'Vida personal',event:'Tomar una decisión',qualifying:'Clasificar',race:'Preparar la salida',chase:'Elegir ritmo',finale:'Última vuelta',result:'Ver mi resultado',contract:'Negociar contrato'})[s.phase]||'Continuar historia'
+ }
+ function progress(){
+   const phase=Jornada.pending()==='grid'?'qualifying':s.phase
+   const idx=({practice:D.day(s).done?1:0,qualifying:2,race:3,chase:3,finale:3,result:3})[phase]
+   return idx==null||s.beat==='reply'||s.health<65||E.reserve(s)||E.grounded(s)?'':Jornada.steps(idx)
+ }
  function home(){
-  const i=loc(),d=D.day(s),wet=G.track(s)[3]==='Lluvia'
-  const pin=(a,x,y,ic,l)=>`<button data-do="${a}" class="pin21" style="--left:${x}%;--top:${y}%">${icon(ic,19)}<span>${l}</span></button>`
-  const pins=[[ 'g-garage',68,58,'motorbike','Moto'],['v-berto',22,28,'activity','Berto'],['phone-messages',88,44,'phone','Móvil'],['v-track',71,22,'flag','Estrategia'],['continue',38,42,'chevrons-right','Casco'],['paddock',89,15,'briefcase-business','Paddock']]
-  if(![0,10,11,12,13,22].includes(i)){
-   pins[0]=['v-day',68,58,'calendar-days','Agenda']
-   pins[1]=['v-people',22,28,'users','Vínculos']
-   pins[4]=['continue',38,42,'chevrons-right','Seguir']
-  }
-  if(s.visor.lineage.length&&G.trackId(s)===0)pins[3][4]='Curva '+html(s.visor.lineage.at(-1).name)
-  const action=s.live?'Reanudar directo':s.beat?'Seguir conversación':s.phase==='race'&&s.week?.reviewPending?'Ver mi clasificación':s.phase==='end'?(s.ending?'Releer epílogo':'Elegir mi futuro'):({practice:'Preparar los libres',qualifying:'Clasificar',race:'Ver la salida',chase:'Atacar en carrera',finale:'Última vuelta',result:'Mi resultado',contract:'Negociar contrato'})[s.phase]||'Continuar historia'
-  return `<section class="scene21 ${wet?'wet21':''} ${s.phase!=='practice'&&hour()>='19:30'?'late21':''}">${art(i,'back21')}${!still()?Atmosphere.sparks([0,8,22,40][pref.quality]):''}
+  const i=loc(),wet=G.track(s)[3]==='Lluvia'
+  return `<section class="scene21 ${wet?'wet21':''} ${s.phase!=='practice'&&hour()>='19:30'?'late21':''}">${i===24?picture('cup','','podium22'):art(i,'back21')}${!still()?Atmosphere.sparks([0,8,22,40][pref.quality]):''}
     <div class="top21"><span>${clock()}</span><span>${icon(weather(),16)} ${G.track(s)[4]}° · ${html(G.track(s)[1])}</span></div>
     <span class="life21 spot${i}" aria-hidden="true"></span>
-    <div class="pins21">${pins.map(p=>pin(...p)).join('')}</div>
     <div class="caption21"><div class="eyebrow">T${s.season}　/　R${s.round+1}　 ·　 ${category()}　 ·　 ${G.age(s)} años</div>
-    <h1>${where[i]}</h1><p>«${thought()}»</p><div class="buttons">${btn('continue',action+icon('chevrons-right',20),'primary')}${b('day',D.free(s)&&!d.done?'Mi día · '+Jornada.duration(d.left):'Mi agenda','secondary')}</div></div>
-    <div class="pilot21">${face('Yo',G.age(s),'calma')}<div><strong>#${s.number} ${html(s.name)}</strong><small>Salud ${s.health} · Energía ${s.energy}</small></div></div></section>`
+    <h1>${where[i]}</h1><p>«${thought()}»</p>${progress()}
+    <div class="buttons">${btn('continue',next()+icon('chevrons-right',20),'primary')}</div></div>
+    <div class="pilot21">${face('Yo',G.age(s),Jornada.mood(s.phase==='practice'?D.day(s).results?.at(-1)?.diff:[]))}<div><strong>#${s.number} ${html(s.name)}</strong><small>Salud ${s.health} · Energía ${s.energy}</small></div></div></section>`
  }
  const apps=()=>[['press','bell','Portadas'],['feed','users','Comunidad'],['radio','audio','Radio Motor'],['book','history','Mi libro']].map(([a,i,l])=>b(a,icon(i,18)+l,'gl-link')).join('')
- const menu=()=>`<div class="gl-strip vstrip">${b('day',icon('calendar-days',17)+'Mi día','gl-link')}${b('track',icon('flag',17)+'Circuito','gl-link')}${b('people',icon('users',17)+'Vínculos','gl-link')}${b('book',icon('history',17)+'Mi libro','gl-link')}${b('press',icon('bell',17)+'Medios','gl-link')}</div>`
  const options=()=>`<h3>La memoria del asfalto</h3><div class="gl-tabs">${[['gestion','Vista',pref.gestion?'Gestión':'Aventura'],['auto','Rutina',pref.auto?'Automática':'Manual'],['soft','Drama',pref.soft?'Suave':'Completo'],['timer','Decisiones',pref.timer?'15 segundos':'Sin reloj'],['quality','Calidad',['Ahorro','Media','Alta','Ultra'][pref.quality]],['ambient','Ambiente',pref.ambient?'Apagado':'Activado']].map(([k,t,l])=>b('pref-'+k,t+' · '+l,'gl-link')).join('')}</div>`
  const row=(x,y)=>`<div class="gl-row"><span>${x}</span><b>${y}</b></div>`
  function available(){return D.available(s,pref.soft)}
@@ -93,7 +138,7 @@ const Aventura=(function(){
   play()
  }
  function intercept(){
-  if(!D.free(s)||D.day(s).done||s.health<65||E.now(s)<s.visor.from)return false
+  if(!freeTime())return false
   if(pref.auto||s.road?.mode===0)finish(true);else day()
   return true
  }
@@ -134,7 +179,7 @@ const Aventura=(function(){
  }
  function track(){
   const [name,city,skill,climate]=G.track(s),p=Pistas.info(G.trackId(s)),past=s.history.filter(r=>r.track===name)
-  modal(name,Jornada.track()+`<h3>${city} · ${climate}</h3>`+(s.visor.lineage.length&&G.trackId(s)===0?row('Homenaje','Curva '+html(s.visor.lineage.at(-1).name)):'')+row('Longitud y curvas',p.m+' m · '+p.turns)+row('Desnivel y firme',p.hill+' m · '+p.surface)+row('Adelantar',['Difícil','Medio','Fácil'][p.pass])+row('Desgaste',Math.round(p.wear*100)+' %')+row('Clave',G.labels[skill])+`<p>${city.endsWith(s.country)?'Se oye a tu afición desde el garaje.':'La grada local espera a sus favoritos.'}</p>`+past.map(r=>row('Temporada '+r.season,position(r))).join('')+btn('g-data','Ver telemetría','primary full')+btn('g-garage','Reglajes','secondary full'),'Cuaderno de pista')
+  modal(name,Jornada.track()+`<h3>${city} · ${climate}</h3>`+(s.visor.lineage.length&&G.trackId(s)===0?row('Homenaje','Curva '+html(s.visor.lineage.at(-1).name)):'')+row('Longitud y curvas',p.m+' m · '+p.turns)+row('Desnivel y firme',p.hill+' m · '+p.surface)+row('Adelantar',['Difícil','Medio','Fácil'][p.pass])+row('Desgaste',Math.round(p.wear*100)+' %')+row('Clave',G.labels[skill])+`<p>${city.endsWith(s.country)?'Se oye a tu afición desde el garaje.':'La grada local espera a sus favoritos.'}</p>`+past.map(r=>row('Temporada '+r.season,position(r))).join('')+btn('g-data','Ver telemetría','primary full')+btn('r-lab','Reglajes y tandas','secondary full'),'Cuaderno de pista')
   Maqueta.mount(dialog.querySelector('.jd-map'),G.trackId(s))
  }
  function copies(){
@@ -174,5 +219,5 @@ const Aventura=(function(){
   if(cmd==='epilogue')return Narrator.finale()
   return Mundo.handle(cmd,i,+value)
  }
- return {loc,thought,pref,apply,home,apps,menu,face,options,handle,intercept,finale,art,where,b,row,still,speech}
+ return {loc,thought,pref,apply,home,apps,next,progress,freeTime,face,options,handle,intercept,finale,art,where,b,row,still,speech}
 })()

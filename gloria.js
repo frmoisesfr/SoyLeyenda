@@ -57,16 +57,16 @@ const Gloria=(()=>{
    }).join('')
    modal('Diez carreras',body+'<p>Al cambiar de ranura se guarda la carrera actual y se vuelve a abrir el juego. Cada ranura tiene su propia copia de seguridad.</p><h3>Salón de la fama</h3>'+gallery().map(x=>row(html(x.name),x.wins+' victorias · '+x.gp+' MotoGP')).join('')+'<p>Al confirmar un final podrás iniciar una dinastía o volver a ese universo en otra ranura de este dispositivo.</p>','Historias locales')
  }
- function strip(){
-   return `<div class="gl-strip">${link('life','heart','Mi vida')}${link('world','flag','Mundial')}${link('garage','wrench','Box')}${link('museum','trophy','Museo')}${link('apps','phone','Aplicaciones')}</div>`
- }
  function apps(){
-   modal('Aplicaciones',`<div class="gl-apps">${Aventura.apps()}${btn("r-life",icon("message-circle",23)+"Mi entorno","gl-link")}${btn("r-cinema",icon("history",23)+"Sala de cine","gl-link")}${[['messages','message-circle','Mensajes'],['circle','phone','Llamadas'],['social','users','Redes'],['news','bell','Noticias'],['market','handshake','Contratos']].map(([a,i,l])=>btn('phone-'+a,icon(i,23)+l,'gl-link')).join('')}${[['museum','trophy','Galería'],['bank','briefcase-business','Banco'],['agenda','calendar-days','Agenda'],['garage','wrench','Representante'],['health','heart','Salud'],['data','activity','Telemetría'],['slots','history','Partidas']].map(([a,i,l])=>link(a,i,l)).join('')}</div>`+s.tour.news.slice(0,4).map(n=>row(html(n.text),day(n.n))).join(''),'Mi móvil · #'+s.number)
+   modal('Aplicaciones',`<div class="gl-apps">${Aventura.apps()}${link('bank','wallet','Patrimonio')}${link('health','heart','Centro médico')}${link('data','activity','Telemetría')}${link('agenda','calendar-days','Agenda personal')}</div>`+s.tour.news.slice(0,4).map(n=>row(html(n.text),day(n.n))).join(''),'Mi móvil · #'+s.number)
  }
  function options(){
    return `<h3>Retransmisión</h3>${group('mode',['Completa','Momentos clave','Rápida'],mode())}
     <div class="gl-tabs">${Object.entries({helmet:'Dentro del casco',cine:'Cinematográfico',quiet:'Ocultar efectos',read:'Lectura',vibrate:'Vibración'}).map(([k,v])=>`<button aria-pressed="${!!prefs[k]}" data-do="g-pref-${k}">${v}</button>`).join('')}</div>
-    ${installable&&'serviceWorker' in navigator?button('install','Preparar juego sin conexión')+'<p id="offline20" role="status"></p>':''}`
+    `
+ }
+ function offline(){
+   return installable&&'serviceWorker' in navigator?button('install','Preparar juego sin conexión')+'<p id="offline20" role="status"></p>':''
  }
  function story(){
    const a=e.scene(s)
@@ -179,7 +179,7 @@ const Gloria=(()=>{
     row(G.classes[r.level],G.teams[r.team][0])+row('Dorsal '+s.number,r.points+' puntos')+
     '<p>'+html(r.decision)+' · '+html(r.strategy)+'</p>'+
     (r.week?.log||[]).map(l=>row('Vuelta '+l.lap+' · '+html(l.name),l.pos?'P'+l.pos:'Caída')).join('')+
-    (r.duels||[]).map(([v,k,p,id])=>`<div class="gl-replay"><i></i><b></b>V${v} · Sector ${k} · Adelantamiento por P${p}</div>`).join('')+
+    (r.duels||[]).map(([v,k,p,id])=>`<div class="record">V${v} · Sector ${k} · Adelantamiento por P${p}</div>`).join('')+
     (r.week?.log?.at(-1)?.frames?Live.report(r):''),'La historia de este casco')
  }
  function tools(){
@@ -199,13 +199,24 @@ const Gloria=(()=>{
    ${s.phase==='race'||swap?group('tyre',Sectores.tyres,w.tyre):''}
    ${group('pace',['Directo','Momentos clave','Rápida'],mode())}</div>`
  }
+ const answers=[
+   ['El equipo ha encontrado algo en la moto.',3,30],
+   ['Hoy he llevado la moto a mi manera.',0,70],
+   ['Necesitamos resolver los problemas del box.',-4,120]
+ ]
+ function press(r){
+   if(!e.active(s)||r.injury!=null||r.skip)return ''
+   if(r.press!=null)return '<p>En prensa · «'+html(r.press)+'»</p>'
+   return Jornada.more('Responder a la prensa · Opcional','<p>¿Qué te ha marcado hoy?</p>'+
+     answers.map(([text,team,fans],i)=>btn('g-press-'+i,'<span>«'+text+'»<small class="effects">'+
+       effects({rapport:e.clamp(s.rapport+team)-s.rapport,fans})+'</small></span>','choice')).join(''))
+ }
  function after(r){
    if(!e.active(s))return ''
    const short=r.injury!=null?3:r.pos&&s.history.at(-2)?.skip?4:r.rank===1&&s.round===e.rounds(s)-1&&s.level===5?8:r.pos===1&&s.level>=3?2:s.history.length===2?1:null
    return (short!=null&&unlock()[short]?button('film-'+short,'▶ '+films[short][0]):'')+(r.injury!=null?button('health',e.injuries[r.injury]+' · Parte médico'):r.skip?(r.reserve?'Día de desarrollo en pista privada.':''):row('Sábado',r.week?.sprint?'Sprint +'+r.sprint+' puntos':'Q1 · P'+r.week?.q1)+
      (r.pos<=3?card(13,'P'+r.pos+' · Podio',r.winMargin?'Campeonato · '+r.winMargin+' puntos de margen':category()):'')+
-     button('data','Comparar sectores')+
-     (r.press==null?'<p>Rueda de prensa · ¿Qué te ha marcado hoy?</p>'+group('press',['El equipo','Mi pilotaje','Los problemas'],-1):'<p>'+html(r.press)+'</p>'))
+     button('data','Comparar sectores'))
  }
  function handle(a){
    const [,cmd,arg]=a.split('-'),i=+arg,t=s.tour
@@ -244,9 +255,10 @@ const Gloria=(()=>{
      case 'sprint':t.day.sprint=i;return update()
      case 'press':{
        const r=s.history.at(-1)
-       if(r.press!=null)return
-       r.press=['El equipo ha encontrado algo en la moto.','Hoy he llevado la moto a mi manera.','Necesitamos resolver los problemas del box.'][i]
-       t.press.push([e.now(s),i]);s.rapport=e.clamp(s.rapport+[3,0,-4][i]);s.fans+=[30,70,120][i]
+       if(s.phase!=='result'||!r||r.skip||r.injury!=null||r.press!=null||!answers[i])return
+       const [text,team,fans]=answers[i]
+       r.press=text
+       t.press.push([e.now(s),i]);s.rapport=e.clamp(s.rapport+team);s.fans+=fans
        e.bulletin(s,r.press);return update()
      }
    }
@@ -306,5 +318,5 @@ const Gloria=(()=>{
      reg.active.postMessage('precargar',[pipe.port2])
    }catch{status.textContent='El navegador no permite la instalación. Usa el paquete descargable.'}
  }
- return {mode,apply,day,dates,atlas,begin,listen,start,archive,strip,options,story,response,tools,contract,after,handle,visor}
+ return {mode,apply,day,dates,atlas,begin,listen,start,archive,options,offline,story,response,tools,contract,press,after,handle,visor}
 })()

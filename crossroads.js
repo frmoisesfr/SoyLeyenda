@@ -39,12 +39,6 @@ const Paths=(()=>{
    L.init(s,+form.elements.origin.value,Array.isArray(seen)?seen:[])
  }
  const origin=()=>s.world.old?'Trayectoria anterior':L.origins[s.world.o][0]
- function strip(){
-  const w=s.world
-  return `<div class="world-strip"><button data-do="pilot">${photo(w.old?9:w.o)}<span><small>${origin()}</small><b>${L.nickname(s)}</b></span></button>
-    <button data-do="path-grid">${icon('flag',17)}Generación</button><button data-do="phone-circle">${icon('message-circle',17)}Mi círculo${w.news.some(x=>x.n===Story.number(s)&&x.invite&&x.answer===undefined)?' •':''}</button>
-    <button data-do="path-bio">${icon('history',17)}Mi historia</button></div>`
- }
  function speech(who,line,years){
   return `<div class="speech${who==='Yo'?' mine':''}"><b>${who==='Yo'?html(s.name):who}</b>${Dubbing.mark(who,line,years,line)}</div>`
  }
@@ -165,5 +159,5 @@ const Paths=(()=>{
     if(!replay&&Atmosphere.settings.motion&&!Atmosphere.reduce.matches)Reel.play(movie)
   }
  }
- return {themes,photo,originForm,listen,begin,strip,profile,scene,handle,library,transcript,phoneLink,inbox}
+ return {themes,photo,originForm,listen,begin,profile,scene,handle,library,transcript,phoneLink,inbox}
 })()

@@ -166,7 +166,7 @@ test('Un rival recuerda una maniobra solo en esa curva y durante tres temporadas
  s.season=5;assert.deepEqual(A.reading(s,driver.key,z),[0,0,0])
 })
 
-test('Se rechazan copias con memoria, tandas, cauchos o repeticiones incoherentes',()=>{
+test('Se rechazan copias con memoria, tandas, cauchos o sucesos incoherentes',()=>{
  const s=to(pilot(),'race')
  for(const damage of [
    p=>p.road.body[1]=-1,p=>p.road.week.runs[0].ms++,p=>p.road.week.selected=8,
@@ -314,6 +314,8 @@ test('Una temporada y la película de toda la carrera se reconstruyen sin lanzar
      const m=v.m,clip=Film.clip(r,i)
      assert.equal(C.distance(m,0),m[6]);assert.equal(C.distance(m,.5),m[10]);assert.equal(C.distance(m,1),m[7])
      assert.equal(clip.title,A.zone(r.circuit,m[1]).name)
+     assert(Number.isInteger(clip.art))
+     assert(!('reel' in clip || 'r' in clip))
      if(m[0]===2){assert.equal(r.fall.zone,m[2]);assert.equal(r.fall.lap,1+Math.floor(m[1]/3))}
      assert(!/NaN|undefined/.test(clip.text));moments.add(m[0])
    }

@@ -26,7 +26,7 @@ for(const name of fs.readdirSync('assets/voces')){
   const file='assets/voces/'+name
   write(file+'.js',"document.currentScript.take='"+base64(file)+"'\n")
 }
-write('LEEME.txt',`Soy Leyenda · 0.22.2 · La memoria del asfalto
+write('LEEME.txt',`Soy Leyenda · 0.22.3 · La memoria del asfalto
 
 Extrae la carpeta completa y abre index.html con un navegador moderno.
 No muevas los archivos por separado. Todo el juego funciona sin Internet.
@@ -36,7 +36,7 @@ La ronda en curso conserva sus reglas. La siguiente incorpora las novedades.
 En Ajustes puedes cambiar entre Narrativa, Inmersiva y Simulación.
 
 Continúa en el mismo navegador, perfil y carpeta. Evita la navegación privada.
-En Ajustes → Mi partida puedes guardar un archivo JSON. Hazlo antes de
+En Ajustes → Partidas y reinicio → Mi partida puedes guardar un archivo JSON. Hazlo antes de
 actualizar, cambiar de equipo, mover la carpeta o borrar datos del navegador.
 Para recuperarlo pulsa Importar partida en la bienvenida o en Mi partida.
 Hay diez ranuras. Importar o reiniciar sustituye

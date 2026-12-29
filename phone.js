@@ -10,15 +10,6 @@ const Phone=(()=>{
     const total=Mobile.unread(s).all
     return `<button class="tool phone-launch" data-do="phone" aria-label="Móvil del piloto · ${total} novedades" title="Móvil del piloto">${icon('phone',21)}${badge(total)}</button>`
   }
-  function preview(){
-    const timeline=Mobile.timeline(s),u=Mobile.unread(s,timeline)
-    const m=timeline.messages.find(x=>u.count[x.contact])||timeline.messages[0]
-    const latest=m&&Mobile.people[m.contact]
-    return `<div class="phone-dock">
-      ${btn('phone',icon('phone',23)+'<strong>Mi móvil</strong>'+badge(u.messages)+'<span>'+(latest?html(latest[0]+' · '+m.text):'Mensajes')+'</span>')}
-      ${btn('phone-social',icon('heart',17)+'Redes'+badge(u.social))}
-      ${btn('phone-news',icon('notebook-text',17)+'Noticias'+badge(u.news))}</div>`
-  }
   function portrait(id){
     const [,,key,color]=Mobile.people[id]
     return `<span class="portrait" style="--ink:${color}">${icon(key,21)}</span>`
@@ -296,5 +287,5 @@ const Phone=(()=>{
     paint()
     Atmosphere.cue('phone')
   }
-  return {shortcut,preview,open}
+  return {shortcut,open}
 })()

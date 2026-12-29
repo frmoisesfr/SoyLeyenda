@@ -127,7 +127,7 @@ const Mundo=(function(){
   const list=chapters(),[title,text,pic,n]=list[i]
   modal('Mi autobiografía',`<div class="cover21">${art(pic)}<small>${day(n)} · ${Era.age(s,n)} años</small><h2>${html(title)}</h2></div><p>${html(text)}</p>
   <div class="gl-menu">${i?b('book-'+(i-1),'‹ Anterior','link'):''}${i<list.length-1?b('book-'+(i+1),'Siguiente ›','link'):''}</div>`+
-  btn('r-cinema','Documentales y repeticiones','secondary full')+b('pdf','Descargar biografía PDF','primary full')+b('films','Cine de mi carrera')+b('lineage','Mi universo')+
+  btn('r-cinema','Documentales de mi carrera','secondary full')+b('pdf','Descargar biografía PDF','primary full')+b('films','Cine de mi carrera')+b('lineage','Mi universo')+
   '<details><summary>Índice · '+list.length+' capítulos</summary>'+list.map(([title,,,n],j)=>b('book-'+j,day(n)+' · '+html(title))).join('')+'</details>','Capítulo '+(i+1)+' de '+list.length)
  }
  // PDF 1.4 con fuentes de navegador rasterizadas. Sin dependencias ni servicios externos.

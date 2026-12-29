@@ -1,8 +1,19 @@
-# Soy Leyenda · 0.22.2 · La memoria del asfalto
+# Soy Leyenda · 0.22.3 · La memoria del asfalto
 
 Campaña individual de motociclismo en español. Edición exclusivamente web para navegadores de ordenador y móvil. Este apartado sustituye las reglas de las ediciones anteriores cuando difieren. El resto del documento conserva el historial de diseño.
 
-[Jugar](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar la web para jugar sin red](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.22.2) · [Instrucciones](README.md)
+Versión publicada 0.22.3 · [Jugar](https://frmoisesfr.github.io/SoyLeyenda/) · [Descargar la web para jugar sin red](https://github.com/frmoisesfr/SoyLeyenda/releases/tag/v0.22.3) · [Instrucciones](README.md)
+
+## 0.22.3 · Retomar la historia
+
+Esta revisión se distribuye en GitHub Pages y como ZIP para jugar sin conexión. El juego y las partidas siguen siendo locales. Se conserva la ubicación del juego y el formato de la partida. No cambia el cálculo deportivo, la probabilidad de lesión, la progresión ni la economía.
+
+- **Inicio.** En Aventura se ven la escena, edad, categoría, dorsal, salud, energía y una sola acción principal. La guía marca preparación, libres, clasificación o carrera cuando corresponde. El sábado se mantiene hasta confirmar la parrilla. Al volver a Mi día se recuperan los minutos disponibles, el pensamiento asociado a la última actividad y la expresión del piloto. Tres tarjetas permiten consultas opcionales según la situación.
+- **Continuidad.** La franja de cada pestaña secundaria y el botón principal comparten el destino. [Jornada](jornada.js) determina si toca la llegada o la parrilla. [El box](garaje22.js) reconoce citas, diálogos y tandas pendientes. [Aventura](aventura.js) tiene en cuenta las llamadas, las escenas, el directo, las bajas y el modo de juego. Se mantiene la opción Gestión.
+- **Navegación.** Mi piloto reúne preparación, vida y vínculos. Paddock reúne reglajes, desarrollo, inversiones, equipo y contratos. Calendario separa citas deportivas y agenda personal. Clasificación da acceso al Mundial y a la generación de rivales. Legado reúne películas, museo, libro e historial. El móvil conserva su pestaña de contratos. Aplicaciones agrupa utilidades adicionales.
+- **Meta.** El resumen indica salida, llegada y un incidente si hay registro. Las declaraciones opcionales muestran sus efectos previstos con el límite de confianza aplicado. Solo se puede responder una vez. Los informes ampliados van después de la acción principal.
+- **Ajustes.** La experiencia se elige directamente. Se despliegan por separado la rutina y la vista, las cámaras, el tema, el sonido, las partidas y la ayuda. Reiniciar requiere la confirmación habitual.
+- **Cámaras.** Se retira la repetición 3D del cine, las escenas y el resultado. La cámara automática sigue el instante actual del directo. Se mantienen los trazados en 3D y la telemetría. [Análisis y propuestas](ANALISIS.md#revisión-de-la-0223).
 
 ## 0.22.2 · Llegar al circuito
 
@@ -73,7 +84,7 @@ Las 60 conversaciones de Aventura usan [réplicas](replicas.js), [respuestas adi
 
 [Cámara](camara.js), [directo](live.js) y [sonido](atmosphere.js) comparten el estado de carrera. La representación WebGL anima piloto, moto, rivales, asfalto y entorno, con visor, vibración, lluvia, reflejos y cuatro condiciones de luz. La alternativa en lienzo permite continuar sin WebGL. El motor cambia con categoría y marcha. La proximidad modula rival estéreo, grada, respiración y música. Los diálogos tienen pausa, timbre según edad, emoción y tomas alternativas. El archivo de [arte y sonido](ARTE.md) detalla las dos láminas y el catálogo de 8.592 voces sintéticas locales.
 
-[La sala de cine](cine22.js) conserva hasta cuatro instantes por carrera disputada con las reglas nuevas. Reconstruye pasos, adelantamientos, caídas o llegada con los nombres y los datos de ese día. Son reconstrucciones, no grabaciones de vídeo. Se puede pausar, arrastrar, cambiar entre 0,5×, 1× y 2×, pasar de escena y salir. La vuelta al mismo circuito, el duelo con Nico o la mentoría pueden ofrecer una repetición opcional. Verla no cambia el resultado.
+[La sala de cine](cine22.js) utiliza hasta cuatro sucesos por carrera registrados en la partida. Las imágenes, la narración y los datos de vuelta, curva y margen conservan la memoria deportiva. Los diálogos y la visita a un circuito anterior pueden recordar un incidente por escrito. Consultar el archivo no vuelve a simular la carrera.
 
 El documental de temporada y el de trayectoria ordenan fotografías, mensajes, declaraciones, decisiones y carreras de la partida. Se abren al final o desde el archivo, incluso con una campaña incompleta. Los grandes premios anteriores a la 0.22 aportan resultados e imágenes al relato. Los datos finos de telemetría se mantienen para la última carrera disputada. Las anteriores conservan sus resúmenes e instantes.
 
@@ -98,7 +109,7 @@ Se comprobaron 53 guardados de prueba de 0.21, tres directos pausados con idént
 
 ## 0.21 · Vivir la historia
 
-[Aventura](aventura.js) es la presentación inicial. Gestión mantiene el tablero anterior. El cambio en Ajustes conserva el piloto y las decisiones pendientes. El escenario depende de la fase, edad, vivienda, dinero, viaje, resultado y salud. Las zonas activas llevan al móvil, al paddock, a la estrategia, al box, a Berto y a la siguiente sesión. En casa se muestran la agenda y los vínculos. La luz, la lluvia, el movimiento, las partículas y los sonidos ambientales responden a la escena y a las preferencias. Ahorro, Media, Alta y Ultra regulan el lienzo y los efectos. Se respeta la reducción de movimiento.
+[Aventura](aventura.js) es la presentación inicial. Gestión conserva el resumen de presupuesto, rival y objetivos. El cambio en Ajustes conserva el piloto y las decisiones pendientes. El escenario depende de la fase, edad, vivienda, dinero, viaje, resultado y salud. A partir de la 0.22.3 la escena presenta una sola acción y las consultas se reparten por pestañas. La luz, la lluvia, el movimiento, las partículas y los sonidos ambientales responden a la escena y a las preferencias. Ahorro, Media, Alta y Ultra regulan el lienzo y los efectos. Se respeta la reducción de movimiento.
 
 - Una ronda concede seis horas de libre disposición. El reloj dramatiza el día de 07:30 a 23:00. Cada actividad se puede realizar una sola vez. Entrenar requiere salud 65. Llamar a la pareja requiere tener una relación. Descansar, entrenar, caminar, analizar, hablar, cenar y atender a la prensa modifican energía, preparación, ánimo, relaciones o seguidores.
 - La rutina se puede cerrar a mano o resolver automáticamente, priorizando recuperación y preparación. Convalecencias y escenas en curso tienen prioridad. Los pensamientos usan los rasgos, el miedo, el cansancio, los resultados y la memoria del trazado.
@@ -125,7 +136,7 @@ El epílogo de la minimoto utiliza la situación familiar, las promesas cumplida
 ## 0.21 · Competición
 
 - [Pistas](pistas.js) amplía el conjunto a 22 trazados ficticios. El modo rápido conserva su calendario de cuatro citas. Los modos largos rotan sedes y admiten hasta 22 en una temporada. La ronda en curso al migrar mantiene su trazado. Se modelan longitud, curvas, desnivel, superficie, clima, adelantamiento y desgaste. Las dimensiones son parámetros de juego.
-- [Cámaras](camara.js) toma muestras de la misma curva SVG que el mapa. WebGL dibuja la pista y las motos en perspectiva con un modelo geométrico simplificado. Canvas ofrece una alternativa en ahorro o sin WebGL. Hay mapa, casco, trasera, onboard, televisión, aérea, boxes y selección automática con repetición breve. Boxes se representa mediante una escena ilustrada. Las cámaras no alteran la física.
+- [Cámaras](camara.js) toma muestras de la misma curva SVG que el mapa. WebGL dibuja la pista y las motos en perspectiva con un modelo geométrico simplificado. Canvas ofrece una alternativa en ahorro o sin WebGL. Hay mapa, casco, trasera, onboard, televisión, aérea, boxes y selección automática en tiempo real. Boxes se representa mediante una escena ilustrada. Las cámaras no alteran la física.
 - [Sectores](sectores.js) conserva los tres tramos estratégicos y puede plantear hasta una decisión imprevista en cada uno durante el directo. Hay diez tipos y cuatro respuestas por incidente. El cronómetro opcional concede 15 segundos visibles y al agotarse elige la prudente. Saltar el tramo respeta la decisión. Quedan guardados el sector y el efecto en tiempo, agarre y, en su caso, relación. Resolver rápido omite la interacción en directo.
 - El muro recalcula la clasificación con el mismo sistema de puntos, Sprint y desempate que el resultado. En la última prueba simula los puestos necesarios para ser campeón con ese orden provisional de rivales.
 - La pantalla de datos compara tiempos de sector entre vueltas y con la otra moto del equipo o un rival de referencia. Los siete gráficos estiman velocidad, freno, gas, inclinación, marcha, temperatura y desgaste a partir del modelo de trazado y los parciales. Son estimaciones visuales. Berto identifica el sector que cede más tiempo y permite ir a la prueba de componentes.
@@ -144,6 +155,7 @@ GitHub Pages sirve recursos estáticos. El ZIP abre desde archivo local e incorp
 
 | Revisión | Alcance | Verificaciones |
 |---|---|---|
+| 0.22.3 | Inicio guiado, accesos agrupados, pensamientos y resultado contextual, retirada de la repetición 3D | 131 pruebas, 34 guardados anteriores, 48 campañas simuladas, recorrido sin conexión y 120 combinaciones de pestaña, tema y tamaño en Chrome. Publicación web y ZIP con SHA-256 |
 | 0.22.2 | Llegada, Mi día, piloto, trazado 3D y parrilla | 131 pruebas, 34 partidas anteriores, 22 trazados, Chrome sin conexión en cuatro tamaños y cinco temas en Mi piloto |
 | 0.22 | La memoria del asfalto. Carrera por zonas, puesta a punto, vida del piloto, historias y cine local | 131 pruebas, 48 cierres, 96 campañas de equilibrio, 36.644 variantes en directo, 53 guardados de 0.21, 8.592 MP3, Chrome, WebKit, instalación interrumpida y ZIP verificado |
 | 0.21 | Aventura, personas, competición y memoria local | 115 pruebas de Node, lectura de 738 estados de prueba de 0.19, migración de guardados de 0.20, copia dañada y recuperación, simulación de 550 rondas, PDF de 12 páginas, reinicio y dinastía, Chrome sin conexión a 320, 390 y 1.366 px, instalación web y verificación de ZIP |
@@ -253,7 +265,7 @@ Las 24 fichas deportivas guardan especialidad, equipo, categoría, forma, victor
 
 ### Fase 3 · El móvil, el sonido y los cortos
 
-**Mi círculo** está en la portada y en Mensajes. Una llamada saliente por ronda cuesta 2 de energía y mejora el ánimo en 2. Es una videollamada simulada con retrato animado y voz del personaje. Las notas y fotos recuperan el tema de conversaciones anteriores. Una invitación puede aceptarse o rechazarse y caduca al avanzar de ronda. Se simulan mensajes eliminados, rumores y filtraciones. No se usa la cámara, la agenda, el micrófono ni ninguna cuenta.
+**Mi círculo** está en Mi piloto y en Mensajes. Una llamada saliente por ronda cuesta 2 de energía y mejora el ánimo en 2. Es una videollamada simulada con retrato animado y voz del personaje. Las notas y fotos recuperan el tema de conversaciones anteriores. Una invitación puede aceptarse o rechazarse y caduca al avanzar de ronda. Se simulan mensajes eliminados, rumores y filtraciones. No se usa la cámara, la agenda, el micrófono ni ninguna cuenta.
 
 La ampliación contiene 1.526 textos de diálogo distintos, contando respuestas alternativas y variantes construidas alrededor de cada recuerdo. Hay 2.048 nuevas tomas sintéticas con variantes de edad. Las voces se generan y mezclan antes de distribuir el juego. El lector local usa el catálogo de 3.313 archivos. No requiere instalar el sintetizador.
 
@@ -281,7 +293,7 @@ El objeto opcional `world` se guarda junto al piloto. Incluye la escena en curso
 
 ### Aspecto y accesibilidad
 
-La bienvenida y **Ajustes → Aspecto del juego** permiten cambiar entre Oscuro, Claro, Moderno, Vintage y Neón sin recargar. [La hoja de temas](themes.css) separa las superficies de lectura de la fotografía. Cada tema tiene acento, fondo, contraste y tratamiento de bordes propios. Moderno cambia la tipografía, Vintage utiliza serif y un matiz cálido, y Neón resalta títulos y paneles. Las películas y los mapas mantienen su contraste. El dispositivo guarda la preferencia en `leyenda-theme`, fuera del piloto y del archivo exportado.
+La bienvenida y **Ajustes → Tema de la interfaz** permiten cambiar entre Oscuro, Claro, Moderno, Vintage y Neón sin recargar. [La hoja de temas](themes.css) separa las superficies de lectura de la fotografía. Cada tema tiene acento, fondo, contraste y tratamiento de bordes propios. Moderno cambia la tipografía, Vintage utiliza serif y un matiz cálido, y Neón resalta títulos y paneles. Las películas y los mapas mantienen su contraste. El dispositivo guarda la preferencia en `leyenda-theme`, fuera del piloto y del archivo exportado.
 
 ### Campaña local · Versión 0.18
 
@@ -290,10 +302,10 @@ El juego empieza con el prólogo y la ficha del piloto. Las siguientes sesiones 
 - **Autonomía.** La distribución incluye el motor, las fuentes, las ilustraciones, 24 vídeos, 4.013 tomas de voz y dos canciones. La política de contenido prohíbe conexiones por script con `connect-src 'none'`. El APK carece de permiso de Internet y bloquea la carga de red. El proyecto de iOS abre la carpeta local del paquete y limita la navegación a archivos.
 - **Guardado.** [El gestor de la partida](local.js) conserva la primera de las tres ranuras de cada perfil y ubicación en `leyenda1-career`. Guarda al confirmar decisiones, al ocultar el juego y periódicamente durante el directo. El indicador al pie muestra el estado. Los ajustes audiovisuales se conservan aparte en `leyenda-av`.
 - **Recuperación.** En los guardados ordinarios se intenta conservar el estado anterior en `leyenda1-career-previous`. Si falla la lectura se intenta recuperar ese estado. Si ambos son ilegibles, se avisa y se evita sobrescribir la partida automáticamente. Si otra ventana ha cambiado la carrera o falla el almacenamiento, se muestra un aviso y se puede exportar.
-- **Copias.** En **Ajustes → Mi partida** se exporta un archivo JSON legible sin cifrar. El formato `soy-leyenda`, versión 1, contiene la campaña y excluye las preferencias. Se acepta también el estado local de las versiones 0.17 y 0.18 en JSON. Se comprueban tamaño, versión, estructura, fase, historial, móvil, llamadas y final. La importación muestra una ficha y pide confirmación antes de reemplazar la partida. Se puede importar desde la bienvenida. El informe de Legado en texto sirve para leer la historia y no restaura el progreso.
+- **Copias.** En **Ajustes → Partidas y reinicio → Mi partida** se exporta un archivo JSON legible sin cifrar. El formato `soy-leyenda`, versión 1, contiene la campaña y excluye las preferencias. Se acepta también el estado local de las versiones 0.17 y 0.18 en JSON. Se comprueban tamaño, versión, estructura, fase, historial, móvil, llamadas y final. La importación muestra una ficha y pide confirmación antes de reemplazar la partida. Se puede importar desde la bienvenida. El informe de Legado en texto sirve para leer la historia y no restaura el progreso.
 - **Límites.** El navegador separa los datos por perfil y ubicación. Mover archivos, cambiar de aplicación, desinstalar o borrar datos puede dejar la partida inaccesible. Antes de hacerlo, exporta la carrera. La edición local no accede al progreso almacenado en otros sitios.
 
-**Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. **Continuar carrera** abre la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo, pareja y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
+**Personalizar** permite cambiar nombre, dorsal, país y, antes de tomar la primera decisión o invertir, estilo. El botón de Inicio se adapta a la siguiente elección pendiente. **Mi piloto** detalla atributos y relaciones. **Paddock** reúne inversiones, patrocinio, rivalidades, equipo y movimientos económicos. **Calendario** muestra las pistas y la especialidad de cada una. **Clasificación** permite consultar el objetivo de ascenso. **Legado** contiene los homenajes y el historial de resultados. En **Ajustes** se puede iniciar otra carrera con confirmación previa.
 
 ### Personajes vivos · Versión 0.17
 
@@ -337,7 +349,7 @@ La [guía de producción](ARTE.md#voces-de-la-campaña--016) recoge la generaci�
 
 ### Reiniciar juego · Versión 0.14
 
-En la campaña, **Reiniciar juego** aparece al pie de página y en **Ajustes**. El [aviso](reinicio-0.14.jpg) identifica al piloto por nombre, dorsal, temporada y edad. Indica que se perderá el progreso del dispositivo. El foco inicial está en **Cancelar y seguir jugando**. Cerrar el diálogo, cancelar o pulsar Escape conserva la carrera.
+En la campaña, **Reiniciar juego** está en **Ajustes → Partidas y reinicio**. El [aviso](reinicio-0.14.jpg) identifica al piloto por nombre, dorsal, temporada y edad. Indica que se perderá el progreso del dispositivo. El foco inicial está en **Cancelar y seguir jugando**. Cerrar el diálogo, cancelar o pulsar Escape conserva la carrera.
 
 **Borrar progreso y reiniciar** sustituye el piloto por una ficha nueva de 12 años en MotoMini. Se eliminan los resultados, atributos adquiridos, decisiones, móvil, objetivos, historial, contratos, recuerdos desbloqueados y epílogo de esa campaña. El juego vuelve a la bienvenida con una apertura diferente. Se conservan las preferencias del dispositivo y las copias exportadas.
 
@@ -471,7 +483,7 @@ La moto inicial y los contratos de equipo ya firmados en partidas anteriores man
 
 ## El móvil del piloto · Versión 0.9
 
-El móvil forma parte de la campaña individual desde que se confirma la ficha del piloto. Se abre desde el icono del teléfono en la cabecera, los accesos **Mi móvil**, **Redes** y **Noticias** de Inicio y el icono de las escenas de decisión. Cerrar con la cruz o Escape devuelve al jugador al punto de partida. El resumen de notificaciones anterior sigue accesible al pie de página.
+El móvil forma parte de la campaña individual desde que se confirma la ficha del piloto. Se abre desde el icono del teléfono en la cabecera y desde las escenas de decisión que lo permiten. Cerrar con la cruz o Escape devuelve al jugador al punto de partida. El resumen de notificaciones anterior sigue accesible al pie de página.
 
 [Conversaciones](movil-0.9.jpg) · [Respuesta a papá](chat-0.9.jpg) · [Red social](redes-0.9.jpg) · [Prensa](noticias-0.9.jpg)
 

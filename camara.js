@@ -235,9 +235,8 @@ const Camara=(function(){
    const pose=x.metric?roadSignals(path,u,x.metric,x.level??s.level):instruments(path,u,s.level,x.grip,x.wet)
    const tremor=x.reduced?0:(.008+pose[0]*.00003)*sin(u*1950)
    const offset=lean*.38
-   const chase=x.reel?1.3:0
    const eye=a.pos(...[[0,0],[offset,1.43+tremor+pose[1]*.001,-.4],[0,1.08,-1.2],[offset*.25,.97+tremor,.44],
-      [crash?4:-(3.4+chase),crash?2.45:1.55+chase*.2,crash?8:x.reel?-5.6:5.7],[0,50,-29]][mode])
+      [crash?4:-3.4,crash?2.45:1.55,crash?8:5.7],[0,50,-29]][mode])
    const look=mode===4?a.pos(crash?7:0,.74):path.at(u+(mode===2?-.005:.005)).pos(0,mode===5?0:1.04)
    const norm=v=>{const l=Math.hypot(...v);return v.map(n=>n/l)}
    const f=norm(look.map((n,i)=>n-eye[i])),r=norm([-f[2],0,f[0]]),v=[-f[1]*r[2],f[0]*r[2]-f[2]*r[0],f[1]*r[0]]
@@ -257,7 +256,7 @@ const Camara=(function(){
    for(const id of x.order)if(id){
      const dt=x.gaps[0]-x.gaps[id],dist=dt/run.lapMs
      if(Math.abs(dist)*path.spec.m>(mode===5?125:190))continue
-     const lane=x.reel?(x.reel.m[9]===0?1.6:-1.6):((id%2)?1:-1)*(1+id%4)+.48*sin(id+u*turn*4)
+     const lane=((id%2)?1:-1)*(1+id%4)+.48*sin(id+u*turn*4)
      const riderPose=instruments(path,u+dist,x.level??s.level,x.grip,x.wet)
      rider(u+dist,id,lane,false,riderPose,x)
    }
@@ -309,49 +308,6 @@ const Camara=(function(){
    c.restore()
  }
  // El visor de archivo interpola los tres pasos registrados. No participa en la clasificación.
- function replay(canvas,r,reel,signal){
-   const path=circuit(r.circuit),c=canvas.getContext('2d'),m=reel.m,code=m[5]
-   const glCanvas=document.createElement('canvas'),slow=Aventura.pref.quality===0
-   glCanvas.width=840;glCanvas.height=420
-   const draw=!slow&&scene(glCanvas,path,signal),lapMs=r.week?.best||r.week?.fpTime||92000
-   const route=document.createElementNS('http://www.w3.org/2000/svg','path')
-   route.setAttribute('d',Timing.paths[r.circuit])
-   const length=route.getTotalLength(),line=new Path2D(Timing.paths[r.circuit])
-   const start=(m[2]%3+.5)/3
-   const center=Array.from({length:25},(_,j)=>start+(j-12)*.004).sort((a,b)=>Math.abs(path.bend(b))-Math.abs(path.bend(a)))[0]
-   const ambience=Atmosphere.trackside(signal,r.level)
-   return (q,playing=true)=>{
-     const at=center+(q-.5)*.021,delta=Curvas.distance(m,q),fall=m[0]===2&&q>.86
-     const gaps=[Math.max(0,delta)]
-     if(code)gaps[code]=Math.max(0,-delta)
-     const order=code?(delta>0?[code,0]:[0,code]):[0]
-     const snap={at,metric:reel.metric,grip:reel.metric[7],rain:reel.rain,wet:!!m[8],light:reel.light,order,gaps,
-       pos:fall?0:order.indexOf(0)+1,reduced:Aventura.still(),level:r.level,reel,done:fall||q>=1,paused:!playing}
-     const pose=roadSignals(path,at,reel.metric,r.level)
-     ambience(snap,pose,true)
-     c.fillStyle='#0a1322';c.fillRect(0,0,840,420)
-     if(draw){
-        draw(snap,4,{lapMs},at,path.bend(at));c.drawImage(glCanvas,0,0)
-        lens(c,snap,at,false)
-     }
-     // Modo de ahorro y miniatura de situación con separación ampliada.
-     c.save()
-     if(draw){c.translate(20,274);c.fillStyle='#081326b8';c.beginPath();c.roundRect(0,0,230,135,12);c.fill()}
-     else{c.translate(74,38);c.scale(3.12,3.12)}
-     c.translate(5,6)
-     c.lineCap=c.lineJoin='round'
-     c.strokeStyle='#69859b';c.lineWidth=7;c.stroke(line)
-     c.strokeStyle='#29374b';c.lineWidth=5;c.stroke(line)
-     const mark=(u,who)=>{
-        const p=route.getPointAtLength(length*((u%1+1)%1))
-        c.fillStyle=who?'#84cfff':'#ff812e';c.beginPath();c.arc(p.x,p.y+(who?2:-2),draw?4:3.1,0,turn);c.fill()
-        c.strokeStyle='#171d2a';c.lineWidth=1;c.stroke()
-     }
-     if(code)mark(at+Math.min(.046,Math.max(-.046,delta/lapMs*8)),true)
-     mark(at,false);c.restore()
-     if(draw){c.fillStyle='#101828c7';c.fillRect(614,351,213,50);c.fillStyle='#fff';c.font='bold 21px Inter';c.fillText(fall?'CAÍDA':pose[0]+' km/h   ·   '+pose[4]+'ª',630,383)}
-   }
- }
  function director(signal,run){
   const el=dialog.querySelector('.track-window'),panel=dialog.querySelector('.visor20'),instrument=panel.lastChild,button=$('helmet20')
   const path=circuit(G.trackId(s)),canvas=document.createElement('canvas'),hud=document.createElement('canvas')
@@ -401,11 +357,11 @@ const Camara=(function(){
   }
   function paint(x){
    last=x;standings(x)
-   let shot=mode,at=x.at,replay=false
+   let shot=mode,at=x.at
    if(mode===7){
     const pass=run.events.findLast(p=>Math.abs(p.at-at)<.12&&(p.winner===0||p.loser===0))
     shot=!x.pos?4:x.done?6:board.classList.contains('title21')&&run.end-at<.22?4:pass?at<pass.at?1:4:Math.abs(x.gaps[x.order[position-2]]-x.gaps[0])<250?1:[4,3,5,2][Math.floor(at*2)%4]
-    if(pass&&shot===4&&x.pos){at=pass.at-.04+(at-pass.at)*.6;x=run.sample(at);replay=true}
+
    }
    el.classList.toggle('helmet',shot!==0)
    if(!shot)return
@@ -452,7 +408,7 @@ const Camara=(function(){
     c.restore()
    }
    if(shot!==6)lens(c,x,at,shot===1||shot===3)
-   instrument.textContent=(replay?'REPETICIÓN':names[shot])+' · '+(x.pos?'P'+x.pos+' · '+speed+' km/h · '+gear+'ª':'Caída')
+   instrument.textContent=names[shot]+' · '+(x.pos?'P'+x.pos+' · '+speed+' km/h · '+gear+'ª':'Caída')
   }
   return {paint,active:()=>mode!==0,signals}
  }
@@ -483,5 +439,5 @@ const Camara=(function(){
   for(const id of ['seek21','metric21','lap21','ref21'])$(id).oninput=plot
   plot()
  }
- return {director,data,replay}
+ return {director,data}
 })()

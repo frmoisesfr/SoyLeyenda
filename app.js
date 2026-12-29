@@ -40,15 +40,6 @@ function trackArt(){
       <circle cx="${Timing.line[G.trackId(s)][0]}" cy="${Timing.line[G.trackId(s)][1]}" r="4" fill="white" stroke="#ff6926" stroke-width="2.5"/>
     </svg></div>`
 }
-function nextCard(){
-  const [name,where]=G.track(s)
-  const done=['end','contract','talk','result'].includes(s.phase)
-  return `<section class="panel next">${title('checkered',done?'Última carrera':'Próxima carrera',`<b class="tag">R${s.round+1}</b>`)}
-   ${trackArt()}<h3>${name}</h3><div class="line">${icon('map-pin',16)}${where}</div>
-   <div class="line">${icon('calendar-days',16)}${Gloria.dates()[s.round]}<i></i>${icon(weather(),17)}${G.track(s)[3]}</div>
-   ${btn('calendar','Ver calendario '+icon('arrow-right',17),'link')}</section>`
-}
-const actions={talk:'Responder',practice:'Ir a libres',qualifying:'Clasificar',chase:'Volver a pista',finale:'Última vuelta',life:'Vida personal',event:'Tomar decisión',race:'Elegir estrategia',result:'Ver resultado',contract:'Ver ofertas',end:'Ver resumen'}
 // Los antecedentes de otras tramas se consultan en Legado.
 function chapter(desc){
   const last=s.history.at(-1),first=html(s.name.split(/\s+/)[0])
@@ -57,30 +48,8 @@ function chapter(desc){
   if(!last)return `«${first}, sujeta este lado». Papá alisa el dorsal ${s.number} con el pulgar. Queda una tarde antes de debutar en Valencia. Puedes quedarte a ajustar la moto con él, ir al circuito con tus amigos o guardar fuerzas para mañana.`
   return desc
 }
-function storyCard(){
-  const [name,desc]=G.story(s)
-  const r=s.history.at(-1)
-  const incoming=Bonds.pending(s)
-  const beat=s.beat&&Narrator.beatInfo()
-  const copy=beat?[beat.time,beat.title,'Retoma la escena donde la dejaste.']:weekendLabels[s.phase]?[weekendLabels[s.phase],sessionTitle(),s.week?.pos?'Vas en P'+s.week.pos+' · Neumático '+s.week.grip+' %':s.phase==='practice'?'Prepara la moto y elige qué quieres probar en la pista.':'Marca tu tiempo para la parrilla de salida.']:{
-    talk:['Después de la meta',Story.fork(s)?.title,Story.fork(s)?.lines[0]],
-    life:['Vida personal',...(s.phase==='life'?G.relationship(s).slice(0,2):[])],
-    event:['Capítulo '+(s.history.length+1),name,chapter(desc)],
-    race:['Estrategia pendiente',s.message,s.health<65?'Sin alta médica. Deja pasar esta ronda para recuperarte.':'Tu equipo espera la estrategia para la salida.'],
-    result:['Fin de carrera',position(r),r?'Has sumado '+r.points+' puntos en '+r.track+'.':''],
-    contract:['Fin de temporada','Tu próximo equipo','Revisa tus ofertas para la próxima temporada.'],
-    end:['Retirada',G.legacy(s).verdict,'Repasa los momentos decisivos de tu trayectoria.']
-  }[s.phase]
-  if(Lives.pending(s)){const {a,c,line}=Lives.details(s);copy.splice(0,3,a.echo?'Un recuerdo vuelve':'Vidas cruzadas',c.title,html(line))}
-  if(s.phase==='end')copy.splice(0,3,'Retirada',s.ending?G.endings(s).find(e=>e.id===s.ending)?.title:'El lunes siguiente',s.ending?'Tu epílogo está guardado en Legado.':'Elige qué hacer después de la última carrera.')
-  if(incoming)copy.splice(0,3,'Llamada entrante',incoming.who,'Puedes contestar o dejar que salte el buzón de voz.')
-  if(s.live)copy.splice(0,3,'Carrera en curso','Volver al directo','Tu estrategia está guardada. Sigue la carrera desde el punto en que la dejaste.')
-  return `<section class="panel story">${title('split',copy[0],'<span class="dot"></span>')}
-    ${picture(shot(),'','story-scene')}
-    <h3>${html(copy[1])}</h3><p>${copy[2]}</p>${btn('continue',(incoming?'Ver llamada':s.live?'Ver carrera':beat?'Retomar escena':actions[s.phase])+' '+icon('arrow-right',17),'link')}</section>`
-}
 function road(){
-  return `<section class="panel road">${title('route','Camino a MotoGP',btn('legacy','Ver legado '+icon('chevron-right',16),'subtle'))}
+  return `<section class="panel road">${title('route','Camino a MotoGP',page==='legacy'?'':btn('legacy','Ver legado '+icon('chevron-right',16),'subtle'))}
     ${objectives()}<div class="steps">${G.classes.map((c,i)=>`<div class="${i===s.level?'current':i<s.level?'past':''}"><span>${icon(i<s.level?'check':i===s.level?'motorbike':'lock-keyhole',i===s.level?23:16)}</span>${c}</div>`).join('')}</div></section>`
 }
 function hero(){
@@ -88,9 +57,8 @@ function hero(){
     <div class="eyebrow"><span class="dash"></span>${'Temporada '+s.season} <b>/</b> <span>Ronda ${s.round+1} de ${Era.rounds(s)}</span></div>
     <h1 class="${s.name.length>15?'long':''}">${html(s.name)} <em>#${s.number}</em></h1>
     <div class="identity"><span class="country">${countries[s.country]}</span>${s.country}<i></i>${G.age(s)} años<i></i>${icon('motorbike',21)}${category()}</div>
-    <div class="buttons">${btn('continue',(s.phase==='end'?(s.ending?'Releer epílogo':'Elegir mi futuro'):'Continuar carrera')+icon('chevrons-right',21),'primary')}
-    ${!s.actions.length&&s.upgrade===null?btn('edit',icon('pencil',16)+'Personalizar','secondary'):btn('pilot',icon('user-round',17)+'Ver perfil','secondary')}</div>
-    </div>${trail()}</section>`
+    ${Aventura.progress()}<div class="buttons">${btn('continue',Aventura.next()+icon('chevrons-right',21),'primary')}</div>
+    </div></section>`
 }
 const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'}).format(n)
 const signed=n=>(n>0?'+':'')+money(n)
@@ -130,22 +98,24 @@ function personal(){
 }
 function paddock(){
   const target=G.sponsorProgress(s),record=G.duelRecord(s)
-  return heading('Paddock',btn('continue',actions[s.phase]+icon('chevrons-right',18),'primary'))+
+  return heading('Paddock')+links([
+    ['r-lab','wrench','Reglajes y tandas'],['g-garage','motorbike','Desarrollo y mercado'],
+    ['g-data','activity','Telemetría'],...(Asfalto.active(s)&&Asfalto.canWork(s)&&Director.day(s).done?[]:[['v-berto','message-circle','Consejo de Berto']])
+  ])+
     `<div class="grid paddock">
     <section class="panel">${title('wallet','Presupuesto')}<h3 class="bigmoney">${money(s.cash)}</h3>
       <p>${s.upgrade!==null?'Preparación · '+G.upgrades[s.upgrade].name:'Una inversión opcional por ronda. Los costes y los premios suben con la categoría.'}</p>
       ${btn('budget','Preparación y costes '+icon('arrow-right',16),'link')}</section>
     <section class="panel">${title('handshake','Patrocinio')}<h3>${target?target.name:'Sin patrocinador'}</h3>
       <p>${target?target.goal+' · '+target.n+'/'+target.need+'<br>Prima de temporada · '+money(target.bonus*G.factor(s)):'Las marcas envían ofertas al llegar al circuito el primer viernes de la temporada.'}</p>
-      ${btn('sponsors','Consultar patrocinio '+icon('arrow-right',16),'link')}</section>
+      ${btn('phone-market','Negociar contratos '+icon('arrow-right',16),'link')}</section>
     <section class="panel">${title('flame','Rivalidad')}<h3>${G.rival(s)} · ${record.wins}–${record.losses}</h3>
       <p>${G.stances[s.stance][0]} · Tensión ${s.tension}/100</p>
       ${btn('rival','Ver duelo '+icon('arrow-right',16),'link')}</section></div>
     <section class="panel">${title('motorbike',G.teams[s.team][0],'<b class="tag">'+G.packages[s.deal][0]+'</b>')}
       ${summaryDeal()}${stat('prestige','star','#ffbb48')}${objectives()}
       <p>Al acabar la temporada puedes negociar una sola mejora con cada equipo. El prestigio sube al ganar duelos y cumplir patrocinios. Las fábricas Imperio GP y Atlas Corse reciben solicitudes desde Moto3.</p>
-      ${btn('phone-market',icon('phone',17)+'Contratos en el móvil','primary')}
-    </section>${personal()}
+    </section>
     ${s.deals.length?'<section class="panel">'+title('handshake','Contratos firmados')+s.deals.slice().reverse().map(d=>`<div class="record"><b>T${d.season}</b><div>${G.teams[d.team][0]} · ${G.classes[d.level]}<br><small>${G.packages[d.deal][0]} · ${money(G.terms(d.team,d.deal,d.level).pay)} por ronda</small></div></div>`).join('')+'</section>':''}
     <section class="panel ledger">${title('history','Movimientos')}
       ${s.payments.length?s.payments.slice().reverse().map(p=>`<div class="record"><small>T${p.season} · R${p.round+1}</small>${p.label}<strong class="${p.amount<0?'minus':'plus'}">${signed(p.amount)}</strong></div>`).join(''):'<p>Tu primera inversión y los ingresos de cada carrera aparecerán aquí.</p>'}
@@ -215,13 +185,27 @@ function contracts(){
     ${Gloria.contract()}${btn('phone-market',icon('phone',18)+'Negociar en el móvil','primary full')}`,'Mercado · Temporada '+(s.season+1),'deal')
 }
 
+function links(items){
+  return '<div class="routes22">'+items.map(([a,i,t])=>btn(a,icon(i,20)+'<span>'+t+'</span>','secondary')).join('')+'</div>'
+}
 function home(){
-  return (Aventura.pref.gestion?hero():Aventura.home())+Aventura.menu()+Vista22.strip()+Gloria.strip()+Paths.strip()+Phone.preview()+managementBar()+`<div class="grid">${status()}${nextCard()}${storyCard()}</div>`+road()
+  const target=G.sponsorProgress(s)
+  const tile=(a,ic,t,v)=>btn(a,icon(ic,21)+'<span><small>'+t+'</small><strong>'+html(v)+'</strong></span>'+icon('chevron-right',16),'tile22')
+  const session=s.phase==='end'?'Última pista':s.phase==='result'||s.phase==='talk'?'Fin de semana':'Circuito · '+G.track(s)[3]
+  const focus=s.health<65?tile('g-health','heart','Centro médico','Salud · '+s.health+'/100'):
+    target?tile('phone-market','handshake',html(target.name)+' · '+target.n+'/'+target.need,target.goal):
+    tile('r-pilot','activity','Preparación',G.styles[s.style][0])
+  const plan=Aventura.freeTime()&&['life','event'].includes(s.phase)
+  const cards=tile('r-circuit','flag',session,G.track(s)[0])+
+    (plan?tile('v-day','calendar-days','Tiempo libre · Opcional','Organizar mi día'):tile('r-life','message-circle','Mi entorno','Historias y mensajes'))+focus
+  if(Aventura.pref.gestion)return hero()+managementBar()+status()+road()
+  return Aventura.home()+'<section class="brief22" aria-label="Consultas opcionales">'+cards+'</section>'
 }
 const heading=(label,extra='')=>`<div class="heading"><div><div class="eyebrow">${'Temporada '+s.season} · ${category()}</div><h1>${label}</h1></div>${extra}</div>`
-const position=r=>!r?'':r.crash?'Caída':r.skip?'Baja médica':r.pos+'.º puesto'
+const position=r=>!r?'':r.crash?'Caída':r.skip?(r.reserve?'Piloto de pruebas':'Baja médica'):r.pos+'.º puesto'
 function pilot(){
-  return Gloria.strip()+heading('Mi piloto',btn('edit',icon('pencil',16)+'Personalizar','secondary'))+`
+  return heading('Mi piloto',btn('edit',icon('pencil',16)+'Personalizar','secondary'))+`
+  ${links([['r-pilot','activity','Mi preparación'],['g-life','heart','Mi vida'],['r-life','message-circle','Mi entorno'],['phone-circle','phone','Mi círculo']])}
   ${Jornada.career()}
   <div class="grid profile">${status()}
    <section class="panel">${title('gauge','Pilotaje')}<h3>${html(s.name)} · #${s.number}</h3><p>${countries[s.country]} ${s.country} · ${G.age(s)} años · ${G.styles[s.style][0]}</p>
@@ -235,14 +219,14 @@ function pilot(){
 }
 function calendar(){
   const results=G.seasonRaces(s)
-  return heading('Calendario')+`<section class="panel list">${Gloria.dates().map((date,i)=>{
+  return heading('Calendario')+links([['r-circuit','flag','Circuito actual'],['g-agenda','calendar-days','Agenda personal']])+`<section class="panel list">${Gloria.dates().map((date,i)=>{
     const [name,where,skill,w,temp]=G.track({...s,round:i})
     return `<div class="record ${i===s.round?'focus':''}"><b>R${i+1}</b><div><h3>${name}</h3><small>${where} · ${date}</small></div><div>${w} · ${temp}°C<br><small>Clave · ${G.labels[skill]}</small></div>
-      <strong>${results[i]?position(results[i])+' · '+results[i].points+' pts':i===s.round?btn('continue','Continuar '+icon('arrow-right',16),'subtle'):'Pendiente'}</strong></div>`
+      <strong>${results[i]?position(results[i])+' · '+results[i].points+' pts':i===s.round?'En curso':'Pendiente'}</strong></div>`
   }).join('')}</section>`+road()
 }
 function table(){
-  return heading('Clasificación de temporada')+`<section class="panel">
+  return heading('Clasificación de temporada')+links([['g-world','flag','Mundial'],['path-grid','users','Mi generación']])+`<section class="panel">
   ${objectives()}<p>${G.seasonRaces(s).length} de ${Era.rounds(s)} rondas · ${s.level===5?'Objetivo · ganar el Mundial':'Cumple todos los objetivos en la misma temporada. Los marcados en verde reflejan la clasificación actual.'}</p>
   <div class="scroll"><table><thead><tr><th>Pos.</th><th>Piloto</th>${Gloria.dates().map((_,i)=>"<th>R"+(i+1)+"</th>").join("")}<th>Pts.</th></tr></thead><tbody>
   ${G.standings(s).map((p,i)=>`<tr class="${!p.id?'focus':''}"><td>${s.history.length&&p.results.length?i+1:'–'}</td><td>${html(p.name)}${!p.id?' (tú)':p.name===G.rival(s)?' · Rival':''}</td>${Gloria.dates().map((_,j)=>`<td>${p.results[j]==null?'–':p.results[j]===-1?'NC':p.results[j]+1+'º'}</td>`).join('')}<td>${p.points}</td></tr>`).join('')}
@@ -267,7 +251,8 @@ function tributes(){
 }
 function legacy(){
   const l=G.legacy(s)
-  return Vista22.strip()+Gloria.strip()+heading('Legado',btn('download',icon('download',18)+'Historial','secondary'))+`
+  return heading('Legado',btn('download',icon('download',18)+'Historial','secondary'))+`
+    ${links([['r-cinema','history','Sala de cine'],['g-museum','trophy','Museo'],['v-book','notebook-text','Mi libro']])}
     <section class="panel">${title('trophy',l.verdict)}${summary()}
     <p>Para ser Leyenda, termina con dos títulos de MotoGP o más, 100.000 seguidores, salud de 65 y al menos 60 en familia y ánimo.</p></section>
     ${Paths.library()}${Narrator.diary()+Prologue.library()+road()+tributes()}
@@ -286,9 +271,10 @@ function render(){
   Aventura.apply()
   $('head').innerHTML=`<div class="wrap">${btn('home','<img src="marca.svg" alt=""> <span>Soy <em>Leyenda</em></span>','logo')}
     <nav>${nav.map(([id,i,t])=>btn(id,icon(i,18)+(['table','calendar'].includes(id)?`<span class="nav-long">${t}</span><span class="nav-short">${id==='table'?'Tabla':'Fechas'}</span>`:t),page===id?'active':'')).join('')}</nav>
-    <div class="tools">${audioButton()}${Phone.shortcut()}${tool('options','settings','Ajustes')}${btn('pilot','<span class="portrait-'+Story.stage(G.age(s))+'" aria-label="Perfil del piloto"></span>','avatar')}</div></div>`
-  $('main').innerHTML=({home,pilot,paddock,calendar,table,legacy})[page]()
-  $('footer').innerHTML=`${btn('backups','<span data-save></span>','save-access')}<small>v0.22.2</small>${btn('news',icon('bell',16)+'Resumen')}${btn('help',icon('circle-help',16)+'Cómo jugar')}${btn('reset',icon('history',16)+'Reiniciar juego')}`
+    <div class="tools">${audioButton()}${Phone.shortcut()}${tool('options','settings','Ajustes')}</div></div>`
+  const resume=page==='home'?'':btn('continue','<span>'+html(G.track(s)[0])+' · '+category()+'</span><strong>'+Aventura.next()+icon('chevrons-right',18)+'</strong>','resume22')
+  $('main').innerHTML=resume+({home,pilot,paddock,calendar,table,legacy})[page]()
+  $('footer').innerHTML=`${btn('backups','<span data-save></span>','save-access')}<small>v0.22.3</small>${btn('news',icon('bell',16)+'Resumen')}${btn('help',icon('circle-help',16)+'Cómo jugar')}`
   Partida.indicator()
 }
 const dialog=$('dialog')
@@ -347,14 +333,25 @@ function play(){
   if(s.phase==='result')return modal(position(r),`
     <p>${chronicle(r)}</p><div class="session-facts">${circuit}<span>+${r.points} pts</span><span>${r.rank}.º en ${category()}</span></div>
     <div class="effects">${effects(r.change)}</div>
-    ${r.duel?`<p>Duelo ${r.duel.won?'ganado':'perdido'} · ${r.duel.name} terminó ${r.duel.other}.º<br>Balance de ronda · ${signed(r.net)} · Saldo ${money(r.cash)}
+    ${finishNote(r)}${Gloria.press(r)}
+    ${go(Story.fork(s)?'Hablar con '+Story.fork(s).who.split(' · ')[0]:s.round<Era.rounds(s)-1?'Siguiente ronda':s.season>=Era.seasons(s)?'Terminar':'Revisar contratos')}
+    ${Gloria.after(r)}${Cine22.after(r)}
+    ${Jornada.more('Campeonato y contratos',objectives()+`<p>Balance de ronda · ${signed(r.net)} · Saldo ${money(r.cash)}
     ${r.teamMet===undefined?'':'<br>Objetivo de equipo '+(r.teamMet?'cumplido':'incumplido')}
-    ${r.sponsorMet===undefined?'':'<br>Objetivo de patrocinio '+(r.sponsorMet?'cumplido':'incumplido')}</p>`:''}
-    ${Cine22.after(r)}${Gloria.after(r)}${objectives()}${raceLog(r)}${Live.report(r)}${reportCard(r.report)}
-    ${r.order.slice(0,3).map((id,i)=>`<div class="record"><b>${i+1}º</b>${html(G.standings(s).find(t=>t.id===id).name)}</div>`).join('')}
-    ${go(Story.fork(s)?'Hablar con '+Story.fork(s).who.split(' · ')[0]:s.round<Era.rounds(s)-1?'Siguiente ronda':s.season>=Era.seasons(s)?'Terminar':'Revisar contratos')}`,'Resultado · Ronda '+(s.round+1),shot())
+    ${r.sponsorMet===undefined?'':'<br>Objetivo de patrocinio '+(r.sponsorMet?'cumplido':'incumplido')}</p>`)}
+    ${Jornada.more('Podio e informe de carrera',r.order.slice(0,3).map((id,i)=>`<div class="record"><b>${i+1}º</b>${html(G.standings(s).find(t=>t.id===id).name)}</div>`).join('')+raceLog(r)+Live.report(r)+reportCard(r.report))}
+    `,'Resultado · Ronda '+(s.round+1),shot())
   if(s.phase==='contract')return contracts()
   Narrator.finale()
+}
+function finishNote(r){
+  if(r.skip)return ''
+  const start=r.week?.pit?'Boxes':r.week?.start?'P'+r.week.start:'Salida'
+  const idx=r.reels?.findLastIndex(q=>q.m[0]===2||q.m[0]===0||q.m[0]===1)
+  const note=idx>=0?Cine22.clip(r,idx):null
+  const duel=r.duel?'Duelo '+(r.duel.won?'ganado':'perdido')+' · '+r.duel.name+' terminó '+r.duel.other+'.º':''
+  return `<div class="debrief22"><strong>${start} → ${r.crash?'Caída':'P'+r.pos}</strong>
+    ${note?'<p>'+html(note.title)+' · '+html(note.text)+'</p>':''}${duel?'<small>'+html(duel)+'</small>':''}</div>`
 }
 function edit(){
   const started=!!s.actions.length||s.upgrade!==null
@@ -374,22 +371,15 @@ function edit(){
   }
 }
 function help(){
-  modal('Cómo jugar',`<p>Empiezas a los 12 años en MotoMini. Personaliza tu estilo antes de tomar tu primera decisión.</p>
-    <h3>La memoria del asfalto</h3>
-    <p>En Ajustes, elige Narrativa para que el equipo compare las tandas, Inmersiva para tomar tus propias decisiones o Simulación para ver los reglajes y el desgaste en detalle. Puedes cambiar de modo sin reiniciar.</p>
-    <p>Antes de salir, abre Mi preparación. Una vez en el box, rueda tres vueltas con la moto de serie, cuenta qué has sentido y prueba un ajuste. Pulsa una tanda para montarla. Puedes pedir al equipo que escoja la más rápida.</p>
-    <p>En Mi entorno verás a quién llegó cada confidencia. Cuando prometas volver, comprueba cuándo te esperan. En la Sala de cine puedes repasar tus duelos a cámara lenta y volver a la historia sin cambiar los resultados.</p>
-    <h3>Vidas cruzadas</h3><p>Tu origen cambia el presupuesto, las relaciones y la primera charla. Puedes callar, dejar una escena pendiente o retomarla más tarde. En Mi piloto verás cómo evoluciona tu personalidad.</p>
-    <p>En Generación puedes seguir a los rivales y en Mi círculo llamar o aceptar una invitación antes de la carrera. Mi historia monta un documental con lo que llevas vivido. En Ajustes puedes cambiar el aspecto del juego.</p>
-    <h3>1 · Prepara la ronda</h3><p>Elige cómo pasar el tiempo fuera de pista. Una familia unida ayuda a recuperar fuerzas. La confianza del equipo y los seguidores abren contratos.</p>
-    <h3>Paddock</h3><p>Desde el primer viernes, abre Mi móvil → Contratos para negociar un patrocinio antes de confirmar la clasificación. Al acabar la temporada negocia con las escuderías. Puedes enviar una contraoferta por entidad y consultar tu progreso en el móvil. Invierte en la moto o en recuperación y decide cómo tratar al rival. En la segunda ronda a partir de los 18 años también decides sobre tu vida sentimental.</p>
-    <h3>Fin de semana</h3><p>El viernes pruebas el reglaje. El sábado eliges cuánto arriesgar en clasificación. Antes de clasificar aún puedes ajustar tu preparación. El domingo eliges el ritmo en tres momentos, en la salida, a mitad de carrera y en la última vuelta. También tendrás que reaccionar a lo que ocurra en pista. Tus maniobras afectan al tiempo, al riesgo y al agarre. Sin goma pierdes ritmo y sube el riesgo. La evolución de los sectores determina el orden. Puedes cambiar entre mapa y casco. Consulta Mi vida para revisar tu salud y el Museo para recuperar tus mejores momentos.</p>
-    <h3>Carrera en directo</h3><p>El mapa indica los puestos de los doce pilotos. Tu marcador es naranja. Grupo ampliado separa las etiquetas para leer los puestos. Púlsalo para ver las distancias a escala real. Toca un nombre para seguirlo. La tabla muestra los segundos respecto al líder y las flechas señalan cambios de posición. Puedes pausar, cambiar la velocidad o saltar hasta el final del tramo. Abre la crónica para repasar los adelantamientos. Cerrar el mapa guarda el directo.</p>
-    <h3>2 · Elige el ritmo</h3><p>La especialidad de cada pista pesa el triple. La forma física, el ánimo y la moto afectan al ritmo. Con lluvia o fatiga es más fácil caer. Por debajo de 65 de salud debes recuperarte antes de correr.</p>
-    <h3>3 · Gánate el ascenso</h3><p>Cada temporada tiene ${Era.rounds(s)} pruebas. Consulta el objetivo en Clasificación. Los objetivos deben cumplirse a la vez. Desde Moto2 debes ganar el título y alcanzar los mínimos de puntos, podios, victorias y duelos indicados en Clasificación. Negocia el siguiente contrato al cerrar el calendario. Tu última campaña será la temporada ${Era.seasons(s)}.</p>
-    <h3>4 · El móvil del piloto</h3><p>Abre el móvil en la cabecera o en una escena. Cada ronda puedes responder a una conversación y publicar en tu red simulada. Cada opción muestra sus efectos. Mientras compites solo puedes leer. Las noticias y las reacciones cambian con tus decisiones. Todo queda dentro de tu partida.</p>
-    <h3>5 · Escribe tu historia</h3><p>Después de algunas carreras se abrirá una conversación. En Legado puedes consultar lo que prometiste y las cartas recibidas. Tus decisiones, vínculos y resultados abren nuevas opciones de vida al retirarte. Elige un camino y confirma para guardar tu epílogo.</p>
-    <p class="note">Simulación independiente. Pilotos, equipos, calendarios, trazados y reglas de ascenso ficticios. El juego guarda la historia en este dispositivo. En Ajustes → Mi partida puedes guardar una copia para llevarla contigo.</p>`,'Soy Leyenda')
+  modal('Cómo jugar',`<p>En Inicio, el botón naranja retoma la escena pendiente. En las otras pestañas, pulsa la franja del circuito para volver a tu historia.</p>
+    <h3>Tu fin de semana</h3>
+    <p><b>Viernes.</b> Al llegar, revisa las ofertas en Móvil → Contratos. En Mi día elige cómo aprovechar tu tiempo o deja que el equipo organice lo que queda. En el box puedes comparar tandas o delegar los reglajes.</p>
+    <p><b>Sábado.</b> Tu vuelta decide la parrilla. Antes de clasificar aún puedes invertir desde Paddock.</p>
+    <p><b>Domingo.</b> Elige el ritmo al salir, a mitad de carrera y en la última vuelta. Vigila el agarre. Forzar con la goma gastada aumenta el riesgo de caída.</p>
+    ${Jornada.more('Seguir el directo','<p>Tu marcador es naranja. Toca un nombre para seguirlo. La tabla indica la distancia al líder. Puedes cambiar de cámara, pausar o saltar hasta el final del tramo. Al cerrar se guarda el directo.</p>')}
+    ${Jornada.more('Piloto y relaciones','<p>En Mi piloto puedes consultar tu preparación, tus vínculos y las historias pendientes. En el móvil puedes responder y publicar una vez por ronda. En pista solo puedes leer.</p>')}
+    ${Jornada.more('Objetivos y recuerdos','<p>Consulta en Clasificación qué te falta para ascender. En Legado encontrarás tus documentales y el Museo. La simulación utiliza pilotos, equipos y reglas ficticios.</p>')}
+    <p class="note">La partida se guarda en este dispositivo. En Ajustes puedes elegir cuánto delegar y guardar una copia.</p>`,'Soy Leyenda')
 }
 function audioButton(){
   return tool('sound',Atmosphere.silent()?'muted':'audio',Atmosphere.silent()?'Activar sonido':'Silenciar sonido')
@@ -441,11 +431,23 @@ function confirmRestart(){
   }
 }
 function showOptions(){
-  modal('Ajustes',`<p>${Partida.description()}</p>
-      ${btn('backups',icon('download',17)+'Mi partida','secondary full')}
-      ${Vista22.options()}${Aventura.options()}${Gloria.options()}${Paths.themes()}${preferences()}${btn('intro','Ver introducción','secondary full')}${btn('help','Cómo jugar','secondary full')}${btn('download','Descargar historial','secondary full')}
-      ${btn('reset',icon('triangle-alert',17)+'Reiniciar juego','secondary full restart')}`,'Soy Leyenda')
-
+  const previous=dialog.open&&dialog.querySelector('.settings22')
+  const expanded=previous?[...previous.querySelectorAll('details[open]')].map(d=>d.id):[]
+  const offset=previous?dialog.scrollTop:0
+  const focus=previous&&document.activeElement?.dataset.do
+  const section=(id,label,body)=>`<details class="jd-more" id="${id}" ${expanded.includes(id)?'open':''}><summary>${label}</summary>${body}</details>`
+  modal('Ajustes',`<section class="settings22">${Vista22.options()}
+    ${section('game22','Rutina, decisiones y vista',Aventura.options())}
+    ${section('broadcast22','Carreras y cámaras',Gloria.options())}
+    ${section('look22','Tema de la interfaz',Paths.themes())}
+    ${section('sound22','Sonido, voces y movimiento',preferences())}
+    ${section('save22','Partidas y reinicio','<p>'+Partida.description()+'</p>'+
+      btn('backups',icon('download',17)+'Mi partida','secondary full')+btn('g-slots','Cambiar de partida','secondary full')+Gloria.offline()+
+      btn('reset',icon('triangle-alert',17)+'Reiniciar juego','secondary full restart'))}
+    ${section('help22','Ayuda e introducción',btn('help','Cómo jugar','secondary full')+btn('intro','Ver introducción','secondary full'))}
+    </section>`,'Soy Leyenda')
+  if(focus)dialog.querySelector('[data-do="'+focus+'"]')?.focus({preventScroll:true})
+  dialog.scrollTop=offset
   $('voices').oninput=e=>Atmosphere.change('voices',Number(e.target.value))
   $('music').oninput=e=>Atmosphere.change('music',Number(e.target.value))
   $('volume').oninput=e=>{
@@ -458,8 +460,8 @@ function showOptions(){
 }
 function news(){
   s.read=s.actions.length+1;save();render()
-  modal('Notificaciones',`<p>${s.phase==='end'?'Has terminado. Consulta el resumen.':s.phase==='event'?G.story(s)[1]:'Tu siguiente paso es '+actions[s.phase].toLowerCase()+'.'}</p>
-    ${btn('continue',actions[s.phase]+icon('arrow-right',16),'primary full')}
+  modal('Notificaciones',`<p>${s.phase==='end'?'Has terminado. Consulta el resumen.':s.phase==='event'?G.story(s)[1]:'Tu siguiente paso es '+Aventura.next().toLowerCase()+'.'}</p>
+    ${btn('continue',Aventura.next()+icon('arrow-right',16),'primary full')}
     <p>${s.family>=75?'Tu familia te acompaña a las carreras.':s.family<45?'Hay tensión en casa. Tu ánimo se resiente.':'Puedes recuperar el apoyo familiar con tiempo en casa.'}</p>
     ${s.history.slice(-3).reverse().map(r=>`<div class="record">${r.track} · ${position(r)}</div>`).join('')}`,'Paddock')
 }
